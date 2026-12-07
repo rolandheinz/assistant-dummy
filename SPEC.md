@@ -19,7 +19,7 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - Settings (opens the Settings screen)
   - Golden meeting rules (dialog)
   - Help (dialog)
-  - **Appearance:** System / Light / Dark. System is the default and follows the OS. The choice is remembered.
+  - **Appearance:** Light / Dark only. While the setting is System (the default, chosen in Settings › Appearance), the option System currently resolves to is highlighted. The choice is remembered.
   - Sign out (goes to Sign in)
 
 **Right panel** (Chat with K: calendar · Meetings: past meetings)
@@ -60,17 +60,18 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 - **Per meeting:** time, title, place / people, and either a status chip or a **Send K** button.
 
 **Capture meeting dialog** (`03-capture-dialog.png`)
-- **Type** (segmented): Online · In person · Upload.
-  - **Online:** Meeting link (required) and Passcode (optional).
-  - **In person:** a notice to tell everyone in the room before starting.
-  - **Upload:** drop zone plus "Choose file" (MP3, M4A, MP4, up to 2 h).
-- Title (optional).
-- Primary button: **Start capturing**.
-- **Validation:** an empty link shows "Paste a meeting link to continue." under the field, on submit.
-- **On start:**
-  - The dialog closes and a toast says "K is joining the meeting" (Online) or "Recording started" (In person).
-  - The Now tile appears in the calendar.
-  - Upload shows "Uploading… the recap will be ready in a few minutes".
+- **Type** (segmented), with a one-line description below:
+  - **Google Meet:** "A Google Meet video call." Title + meeting link.
+  - **General:** "Any other video meeting, e.g. Teams or Zoom." Title + meeting link.
+  - **Secret:** "A meeting that needs a password to join." Title + meeting link + password (hidden, with a show/hide button).
+- All fields are required. Primary button: **Start capturing**.
+- **Validation** (on submit, then live while typing):
+  - Empty title: "Give the meeting a title."
+  - Empty link: "Paste the meeting link to continue." Not a link: "This doesn't look like a link. Check it and try again."
+  - Google Meet with another host: "Google Meet links start with meet.google.com."
+  - Secret without password: "Enter the meeting password."
+- **On start:** the dialog closes, a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
+- In-person recording and uploading a recording were removed in 2.2.
 
 ## 3. Meetings · `#meetings` · `07-meetings.png`, `08-meetings-failed.png`
 **Header:** "Meetings", "Recaps and transcripts of your past meetings". Actions: (Past meetings on tablet) and Capture meeting (secondary here).
@@ -118,7 +119,13 @@ Tabs (no swipe):
 Tabs:
 - **Profile:** avatar, display name, role, team, app language, "What you're working on" (helper: only K uses it). Save / Cancel.
 - **Notifications:** Recap ready, Action item reminders, Email digest. These are switches and apply immediately.
-- **Appearance:** the System / Light / Dark picker, the same as in the profile menu.
+- **Appearance:** System / Light / Dark. System is the default and follows the OS. (The profile menu shows only Light / Dark.)
+- **Acronyms:** the user's own acronyms, so K understands them in transcripts.
+  - Each entry: acronym, meaning (optional), language (English, German, French, Spanish, Italian, Other), context (required), date added. One acronym can have many entries.
+  - **Add acronyms** dialog: one text field for many at once, one per line or separated by commas/semicolons, meaning after "=" or ":" (e.g. `KW = Kalenderwoche, GTM`). Language and context apply to the whole batch. A preview shows a chip per acronym; ones already saved (same acronym, meaning and language) are dashed and skipped. Toast: "3 acronyms added · 1 already existed".
+  - Browse: search (acronym, meaning, context), language filter (languages in use), and **Grouped** / **Table** view. Grouped = one group per acronym (case, spaces and dots ignored), with a count and "Add another meaning". This grouping is the cluster key for later server-side clustering.
+  - Per entry: Edit (dialog for one entry) and Delete (immediate, toast with **Undo**).
+  - 12 example entries on first visit; "Load examples" adds them back. Empty state when the list is empty.
 
 ## 7. Dialogs from the profile menu
 - **Golden meeting rules** (`05-golden-rules.png`), five numbered rules:

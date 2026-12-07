@@ -35,8 +35,9 @@
      Checkbox, switch, radio, segmented, chips: work automatically.
 
   5. THEME
-     Appearance = System (default) / Light / Dark, in the profile menu
-     and in Settings › Appearance. Colours are the CSS variables below.
+     Appearance = System (default) / Light / Dark in Settings › Appearance.
+     The profile menu shows only Light / Dark (System highlights the one
+     it currently resolves to). Colours are the CSS variables below.
   =====================================================================
 -->
 <style>
@@ -189,7 +190,20 @@ td:last-child,th:last-child{padding-right:0}
 .field input,.field select,.field textarea{height:42px;padding:0 12px;border:1px solid var(--border-control);border-radius:var(--r-md);background:var(--bg-raised);width:100%}
 .field textarea{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
-.field input[aria-invalid="true"]{border-color:var(--error)}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:var(--error)}
+.pw{position:relative}.pw input{padding-right:44px}.pw .btn-icon{position:absolute;right:4px;top:5px}
+/* Settings › Acronyms */
+.acr-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.acr-tools .search{max-width:320px}
+.acr-tools select{height:42px;padding:0 12px;border:1px solid var(--border-control);border-radius:var(--r-md);background:var(--bg-raised);min-width:160px}
+.acr-group{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--border-subtle)}
+.acr-key{display:flex;align-items:center;gap:8px;align-self:start;padding-top:2px;min-width:0;overflow-wrap:anywhere}
+.acr-entry{display:flex;align-items:flex-start;gap:8px;padding-bottom:8px}
+.acr-entry > div{flex:1;min-width:0}
+.acr-entry .none{color:var(--text-muted);font-style:italic}
+.acr-acts{display:flex;gap:2px}
+.acr-preview{display:grid;gap:8px}
+@media (max-width:760px){ .acr-group{grid-template-columns:1fr;gap:8px} .acr-tools .search{max-width:none;flex-basis:100%} }
 .hint{font:400 13px/18px var(--font);color:var(--text-muted)}
 .err{font:500 13px/18px var(--font);color:var(--error);display:flex;gap:4px;align-items:center}
 .err .icon{width:16px;height:16px}
@@ -396,6 +410,11 @@ dialog::backdrop{background:var(--scrim)}
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 9.5v10"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
 </svg>
 
@@ -428,8 +447,7 @@ dialog::backdrop{background:var(--scrim)}
         <hr>
         <div class="menu-sub">
           <span class="t-label">Appearance</span>
-          <div class="seg full" role="radiogroup" aria-label="Appearance">
-            <button role="radio" aria-checked="true" data-theme-pref="system"><svg class="icon"><use href="#i-monitor"/></svg>System</button>
+          <div class="seg full" role="radiogroup" aria-label="Appearance" style="grid-template-columns:repeat(2,1fr)">
             <button role="radio" aria-checked="false" data-theme-pref="light"><svg class="icon"><use href="#i-sun"/></svg>Light</button>
             <button role="radio" aria-checked="false" data-theme-pref="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
           </div>
@@ -718,7 +736,7 @@ dialog::backdrop{background:var(--scrim)}
 <section class="screen" id="preferences" data-title="Settings">
   <div class="page">
     <header class="head"><h1 class="t-title">Settings</h1></header>
-    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="st-profile">Profile</button><button role="tab" aria-selected="false" data-panel="st-notify">Notifications</button><button role="tab" aria-selected="false" data-panel="st-appearance">Appearance</button></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="st-profile">Profile</button><button role="tab" aria-selected="false" data-panel="st-notify">Notifications</button><button role="tab" aria-selected="false" data-panel="st-appearance">Appearance</button><button role="tab" aria-selected="false" data-panel="st-acronyms">Acronyms</button></div>
 
     <div class="tab-panel" id="st-profile">
       <section class="card" style="display:grid;gap:20px">
@@ -750,6 +768,24 @@ dialog::backdrop{background:var(--scrim)}
           <button role="radio" aria-checked="false" data-theme-pref="light"><svg class="icon"><use href="#i-sun"/></svg>Light</button>
           <button role="radio" aria-checked="false" data-theme-pref="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
         </div>
+      </section>
+    </div>
+
+    <!-- Acronyms: the user's own acronyms, grouped by acronym (one group = one
+         cluster) or as a table. Rendered by the script from localStorage
+         ("da-acronyms"); 12 examples on first visit. -->
+    <div class="tab-panel" id="st-acronyms" hidden>
+      <section class="card" style="display:grid;gap:16px">
+        <div class="card-head" style="margin:0;flex-wrap:wrap">
+          <div><h2 class="t-heading">Your acronyms</h2><p class="t-caption" id="acr-sub"></p></div>
+          <div class="actions"><button class="btn btn-quiet btn-sm" id="acr-examples">Load examples</button><button class="btn btn-primary btn-sm" data-acr-add=""><svg class="icon"><use href="#i-plus"/></svg>Add acronyms</button></div>
+        </div>
+        <div class="acr-tools" id="acr-tools">
+          <label class="search"><span class="sr">Search acronyms</span><svg class="icon"><use href="#i-search"/></svg><input type="search" id="acr-q" placeholder="Search acronyms"></label>
+          <label><span class="sr">Language</span><select id="acr-lang"></select></label>
+          <div class="seg" role="group" aria-label="View"><button aria-pressed="true" data-acr-view="grouped"><svg class="icon"><use href="#i-list"/></svg>Grouped</button><button aria-pressed="false" data-acr-view="table"><svg class="icon"><use href="#i-grid"/></svg>Table</button></div>
+        </div>
+        <div id="acr-body"></div>
       </section>
     </div>
   </div>
@@ -786,17 +822,16 @@ dialog::backdrop{background:var(--scrim)}
   <div class="dialog-head"><div><h2 class="t-heading" id="cap-h">Capture a meeting</h2><p class="t-caption" style="margin-top:2px">K joins, records and writes the recap.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="field"><span class="lbl-f" id="cap-type-l">Meeting type</span>
     <div class="seg full" role="radiogroup" aria-labelledby="cap-type-l" id="cap-type">
-      <button type="button" role="radio" aria-checked="true" data-captype="online"><svg class="icon"><use href="#i-video"/></svg>Online</button>
-      <button type="button" role="radio" aria-checked="false" data-captype="person"><svg class="icon"><use href="#i-mic"/></svg>In person</button>
-      <button type="button" role="radio" aria-checked="false" data-captype="upload"><svg class="icon"><use href="#i-file"/></svg>Upload</button>
-    </div></div>
-  <div id="cap-online" style="display:grid;gap:16px">
-    <div class="field"><label for="cap-link">Meeting link</label><input id="cap-link" placeholder="Paste the link to a video meeting" aria-describedby="cap-link-e"><span class="err" id="cap-link-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Paste a meeting link to continue.</span></div>
-    <div class="field"><label for="cap-pass">Passcode <span class="t-caption">(if the meeting has one)</span></label><input id="cap-pass" placeholder="Optional"></div>
-  </div>
-  <div id="cap-person" hidden><div class="notice"><svg class="icon"><use href="#i-mic"/></svg><div><b>Record with this device</b><p>Tell everyone in the room that you're recording before you start.</p></div></div></div>
-  <div id="cap-upload" hidden><div class="empty" style="padding:28px"><span class="ic"><svg class="icon"><use href="#i-file"/></svg></span><b>Drop an audio or video file</b><p class="t-caption">MP3, M4A, MP4 · up to 2 hours</p></div></div>
-  <div class="field"><label for="cap-title">Title</label><input id="cap-title" placeholder="e.g. Client call"></div>
+      <button type="button" role="radio" aria-checked="true" data-captype="gmeet"><svg class="icon"><use href="#i-video"/></svg>Google Meet</button>
+      <button type="button" role="radio" aria-checked="false" data-captype="general"><svg class="icon"><use href="#i-link"/></svg>General</button>
+      <button type="button" role="radio" aria-checked="false" data-captype="secret"><svg class="icon"><use href="#i-lock"/></svg>Secret</button>
+    </div>
+    <span class="hint" id="cap-desc">A Google Meet video call.</span></div>
+  <div class="field"><label for="cap-title">Title</label><input id="cap-title" placeholder="e.g. Client call" aria-describedby="cap-title-e"><span class="err" id="cap-title-e" hidden><svg class="icon"><use href="#i-alert"/></svg><span>Give the meeting a title.</span></span></div>
+  <div class="field"><label for="cap-link">Meeting link</label><input id="cap-link" placeholder="meet.google.com/abc-defg-hij" aria-describedby="cap-link-e"><span class="err" id="cap-link-e" hidden><svg class="icon"><use href="#i-alert"/></svg><span></span></span></div>
+  <div class="field" id="cap-secret" hidden><label for="cap-pass">Password</label>
+    <div class="pw"><input id="cap-pass" type="password" placeholder="The password to join the meeting" aria-describedby="cap-pass-e" autocomplete="off"><button type="button" class="btn btn-icon btn-sm btn-quiet" id="cap-pass-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+    <span class="err" id="cap-pass-e" hidden><svg class="icon"><use href="#i-alert"/></svg><span>Enter the meeting password.</span></span></div>
   <div class="btns"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-rec"/></svg>Start capturing</button></div>
 </form></dialog>
 
@@ -872,6 +907,31 @@ dialog::backdrop{background:var(--scrim)}
   <div class="btns"><button class="btn btn-quiet" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Sent to your admins for review">Send for review</button></div>
 </div></dialog>
 
+<!-- Add acronyms: several at once in one field -->
+<dialog id="dlg-acronyms" aria-labelledby="acr-h"><form class="dialog" id="acr-form" novalidate>
+  <div class="dialog-head"><div><h2 class="t-heading" id="acr-h">Add acronyms</h2><p class="t-caption" style="margin-top:2px">Add one or many at once. Language and context apply to all of them.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="field"><label for="acr-in">Acronyms</label>
+    <textarea id="acr-in" rows="4" placeholder="KW = Kalenderwoche&#10;ARR = Annual recurring revenue&#10;GTM, OKR, QBR" aria-describedby="acr-in-h acr-in-e"></textarea>
+    <span class="hint" id="acr-in-h">One per line or separated by commas. Add the meaning after “=”, if you like.</span>
+    <span class="err" id="acr-in-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Enter at least one acronym.</span></div>
+  <div class="acr-preview" id="acr-preview" hidden><span class="t-caption" id="acr-preview-n"></span><div class="chips" id="acr-preview-chips"></div></div>
+  <div class="field"><label for="acr-in-lang">Language</label><select id="acr-in-lang"></select></div>
+  <div class="field"><label for="acr-in-ctx">Context</label>
+    <textarea id="acr-in-ctx" rows="3" placeholder="Where they’re used, e.g. “Project planning and status meetings”" aria-describedby="acr-in-ctx-e"></textarea>
+    <span class="err" id="acr-in-ctx-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Say where these acronyms are used, so K can tell meanings apart.</span></div>
+  <div class="btns"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button type="submit" class="btn btn-primary" id="acr-submit">Add acronym</button></div>
+</form></dialog>
+
+<!-- Edit one acronym -->
+<dialog id="dlg-acronym-edit" aria-labelledby="acre-h"><form class="dialog" id="acre-form" novalidate>
+  <div class="dialog-head"><h2 class="t-heading" id="acre-h">Edit acronym</h2><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="field"><label for="acre-a">Acronym</label><input id="acre-a" aria-describedby="acre-a-e"><span class="err" id="acre-a-e" hidden><svg class="icon"><use href="#i-alert"/></svg><span></span></span></div>
+  <div class="field"><label for="acre-m">Meaning <span class="t-caption">(optional)</span></label><input id="acre-m" placeholder="What it stands for"></div>
+  <div class="field"><label for="acre-l">Language</label><select id="acre-l"></select></div>
+  <div class="field"><label for="acre-c">Context</label><textarea id="acre-c" rows="3" aria-describedby="acre-c-e"></textarea><span class="err" id="acre-c-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Say where the acronym is used, so K can tell meanings apart.</span></div>
+  <div class="btns"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>
+</form></dialog>
+
 <!-- Delete recording -->
 <dialog id="dlg-delete-recap" aria-labelledby="dr-h"><div class="dialog">
   <h2 class="t-heading" id="dr-h">Delete this recording?</h2>
@@ -881,7 +941,7 @@ dialog::backdrop{background:var(--scrim)}
 
 <!-- ADD A DIALOG: copy one <dialog> above, give it a new id, open it with data-open="that-id" -->
 
-<div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span><button class="btn btn-quiet btn-sm" id="toast-close">Dismiss</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span><button class="btn btn-sm" id="toast-action" hidden></button><button class="btn btn-quiet btn-sm" id="toast-close">Dismiss</button></div>
 <div class="tip" id="tip" hidden></div>
 
 <script>
@@ -899,7 +959,12 @@ dialog::backdrop{background:var(--scrim)}
   function applyTheme(){
     const dark = pref === 'dark' || (pref === 'system' && mq && mq.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-checked', b.dataset.themePref === pref));
+    // The profile menu has no System option: there, highlight what System resolves to.
+    document.querySelectorAll('[data-theme-pref]').forEach(b => {
+      const inMenu = !b.parentElement.querySelector('[data-theme-pref="system"]');
+      const shown = inMenu && pref === 'system' ? (dark ? 'dark' : 'light') : pref;
+      b.setAttribute('aria-checked', b.dataset.themePref === shown);
+    });
   }
   if(mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
   applyTheme();
@@ -960,7 +1025,13 @@ dialog::backdrop{background:var(--scrim)}
 
   /* ---------- Toast ---------- */
   const toast = document.getElementById('toast'); let tm;
-  function showToast(msg){ document.getElementById('toast-text').textContent = msg; toast.classList.add('show'); clearTimeout(tm); tm = setTimeout(() => toast.classList.remove('show'), 4000); }
+  function showToast(msg, actionLabel, onAction){
+    document.getElementById('toast-text').textContent = msg;
+    const act = document.getElementById('toast-action');
+    act.hidden = !actionLabel; act.textContent = actionLabel || '';
+    act.onclick = () => { toast.classList.remove('show'); if(onAction) onAction(); };
+    toast.classList.add('show'); clearTimeout(tm); tm = setTimeout(() => toast.classList.remove('show'), actionLabel ? 6000 : 4000);
+  }
   document.getElementById('toast-close').onclick = () => toast.classList.remove('show');
 
   /* ---------- Clock + schedule ---------- */
@@ -1005,23 +1076,236 @@ dialog::backdrop{background:var(--scrim)}
   input.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(input.value); } });
   input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; });
 
-  /* ---------- Capture meeting ---------- */
+  /* ---------- Capture meeting: Google Meet / General / Secret ---------- */
   const capForm = document.getElementById('capture-form');
-  let capType = 'online';
+  let capType = 'gmeet';
+  const CAP_DESC = { gmeet: 'A Google Meet video call.', general: 'Any other video meeting, e.g. Teams or Zoom.', secret: 'A meeting that needs a password to join.' };
+  function setCapType(t){
+    capType = t;
+    document.querySelectorAll('[data-captype]').forEach(b => b.setAttribute('aria-checked', b.dataset.captype === t));
+    document.getElementById('cap-desc').textContent = CAP_DESC[t];
+    document.getElementById('cap-link').placeholder = t === 'gmeet' ? 'meet.google.com/abc-defg-hij' : 'Paste the link to the meeting';
+    document.getElementById('cap-secret').hidden = t !== 'secret';
+  }
+  function fieldError(input, errId, msg){
+    const e = document.getElementById(errId);
+    if(msg){ input.setAttribute('aria-invalid','true'); const span = e.querySelector('span'); if(span) span.textContent = msg; e.hidden = false; }
+    else { input.removeAttribute('aria-invalid'); e.hidden = true; }
+    return !!msg;
+  }
+  function linkProblem(v){
+    v = v.trim();
+    if(!v) return 'Paste the meeting link to continue.';
+    let u; try{ u = new URL(/^https?:\/\//.test(v) ? v : 'https://' + v); }catch(_){ u = null; }
+    if(!u || !u.hostname.includes('.')) return "This doesn't look like a link. Check it and try again.";
+    if(capType === 'gmeet' && u.hostname !== 'meet.google.com') return 'Google Meet links start with meet.google.com.';
+    return '';
+  }
+  const passToggle = document.getElementById('cap-pass-toggle');
+  passToggle.onclick = () => {
+    const pw = document.getElementById('cap-pass'), show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    passToggle.setAttribute('aria-pressed', show); passToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  };
+  // After the first submit, errors update while the user types.
+  let capTried = false;
+  function capValidate(){
+    const title = document.getElementById('cap-title'), link = document.getElementById('cap-link'), pass = document.getElementById('cap-pass');
+    return [
+      fieldError(title, 'cap-title-e', title.value.trim() ? '' : 'Give the meeting a title.'),
+      fieldError(link, 'cap-link-e', linkProblem(link.value)),
+      fieldError(pass, 'cap-pass-e', capType === 'secret' && !pass.value ? 'Enter the meeting password.' : ''),
+    ];
+  }
+  capForm.addEventListener('input', () => { if(capTried) capValidate(); });
   capForm.onsubmit = e => {
     e.preventDefault();
-    const link = document.getElementById('cap-link'), errEl = document.getElementById('cap-link-e');
-    if(capType === 'online' && !link.value.trim()){ link.setAttribute('aria-invalid','true'); errEl.hidden = false; link.focus(); return; }
-    link.removeAttribute('aria-invalid'); errEl.hidden = true;
-    const title = document.getElementById('cap-title').value.trim() || (capType === 'person' ? 'In-person meeting' : capType === 'upload' ? 'Uploaded recording' : 'Captured meeting');
-    document.getElementById('capture-form').closest('dialog').close();
-    if(capType === 'upload'){ showToast('Uploading… the recap will be ready in a few minutes'); return; }
-    document.getElementById('live-title').textContent = title;
+    capTried = true;
+    const title = document.getElementById('cap-title'), link = document.getElementById('cap-link'), pass = document.getElementById('cap-pass');
+    const first = [title, link, pass][capValidate().indexOf(true)];
+    if(first){ first.focus(); return; }
+    capTried = false;
+    capForm.closest('dialog').close();
+    document.getElementById('live-title').textContent = title.value.trim();
     document.getElementById('live-meeting').hidden = false;
-    showToast(capType === 'person' ? 'Recording started' : 'K is joining the meeting');
+    showToast('K is joining the meeting');
+    capForm.reset(); pass.type = 'password'; setCapType('gmeet');
+    [['cap-title','cap-title-e'],['cap-link','cap-link-e'],['cap-pass','cap-pass-e']].forEach(([i, e]) => fieldError(document.getElementById(i), e, ''));
     go('chat');
   };
+
   document.getElementById('stop-capture').onclick = () => { document.getElementById('live-meeting').hidden = true; showToast('Stopped. The recap will be ready in about 5 minutes'); };
+
+  /* ---------- Settings › Acronyms ----------
+     Entries: { id, acronym, meaning, language, context, createdAt }.
+     One acronym can have many entries; entries with the same key (case,
+     spaces and dots ignored) form one group = one cluster. */
+  const LANGS = { en: 'English', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', other: 'Other' };
+  const SAMPLE_ACR = [
+    ['ARR', 'Annual recurring revenue', 'en', 'Finance and sales reporting'],
+    ['ARR', 'Accounts receivable reconciliation', 'en', 'Accounting, month-end close'],
+    ['KW', 'Kalenderwoche', 'de', 'Calendar week in planning, e.g. “bis KW 48”'],
+    ['KW', 'Kilowatt', 'de', 'Facilities and energy reports'],
+    ['PM', 'Product manager', 'en', 'Team roles and org charts'],
+    ['PM', 'Project manager', 'en', 'Client projects and delivery'],
+    ['PM', 'Pressemitteilung', 'de', 'Communications and PR'],
+    ['GTM', 'Go-to-market', 'en', 'Launch planning'],
+    ['OKR', 'Objectives and key results', 'en', 'Quarterly planning'],
+    ['QBR', 'Quarterly business review', 'en', 'Enterprise clients'],
+    ['MwSt', 'Mehrwertsteuer', 'de', 'Invoices and pricing'],
+    ['CA', 'Chiffre d’affaires', 'fr', 'Revenue in French finance reports'],
+  ].map(([acronym, meaning, language, context], i) => ({ id: 'sample-' + i, acronym, meaning, language, context, createdAt: new Date(2026, 10, 2 + i * 2).toISOString() }));
+
+  let acr = (() => { try{ const raw = store.get('da-acronyms'); return raw ? JSON.parse(raw) : SAMPLE_ACR.slice(); }catch(_){ return SAMPLE_ACR.slice(); } })();
+  let acrView = 'grouped', acrQ = '', acrLang = 'all';
+  const acrKey = s => String(s).trim().toUpperCase().replace(/[\s.]/g, '');
+  const langCode = l => l === 'other' ? 'Other' : l.toUpperCase();
+  const fmtDate = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  function saveAcr(){ store.set('da-acronyms', JSON.stringify(acr)); renderAcr(); }
+
+  /** Splits the field into entries: new line, comma or semicolon; meaning after "=" or ":". */
+  function parseAcr(text){
+    return text.split(/[\n,;]/).map(p => p.trim()).filter(Boolean).map(p => {
+      const m = p.match(/^([^=:]+?)\s*(?:[=:]\s*(.*))?$/);
+      return m ? { acronym: m[1].trim(), meaning: (m[2] || '').trim() } : null;
+    }).filter(Boolean);
+  }
+  const acrExists = (p, lang, exceptId) => acr.some(e => e.id !== exceptId && acrKey(e.acronym) === acrKey(p.acronym) && e.language === lang && e.meaning.toLowerCase() === p.meaning.toLowerCase());
+
+  const langOptions = (sel, withAll, only) => {
+    sel.innerHTML = (withAll ? '<option value="all">All languages</option>' : '') +
+      Object.entries(LANGS).filter(([k]) => !only || only.has(k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  };
+  langOptions(document.getElementById('acr-in-lang'));
+  langOptions(document.getElementById('acre-l'));
+
+  function entryActions(a){
+    return `<div class="acr-acts"><button class="btn btn-icon btn-sm btn-quiet" data-acr-edit="${esc(a.id)}" aria-label="Edit ${esc(a.acronym)}: ${esc(a.meaning || 'no meaning')}"><svg class="icon"><use href="#i-edit"/></svg></button><button class="btn btn-icon btn-sm btn-quiet" data-acr-del="${esc(a.id)}" aria-label="Delete ${esc(a.acronym)}: ${esc(a.meaning || 'no meaning')}"><svg class="icon"><use href="#i-trash"/></svg></button></div>`;
+  }
+  const langChip = a => `<span class="chip" title="${LANGS[a.language] || a.language}">${langCode(a.language)}</span>`;
+
+  function renderAcr(){
+    const body = document.getElementById('acr-body'), tools = document.getElementById('acr-tools');
+    const clusters = new Set(acr.map(a => acrKey(a.acronym))).size;
+    document.getElementById('acr-sub').textContent = acr.length
+      ? `${acr.length} ${acr.length === 1 ? 'entry' : 'entries'} for ${clusters} ${clusters === 1 ? 'acronym' : 'acronyms'}`
+      : 'Teach K what your acronyms mean. One acronym can have several meanings.';
+    document.getElementById('acr-examples').hidden = SAMPLE_ACR.every(s => acr.some(a => a.id === s.id));
+    tools.hidden = !acr.length;
+    if(!acr.length){
+      body.innerHTML = `<div class="empty"><span class="ic"><svg class="icon"><use href="#i-file"/></svg></span><b>No acronyms yet</b><p class="t-caption">Add acronyms with their language and where they’re used. K uses them in transcripts and recaps.</p><button class="btn btn-sm" data-acr-add=""><svg class="icon"><use href="#i-plus"/></svg>Add acronyms</button></div>`;
+      return;
+    }
+    // Language filter: only languages in use; fall back to all after a delete.
+    const used = new Set(acr.map(a => a.language));
+    if(acrLang !== 'all' && !used.has(acrLang)) acrLang = 'all';
+    const langSel = document.getElementById('acr-lang');
+    langOptions(langSel, true, used); langSel.value = acrLang;
+
+    const q = acrQ.toLowerCase();
+    const shown = acr.filter(a => (acrLang === 'all' || a.language === acrLang) &&
+      (!q || [a.acronym, a.meaning, a.context].some(t => t.toLowerCase().includes(q))))
+      .sort((a, b) => acrKey(a.acronym).localeCompare(acrKey(b.acronym)) || a.createdAt.localeCompare(b.createdAt));
+    if(!shown.length){ body.innerHTML = '<p class="t-caption" style="text-align:center;padding:24px 0">No acronyms match your search.</p>'; return; }
+
+    if(acrView === 'table'){
+      body.innerHTML = `<div class="tbl"><table><thead><tr><th>Acronym</th><th>Meaning</th><th>Language</th><th>Context</th><th>Added</th><th><span class="sr">Actions</span></th></tr></thead><tbody>` +
+        shown.map(a => `<tr><td class="strong">${esc(a.acronym)}</td><td>${a.meaning ? esc(a.meaning) : '<span class="t-caption">—</span>'}</td><td>${langChip(a)}</td><td><span class="t-caption">${esc(a.context)}</span></td><td><span class="t-caption" style="white-space:nowrap">${fmtDate(a.createdAt)}</span></td><td>${entryActions(a)}</td></tr>`).join('') +
+        '</tbody></table></div>';
+      return;
+    }
+    const groups = new Map();
+    shown.forEach(a => { const k = acrKey(a.acronym); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(a); });
+    body.innerHTML = [...groups.values()].map(g => `<div class="acr-group">
+      <div class="acr-key"><span class="t-heading">${esc(g[0].acronym)}</span>${g.length > 1 ? `<span class="count">${g.length}</span>` : ''}</div>
+      <div>${g.map(a => `<div class="acr-entry"><div>${a.meaning ? `<div>${esc(a.meaning)}</div>` : '<div class="none">No meaning given</div>'}${a.context ? `<p class="t-caption">${esc(a.context)}</p>` : ''}</div>${langChip(a)}${entryActions(a)}</div>`).join('')}
+        <button class="btn btn-quiet btn-sm" data-acr-add="${esc(g[0].acronym)} = "><svg class="icon"><use href="#i-plus"/></svg>Add another meaning</button></div>
+    </div>`).join('');
+  }
+
+  // Add dialog
+  const acrDlg = document.getElementById('dlg-acronyms'), acrForm = document.getElementById('acr-form');
+  const acrIn = document.getElementById('acr-in'), acrInLang = document.getElementById('acr-in-lang'), acrInCtx = document.getElementById('acr-in-ctx');
+  function acrPreview(){
+    const parsed = parseAcr(acrIn.value), lang = acrInLang.value;
+    document.getElementById('acr-preview').hidden = !parsed.length;
+    document.getElementById('acr-preview-n').textContent = `${parsed.length} ${parsed.length === 1 ? 'acronym' : 'acronyms'} to add`;
+    document.getElementById('acr-preview-chips').innerHTML = parsed.map(p => acrExists(p, lang)
+      ? `<span class="chip dashed" title="Already saved">${esc(p.acronym)}</span>`
+      : `<span class="chip" title="${esc(p.meaning || 'No meaning given')}">${esc(p.acronym)}</span>`).join('');
+    document.getElementById('acr-submit').textContent = parsed.length > 1 ? `Add ${parsed.length} acronyms` : 'Add acronym';
+    if(parsed.length) fieldError(acrIn, 'acr-in-e', '');
+  }
+  function openAcrAdd(prefill){
+    acrForm.reset(); acrIn.value = prefill || ''; acrInLang.value = 'en';
+    fieldError(acrIn, 'acr-in-e', ''); fieldError(acrInCtx, 'acr-in-ctx-e', '');
+    acrPreview(); acrDlg.showModal(); acrIn.focus(); acrIn.setSelectionRange(acrIn.value.length, acrIn.value.length);
+  }
+  acrIn.addEventListener('input', acrPreview);
+  acrInLang.addEventListener('change', acrPreview);
+  acrInCtx.addEventListener('input', () => { if(acrInCtx.value.trim()) fieldError(acrInCtx, 'acr-in-ctx-e', ''); });
+  acrForm.onsubmit = e => {
+    e.preventDefault();
+    const parsed = parseAcr(acrIn.value), lang = acrInLang.value, ctx = acrInCtx.value.trim();
+    const bad1 = fieldError(acrIn, 'acr-in-e', parsed.length ? '' : 'x');
+    const bad2 = fieldError(acrInCtx, 'acr-in-ctx-e', ctx ? '' : 'x');
+    if(bad1){ acrIn.focus(); return; } if(bad2){ acrInCtx.focus(); return; }
+    const now = new Date().toISOString(), seen = new Set(); let added = [], skipped = 0;
+    parsed.forEach((p, i) => {
+      const k = acrKey(p.acronym) + '|' + p.meaning.toLowerCase();
+      if(acrExists(p, lang) || seen.has(k)){ skipped++; return; }
+      seen.add(k);
+      added.push({ id: Date.now() + '-' + i, acronym: p.acronym, meaning: p.meaning, language: lang, context: ctx, createdAt: now });
+    });
+    acr = acr.concat(added); saveAcr(); acrDlg.close();
+    const msg = added.length === 1 ? `“${added[0].acronym}” added` : `${added.length} acronyms added`;
+    showToast(skipped ? `${msg} · ${skipped} already existed` : msg);
+  };
+
+  // Edit dialog
+  const acreDlg = document.getElementById('dlg-acronym-edit'), acreForm = document.getElementById('acre-form');
+  let editing = null;
+  function openAcrEdit(id){
+    editing = acr.find(a => a.id === id); if(!editing) return;
+    document.getElementById('acre-a').value = editing.acronym;
+    document.getElementById('acre-m').value = editing.meaning;
+    document.getElementById('acre-l').value = editing.language;
+    document.getElementById('acre-c').value = editing.context;
+    fieldError(document.getElementById('acre-a'), 'acre-a-e', ''); fieldError(document.getElementById('acre-c'), 'acre-c-e', '');
+    acreDlg.showModal();
+  }
+  acreForm.addEventListener('input', () => {
+    const a = document.getElementById('acre-a'), c = document.getElementById('acre-c');
+    if(a.value.trim() && !document.getElementById('acre-a-e').hidden) fieldError(a, 'acre-a-e', '');
+    if(c.value.trim()) fieldError(c, 'acre-c-e', '');
+  });
+  acreForm.onsubmit = e => {
+    e.preventDefault();
+    const a = document.getElementById('acre-a'), m = document.getElementById('acre-m'), l = document.getElementById('acre-l'), c = document.getElementById('acre-c');
+    const next = { ...editing, acronym: a.value.trim(), meaning: m.value.trim(), language: l.value, context: c.value.trim() };
+    const aErr = !next.acronym ? 'Enter the acronym.' : acrExists(next, next.language, editing.id) ? 'You already saved this acronym with this meaning and language.' : '';
+    const bad1 = fieldError(a, 'acre-a-e', aErr), bad2 = fieldError(c, 'acre-c-e', next.context ? '' : 'x');
+    if(bad1){ a.focus(); return; } if(bad2){ c.focus(); return; }
+    acr = acr.map(x => x.id === editing.id ? next : x); saveAcr(); acreDlg.close(); showToast('Changes saved');
+  };
+
+  // List interactions
+  document.getElementById('acr-q').addEventListener('input', e => { acrQ = e.target.value.trim(); renderAcr(); });
+  document.getElementById('acr-lang').addEventListener('change', e => { acrLang = e.target.value; renderAcr(); });
+  document.getElementById('acr-examples').onclick = () => { acr = acr.concat(SAMPLE_ACR.filter(s => !acr.some(a => a.id === s.id))); saveAcr(); showToast('Examples loaded'); };
+  document.getElementById('st-acronyms').addEventListener('click', e => {
+    const add = e.target.closest('[data-acr-add]'); if(add){ openAcrAdd(add.dataset.acrAdd); return; }
+    const ed = e.target.closest('[data-acr-edit]'); if(ed){ openAcrEdit(ed.dataset.acrEdit); return; }
+    const del = e.target.closest('[data-acr-del]');
+    if(del){
+      const i = acr.findIndex(a => a.id === del.dataset.acrDel); if(i < 0) return;
+      const [gone] = acr.splice(i, 1); saveAcr();
+      showToast(`“${gone.acronym}” deleted`, 'Undo', () => { acr.splice(i, 0, gone); saveAcr(); });
+      return;
+    }
+    const v = e.target.closest('[data-acr-view]'); if(v){ acrView = v.dataset.acrView; renderAcr(); }
+  });
+  renderAcr();
 
   /* ---------- One click handler for everything else ---------- */
   document.addEventListener('click', e => {
@@ -1035,7 +1319,7 @@ dialog::backdrop{background:var(--scrim)}
     if(tp){ pref = tp.dataset.themePref; store.set('da-theme', pref); applyTheme(); return; }
 
     const ct = el.closest('[data-captype]');
-    if(ct){ capType = ct.dataset.captype; ct.parentElement.querySelectorAll('[data-captype]').forEach(b => b.setAttribute('aria-checked', b === ct)); ['online','person','upload'].forEach(k => document.getElementById('cap-' + k).hidden = k !== capType); return; }
+    if(ct){ setCapType(ct.dataset.captype); if(capTried) capValidate(); return; }
 
     const opener = el.closest('[data-open]');
     if(opener){ const d = document.getElementById(opener.dataset.open); if(d){ closeMenus(); closeDrawer(); try{ d.showModal(); }catch(_){ d.setAttribute('open',''); } } return; }

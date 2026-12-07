@@ -124,10 +124,12 @@ class _ChatBodyState extends State<_ChatBody> {
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     const DaKAvatar(),
                     const SizedBox(width: DaSpace.s3),
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Chat with K', style: DaType.heading.copyWith(color: c.textPrimary)),
-                      Text('Knows your meetings and action items', style: DaType.caption.copyWith(color: c.textMuted)),
-                    ]),
+                    Flexible(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Chat with K', style: DaType.heading.copyWith(color: c.textPrimary)),
+                        Text('Knows your meetings and action items', style: DaType.caption.copyWith(color: c.textMuted)),
+                      ]),
+                    ),
                   ]),
                   Wrap(spacing: DaSpace.s2, children: [
                     if (!DaShell.panelDocked(context) && !compact)

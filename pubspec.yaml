@@ -1,5 +1,5 @@
 name: digital_assistant
-description: "A new Flutter project."
+description: "Digital Assistant (K): neutral web UI, design system and click dummy in Flutter."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -20,6 +20,7 @@ version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
+  flutter: ">=3.50.0"   # material_ui package (Flutter 3.47+), Dart 3.14
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions

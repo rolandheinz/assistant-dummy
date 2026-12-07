@@ -352,19 +352,28 @@ class DaSettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
+    final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary)),
+      if (description != null) Text(description!, style: DaType.caption.copyWith(color: c.textMuted)),
+    ]);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: c.borderSubtle))),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary)),
-            if (description != null) Text(description!, style: DaType.caption.copyWith(color: c.textMuted)),
-          ]),
-        ),
-        const SizedBox(width: DaSpace.s4),
-        control,
-      ]),
+      // Narrow (phones): control goes below the text and scrolls sideways if
+      // it's still too wide, instead of overflowing.
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth < 520
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                text,
+                const SizedBox(height: DaSpace.s3),
+                Align(alignment: Alignment.centerLeft, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: control)),
+              ])
+            : Row(children: [
+                Expanded(child: text),
+                const SizedBox(width: DaSpace.s4),
+                control,
+              ]),
+      ),
     );
   }
 }

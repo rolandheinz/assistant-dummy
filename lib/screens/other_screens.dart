@@ -90,6 +90,7 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
           control: SizedBox(
             width: 200,
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _language,
               items: const [
                 DropdownMenuItem(value: 'Detect automatically', child: Text('Detect automatically')),
@@ -211,8 +212,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
     Widget hbar(String label, double v, String n) => Padding(
           padding: const EdgeInsets.symmetric(vertical: DaSpace.s2),
           child: Row(children: [
-            SizedBox(width: compact ? 100 : 150, child: Text(label, style: DaType.body.copyWith(color: c.textPrimary))),
-            Expanded(child: DaProgress(v, height: 8, semanticLabel: '$label $n')),
+            // Label and bar share the width, so narrow cards don't overflow.
+            Expanded(flex: 2, child: Text(label, overflow: TextOverflow.ellipsis, style: DaType.body.copyWith(color: c.textPrimary))),
+            const SizedBox(width: DaSpace.s2),
+            Expanded(flex: 3, child: DaProgress(v, height: 8, semanticLabel: '$label $n')),
             SizedBox(width: 48, child: Text(n, textAlign: TextAlign.right, style: DaType.body.copyWith(color: c.textPrimary))),
           ]),
         );
@@ -257,10 +260,19 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                          Container(
-                            height: weeks[i] * 30.0,
-                            constraints: const BoxConstraints(maxWidth: 28),
-                            decoration: BoxDecoration(color: c.primary, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+                          // Bars share the height left after the label, so a
+                          // larger text size can't push the chart out of its box.
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: FractionallySizedBox(
+                                heightFactor: weeks[i] / weeks.reduce((a, b) => a > b ? a : b),
+                                child: Container(
+                                  constraints: const BoxConstraints(maxWidth: 28),
+                                  decoration: BoxDecoration(color: c.primary, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+                                ),
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Text('W${38 + i}', style: DaType.label.copyWith(letterSpacing: 0, color: c.textMuted)),
@@ -317,6 +329,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Text(label, style: DaType.fieldLabel.copyWith(color: c.textPrimary)),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: value,
             items: [for (final o in options) DropdownMenuItem(value: o, child: Text(o))],
             onChanged: (_) {}, // TODO: save

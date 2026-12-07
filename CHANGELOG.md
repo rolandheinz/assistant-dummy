@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.2 · 7 Dec 2026: runnable Flutter app, acronyms, capture types
+**Runs out of the box.** Clone, `flutter pub get`, `flutter run -d chrome`. See *Quick start* in the README.
+- Real Flutter project (web + macOS), Flutter 3.50+. Imports use `package:material_ui` (Material moved out of the SDK in 3.47).
+- Inter fonts bundled in `assets/fonts/`. `pubspec_snippet.yaml` removed (merged into `pubspec.yaml`).
+- Tests (`flutter test`): every screen at desktop, tablet and phone size without layout errors, dialogs on a phone, acronym parsing and storage. GitHub Actions runs them on every push.
+- VS Code launch config and recommended extensions.
+
+**New: Settings → Acronyms.** Add many acronyms at once (one per line or comma-separated, optional `= meaning`), with a language and context for each batch. Browse them grouped by acronym (one group = one cluster) or as a table. Search, filter by language, edit, delete with undo. Ships with 12 example entries.
+
+**Changed**
+- Capture meeting: types are now *Google Meet* (title + link), *General* (title + link) and *Secret* (title + link + password). Online / In person / Upload were removed.
+- Profile menu: Appearance shows only Light / Dark. Settings → Appearance still has System.
+
+**Click dummy** (`reference/digital-assistant-clickdummy.html`) updated to match: Acronyms tab, Light / Dark in the profile menu, new capture types, and a toast with Undo. SPEC and ACCEPTANCE describe the new behaviour.
+
+**Fixed (layout on small screens)**
+- Chat header overflowed on phones and tablets: the subtitle now wraps.
+- Setting rows (Customization) overflowed on phones: the control now goes below the text.
+- Data Insights: the weekly chart and the status bars overflowed with larger text or narrow cards.
+- Dropdowns cut long text with "…" instead of overflowing.
+
 ## 2.1 · 7 Dec 2026 — softer dark mode
 Dark mode was too dark and harsh (near-black #121212, text 16.7:1). It now follows common dark-theme guidance: dark grey instead of near-black, softer text, lighter surfaces for depth, and a less saturated red. Light mode is unchanged.
 

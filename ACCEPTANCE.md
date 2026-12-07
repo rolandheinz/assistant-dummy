@@ -19,7 +19,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 
 ## Shell
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
-- [ ] The profile menu contains Settings, Golden meeting rules, Help, Appearance and Sign out.
+- [ ] The profile menu contains Settings, Golden meeting rules, Help, Appearance (Light / Dark only) and Sign out.
 - [ ] Appearance defaults to **System**, follows OS changes live, and the choice survives a reload.
 - [ ] 760–1179 px: the right panel opens as a drawer from a header button. Below 760 px: top bar with left and right drawers.
 
@@ -29,7 +29,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Suggestion chips send their text and disappear after the first message.
 - [ ] Enter sends, Shift+Enter adds a new line. A typing indicator shows while K answers.
 - [ ] Every action K takes shows an action line.
-- [ ] Capture meeting: all three types work, an empty link shows the error, and starting shows the Now · Recording tile with Stop capturing.
+- [ ] Capture meeting: Google Meet, General and Secret each show the right fields; missing title, link or (Secret) password show their errors; a Google Meet type rejects other links; starting shows the Now · Recording tile with Stop capturing.
 
 ## Meetings
 - [ ] The past-meetings list is grouped by day with the right status chip, and the "Needs attention" filter works.
@@ -46,3 +46,6 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 
 ## Settings
 - [ ] Notification switches apply immediately. Profile changes save with the button and confirm with a toast.
+- [ ] Acronyms: several acronyms can be added in one field (lines or commas, optional "= meaning"); language and context are required and apply to all; duplicates are skipped and counted in the toast.
+- [ ] Acronyms: Grouped view shows one group per acronym with all its meanings; Table view lists every entry; search and language filter work in both.
+- [ ] Acronyms: edit and delete (with Undo) work, and the list survives a reload.

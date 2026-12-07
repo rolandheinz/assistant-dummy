@@ -137,6 +137,7 @@ class _AcronymsSectionState extends State<AcronymsSection> {
       SizedBox(
         width: 170,
         child: DropdownButtonFormField<String>(
+          isExpanded: true,
           key: ValueKey(_language),
           initialValue: _language,
           items: [
@@ -434,6 +435,7 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
         const Text('Language', style: DaType.fieldLabel),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _language,
           items: [for (final e in acronymLanguages.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
           onChanged: (v) => setState(() => _language = v ?? _language),
@@ -529,6 +531,7 @@ class _EditAcronymDialogState extends State<_EditAcronymDialog> {
         Text('Language', style: DaType.fieldLabel.copyWith(color: c.textPrimary)),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _language,
           items: [for (final e in acronymLanguages.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
           onChanged: (v) => setState(() => _language = v ?? _language),
