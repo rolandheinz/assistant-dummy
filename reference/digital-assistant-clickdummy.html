@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Assistant – Click dummy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  =====================================================================
+  DIGITAL ASSISTANT · CLICK DUMMY  (v2)
+  ---------------------------------------------------------------------
+  HOW TO EDIT (no JavaScript needed)
+
+  1. ADD A SCREEN
+     Copy the "TEMPLATE" screen at the end of <main> and change its id:
+       <section class="screen" id="invoices" data-title="Invoices">
+     Ids: lowercase letters, digits, hyphens. Don't use: settings,
+     sidebar, customize, upgrade, downloads (reserved by the viewer).
+
+  2. LINK TO A SCREEN
+     <a href="#invoices">…</a>   or   <button data-go="invoices">…</button>
+     Sidebar: copy a <a class="nav-item"> line; set href + data-nav.
+     Keep a parent highlighted from a sub-screen: data-nav="meetings"
+     on the <section>.
+
+  3. SCREENS WITHOUT SIDEBAR:  data-layout="bare"  (see sign-in)
+
+  4. INTERACTIONS
+     Dialog:   data-open="dialog-id" · close with data-close
+     Toast:    data-toast="Your message"
+     Tabs:     role="tab" data-panel="panel-id"  +  <div class="tab-panel" id="panel-id">
+     Menu:     <div class="menu-wrap"><button data-menu>…</button><div class="menu" hidden>…</div></div>
+     Meetings: a calendar item with data-meeting="m1" shows <article class="recap" data-meeting="m1">
+     Checkbox, switch, radio, segmented, chips: work automatically.
+
+  5. THEME
+     Appearance = System (default) / Light / Dark, in the profile menu
+     and in Settings › Appearance. Colours are the CSS variables below.
+  =====================================================================
+-->
+<style>
+/* ---------- Tokens ----------
+   ACCENT SLOT: --primary, --on-primary and --focus carry all interactive colour.
+   They are neutral (black / white) for now. Add a brand colour later by changing
+   only these three values in :root and [data-theme="dark"]. */
+:root{
+  --bg-page:#f7f7f7; --bg-raised:#ffffff; --bg-sunken:#f0f0f0;
+  --text-primary:#171717; --text-muted:#5f5f5f; --text-disabled:#a3a3a3;
+  --border-subtle:#e5e5e5; --border-control:#8c8c8c;
+  --primary:#171717; --on-primary:#ffffff; --error:#b3261e; --focus:#171717;
+  --scrim:rgba(20,20,20,.4);
+  --shadow-1:0 1px 2px rgba(0,0,0,.06); --shadow-2:0 4px 12px rgba(0,0,0,.08); --shadow-float:0 12px 32px rgba(0,0,0,.14);
+  --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px;
+  --font:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --side-w:240px;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg-page:#1e1e20; --bg-raised:#27272a; --bg-sunken:#313134;
+  --text-primary:#e4e4e7; --text-muted:#a1a1a8; --text-disabled:#6e6e74;
+  --border-subtle:#3a3a3e; --border-control:#77777e;
+  --primary:#e4e4e7; --on-primary:#1e1e20; --error:#f2948c; --focus:#e4e4e7;
+  --scrim:rgba(0,0,0,.55);
+  --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.3); --shadow-float:0 12px 32px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg-page);color:var(--text-primary);font:400 15px/22px var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Type ---------- */
+.wordmark{font:700 20px/26px var(--font);letter-spacing:-.025em;white-space:nowrap;color:var(--text-primary);text-decoration:none}
+.t-title{font:700 26px/32px var(--font);letter-spacing:-.02em;margin:0}
+.t-heading{font:600 18px/26px var(--font);letter-spacing:-.01em;margin:0}
+.t-label{font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:0}
+.t-caption{font:400 13px/18px var(--font);color:var(--text-muted);margin:0}
+.strong{font-weight:600}
+
+/* ---------- App shell + collapsible sidebar ---------- */
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .2s cubic-bezier(.2,0,0,1)}
+.app.collapsed{--side-w:72px}
+.app.bare{display:block}
+.app.bare .side,.app.bare .mobile-top{display:none}
+.side{position:sticky;top:0;height:100vh;background:var(--bg-raised);border-right:1px solid var(--border-subtle);padding:20px 16px;display:flex;flex-direction:column;gap:20px;overflow:visible;z-index:30}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+.side-top .wordmark{padding-left:8px;overflow:hidden}
+.nav{display:grid;gap:2px}
+.nav-item{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:var(--r-md);color:var(--text-muted);text-decoration:none;font-weight:500;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:var(--bg-sunken);color:var(--text-primary)}
+.nav-item[aria-current="page"]{background:var(--bg-sunken);color:var(--text-primary);font-weight:600}
+.nav-item .count{margin-left:auto}
+.profile{margin-top:auto;position:relative}
+.profile-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--border-subtle);border-radius:var(--r-lg);background:none;cursor:pointer;text-align:left}
+.profile-btn:hover{background:var(--bg-sunken)}
+.profile .menu{left:0;right:auto;top:auto;bottom:calc(100% + 6px);width:280px}
+/* collapsed state */
+.app.collapsed .side{padding:20px 12px}
+.app.collapsed .side-top{justify-content:center}
+.app.collapsed .side-top .wordmark,.app.collapsed .lbl,.app.collapsed .nav-item .count,.app.collapsed .profile-text{display:none}
+.app.collapsed .nav-item{justify-content:center;padding:0;position:relative}
+.app.collapsed .nav-item .dot{display:block}
+.app.collapsed .profile-btn{justify-content:center;padding:6px;border-color:transparent}
+.app.collapsed .profile .menu{left:calc(100% + 12px);bottom:0}
+.nav-item .dot{display:none;position:absolute;top:8px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--primary);border:2px solid var(--bg-raised)}
+.mobile-top{display:none}
+.content{min-width:0}
+.screen{display:none}
+.screen.is-active{display:block}
+.page{padding:32px 40px 64px;max-width:1040px;margin:0 auto;display:grid;gap:24px;align-content:start}
+.page.wide{max-width:1240px}
+.with-panel{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:100vh}
+.panel{background:var(--bg-raised);border-left:1px solid var(--border-subtle);padding:28px 24px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.btn.panel-close,.btn.panel-toggle{display:none}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--border-control);background:var(--bg-raised);font:600 14px/20px var(--font);cursor:pointer;box-shadow:var(--shadow-1);white-space:nowrap;text-decoration:none;color:var(--text-primary)}
+.btn:hover{background:var(--bg-sunken)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary);opacity:.88}
+.btn-quiet{border-color:transparent;background:transparent;box-shadow:none;color:var(--text-muted)}
+.btn-quiet:hover{color:var(--text-primary);background:var(--bg-sunken)}
+.btn-danger{color:var(--error);border-color:var(--error);background:transparent;box-shadow:none}
+.btn-danger:hover{background:var(--bg-sunken)}
+.btn-sm{height:32px;padding:0 12px;font-size:13px}
+.btn-icon{width:40px;padding:0}
+.btn-icon.btn-sm{width:32px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- Cards, lists, tables ---------- */
+.card{background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:24px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.stat{padding:20px}
+.stat b{display:block;font:700 28px/34px var(--font);letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--border-subtle)}
+.row:first-child{border-top:0}
+.row .title{font-weight:500}
+.row.done .title{color:var(--text-muted);text-decoration:line-through}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tbl{overflow-x:auto;position:relative}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{text-align:left;font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:10px 12px 10px 0;white-space:nowrap}
+td{padding:12px 12px 12px 0;border-top:1px solid var(--border-subtle);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td:last-child,th:last-child{padding-right:0}
+.empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:48px 24px;border:1px dashed var(--border-control);border-radius:var(--r-lg)}
+.empty .ic{width:48px;height:48px;border-radius:50%;background:var(--bg-sunken);display:grid;place-items:center;color:var(--text-muted)}
+
+/* ---------- Chips, badges, avatars ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--bg-raised);font:500 12px/16px var(--font);white-space:nowrap}
+.chip:has(.icon){padding-left:8px}
+.chip .icon{width:14px;height:14px;stroke-width:2.2}
+.chip.muted{color:var(--text-muted)}
+.chip.filled{background:var(--bg-sunken);border-color:var(--bg-sunken)}
+.chip.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.chip.error{color:var(--error);border-color:currentColor;background:transparent}
+.chip.dashed{border-style:dashed;color:var(--text-muted)}
+.chip .live{width:8px;height:8px;border-radius:50%;background:var(--error);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.fchip{height:32px;padding:0 12px;font-size:13px;cursor:pointer}
+.fchip:hover{background:var(--bg-sunken)}
+.fchip.active:hover{background:var(--primary)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.count{font:600 11px/18px var(--font);padding:0 7px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--bg-sunken);color:var(--text-primary)}
+.initials{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg-sunken);border:1px solid var(--border-subtle);font:600 12px/1 var(--font);flex:none}
+.initials.sm{width:24px;height:24px;font-size:10px}
+.initials.lg{width:56px;height:56px;font-size:18px}
+.initials.k{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.stack{display:flex}
+.stack .initials{border:2px solid var(--bg-raised);margin-left:-8px}
+.stack .initials:first-child{margin-left:0}
+
+/* ---------- Forms ---------- */
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.field{display:grid;gap:6px}
+.field.full{grid-column:1/-1}
+.field label,.field .lbl-f{font:600 14px/20px var(--font)}
+.field input,.field select,.field textarea{height:42px;padding:0 12px;border:1px solid var(--border-control);border-radius:var(--r-md);background:var(--bg-raised);width:100%}
+.field textarea{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.field input[aria-invalid="true"]{border-color:var(--error)}
+.hint{font:400 13px/18px var(--font);color:var(--text-muted)}
+.err{font:500 13px/18px var(--font);color:var(--error);display:flex;gap:4px;align-items:center}
+.err .icon{width:16px;height:16px}
+.search{position:relative;flex:1;min-width:180px;display:block}
+.search .icon{position:absolute;left:12px;top:12px;color:var(--text-muted)}
+.search input{width:100%;height:42px;padding:0 12px 0 38px;border:1px solid var(--border-control);border-radius:var(--r-md);background:var(--bg-raised)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* ---------- Selection ---------- */
+.opt{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:32px}
+.check{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border-control);display:grid;place-items:center;background:transparent;padding:0;color:var(--on-primary);cursor:pointer;flex:none}
+.check .icon{width:14px;height:14px;stroke-width:2.6;opacity:0}
+.check[aria-checked="true"]{background:var(--primary);border-color:var(--primary)}
+.check[aria-checked="true"] .icon{opacity:1}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border-control);display:grid;place-items:center;background:transparent;padding:0;cursor:pointer;flex:none}
+.radio[aria-checked="true"]{border-color:var(--primary)}
+.radio[aria-checked="true"]::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.switch{width:40px;height:24px;border-radius:999px;border:0;background:var(--border-control);position:relative;cursor:pointer;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .18s cubic-bezier(.2,0,0,1)}
+.switch[aria-checked="true"]{background:var(--primary)}
+.switch[aria-checked="true"]::after{transform:translateX(16px);background:var(--on-primary)}
+.switch:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;background:var(--bg-sunken);border-radius:var(--r-md);padding:3px;gap:2px}
+.seg button{border:0;background:transparent;height:32px;padding:0 12px;border-radius:6px;font:500 13px/16px var(--font);color:var(--text-muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button .icon{width:16px;height:16px}
+.seg button[aria-pressed="true"],.seg button[aria-checked="true"]{background:var(--bg-raised);color:var(--text-primary);box-shadow:var(--shadow-1)}
+.seg.full{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.seg.full button{justify-content:center;padding:0 6px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--border-subtle)}
+.setting:first-child{border-top:0}
+
+/* ---------- Tabs, breadcrumbs ---------- */
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--border-subtle);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;margin-bottom:-1px;font:500 14px/20px var(--font);color:var(--text-muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.tabs button[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--primary);font-weight:600}
+
+/* ---------- Feedback ---------- */
+.notice{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:var(--r-md);background:var(--bg-sunken)}
+.notice.error{background:transparent;border:1px solid var(--error);color:var(--error)}
+.notice.error p{color:var(--text-primary)}
+.notice b{display:block;font-weight:600}
+.notice p{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--text-muted)}
+.progress{height:6px;border-radius:3px;background:var(--bg-sunken);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:3px}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:fit-content;max-width:min(440px,calc(100% - 32px));display:flex;align-items:center;gap:12px;background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-lg);box-shadow:var(--shadow-float);padding:10px 10px 10px 16px;z-index:80;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .18s,transform .18s cubic-bezier(.2,0,0,1),visibility .18s}
+.toast.show{opacity:1;visibility:visible;transform:none}
+
+/* ---------- Menus, dialogs ---------- */
+.menu-wrap{position:relative;display:inline-block}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:50;background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-md);box-shadow:var(--shadow-float);padding:6px;width:220px;display:grid;gap:1px}
+.menu button,.menu a{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border:0;background:none;border-radius:6px;text-align:left;cursor:pointer;font-size:14px;text-decoration:none;color:var(--text-primary);width:100%}
+.menu button:hover,.menu a:hover{background:var(--bg-sunken)}
+.menu hr{border:0;border-top:1px solid var(--border-subtle);margin:4px 0;width:100%}
+.menu .danger{color:var(--error)}
+.menu-head{display:flex;align-items:center;gap:12px;padding:8px 10px 10px}
+.menu-sub{padding:6px 10px 8px;display:grid;gap:8px}
+.menu .seg button{height:30px;width:auto;padding:0 6px;font-size:12px;justify-content:center}
+.menu .seg button:hover{background:transparent;color:var(--text-primary)}
+.menu .seg button[aria-checked="true"]:hover{background:var(--bg-raised)}
+dialog{border:0;padding:0;background:transparent;width:calc(100% - 32px);max-width:480px;color:var(--text-primary);max-height:calc(100vh - 48px)}
+dialog.wide{max-width:680px}
+dialog::backdrop{background:var(--scrim)}
+.dialog{background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-xl);box-shadow:var(--shadow-float);padding:24px;display:grid;gap:16px;max-height:calc(100vh - 48px);overflow-y:auto}
+.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dialog .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:r}
+.rules li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.rules li:first-child{border-top:0}
+.rules li::before{content:counter(r);width:32px;height:32px;border-radius:50%;background:var(--bg-sunken);display:grid;place-items:center;font:700 14px/1 var(--font)}
+.rules b{display:block;font-weight:600}
+.rules p{margin:2px 0 0;color:var(--text-muted);font-size:14px;line-height:20px}
+.legend-list{display:grid;gap:0}
+.legend-list > div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.legend-list > div:first-child{border-top:0}
+.legend-list > div > :first-child{justify-self:start}
+.legend-list p{margin:0;font-size:14px;line-height:20px;color:var(--text-muted)}
+.steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;line-height:20px}
+
+/* ---------- Chat ---------- */
+.chat{display:flex;flex-direction:column;height:100vh;max-width:880px;margin:0 auto;padding:24px 40px 24px}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--border-subtle)}
+.chat-log{flex:1;overflow-y:auto;padding:24px 4px;display:flex;flex-direction:column;gap:16px}
+.msg-k{display:flex;gap:12px;align-items:flex-start;max-width:640px}
+.msg-k .bubble{background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-lg) var(--r-lg) var(--r-lg) var(--r-sm);padding:12px 16px;box-shadow:var(--shadow-1);white-space:pre-line}
+.msg-me{align-self:flex-end;max-width:560px;background:var(--bg-sunken);border-radius:var(--r-lg) var(--r-lg) var(--r-sm) var(--r-lg);padding:12px 16px}
+.msg-act{display:flex;align-items:center;gap:6px;font:500 13px/18px var(--font);color:var(--text-muted);padding-left:44px}
+.msg-act .icon{width:16px;height:16px}
+.typing{display:inline-flex;gap:4px;padding:4px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:pulse 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;padding-left:44px}
+.composer{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border-control);border-radius:var(--r-lg);background:var(--bg-raised);padding:8px;box-shadow:var(--shadow-1)}
+.composer:focus-within{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.composer textarea{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:160px;padding:9px 8px;outline:none;font:400 15px/22px var(--font)}
+.chat-foot{display:grid;gap:6px;padding-top:12px}
+
+/* ---------- Calendar panel ---------- */
+.clock{padding-bottom:16px;border-bottom:1px solid var(--border-subtle);margin-bottom:8px}
+.clock time{display:block;font:700 40px/44px var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.day{font:600 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:14px 0 2px}
+.ev{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:10px 8px;border-radius:var(--r-md);text-decoration:none;color:inherit;border:0;background:none;text-align:left;width:100%;font:inherit;cursor:default}
+.ev[data-meeting],a.ev{cursor:pointer}
+.ev[data-meeting]:hover,a.ev:hover{background:var(--bg-sunken)}
+.ev[aria-current="true"]{background:var(--bg-sunken)}
+.ev time{font:500 14px/20px var(--font);font-variant-numeric:tabular-nums}
+.ev .t{font-weight:500}
+.ev .sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ev.past .t,.ev.past time{color:var(--text-muted)}
+.ev.live{background:var(--bg-sunken)}
+.now{display:flex;align-items:center;gap:8px;font:600 11px/16px var(--font);margin:2px 0}
+.now::after{content:"";flex:1;height:1px;background:var(--text-primary)}
+
+/* ---------- Meetings ---------- */
+.recap{display:grid;gap:24px}
+.decisions{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.decisions li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px}
+.decisions li span{width:24px;height:24px;border-radius:6px;background:var(--bg-sunken);display:grid;place-items:center;font:600 12px/1 var(--font)}
+.line{display:grid;grid-template-columns:56px 140px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--border-subtle);font-size:14px;line-height:20px}
+.line:first-child{border-top:0}
+.line .ts{color:var(--text-muted);font-variant-numeric:tabular-nums}
+.line .who{font-weight:600}
+
+/* ---------- Charts ---------- */
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:200px;padding-top:8px}
+.bars div{display:grid;gap:6px;justify-items:center;align-self:end}
+.bars i{display:block;width:100%;max-width:28px;background:var(--primary);border-radius:4px 4px 0 0}
+.bars span{font:500 11px/14px var(--font);color:var(--text-muted)}
+.hbar{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:8px 0}
+.hbar .progress{height:8px}
+
+/* ---------- Sign-in ---------- */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-card{width:100%;max-width:400px;display:grid;gap:20px}
+
+/* ---------- Tooltip for collapsed sidebar ---------- */
+.tip{position:fixed;z-index:90;background:var(--primary);color:var(--on-primary);font:500 13px/18px var(--font);padding:6px 10px;border-radius:var(--r-sm);pointer-events:none;white-space:nowrap}
+
+/* ---------- Touch screens: larger targets (UX: 44 px minimum) ---------- */
+@media (pointer:coarse){.btn{height:44px}.btn-sm{height:40px}.btn-icon{width:44px}.btn-icon.btn-sm{width:40px}.nav-item{height:44px}.seg button{height:40px}.fchip{height:40px}.menu button,.menu a{height:44px}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .with-panel{grid-template-columns:1fr}
+  .panel{position:fixed;top:0;right:0;bottom:0;height:auto;width:min(360px,100%);z-index:45;transform:translateX(100%);transition:transform .2s cubic-bezier(.2,0,0,1);box-shadow:var(--shadow-float)}
+  .panel.open{transform:none}
+  .btn.panel-close{display:inline-flex;position:absolute;top:16px;right:16px}
+  .btn.panel-toggle{display:inline-flex}
+}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.line{grid-template-columns:48px minmax(0,1fr)}.line .who{grid-column:2}.line .txt{grid-column:2}}
+@media (max-width:760px){
+  .app,.app.collapsed{grid-template-columns:1fr}
+  .mobile-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;background:var(--bg-raised);border-bottom:1px solid var(--border-subtle);padding:10px 16px}
+  .side{position:fixed;inset:0 auto 0 0;width:280px;height:100%;z-index:60;transform:translateX(-100%);transition:transform .2s cubic-bezier(.2,0,0,1);box-shadow:var(--shadow-float)}
+  .side.open{transform:none}
+  .collapse-btn{display:none!important}
+  .app.collapsed .side-top .wordmark,.app.collapsed .lbl,.app.collapsed .nav-item .count,.app.collapsed .profile-text{display:revert}
+  .app.collapsed .nav-item{justify-content:flex-start;padding:0 12px}
+  .app.collapsed .profile .menu{left:0;bottom:calc(100% + 6px)}
+  .drawer-scrim{position:fixed;inset:0;background:var(--scrim);z-index:40}
+  .page{padding:24px 16px 64px}
+  .with-panel{min-height:0}
+  .chat{padding:16px;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
+  .suggest,.msg-act{padding-left:0}
+  .form{grid-template-columns:1fr}
+  .hbar{grid-template-columns:100px minmax(0,1fr) 40px}
+  .legend-list > div{grid-template-columns:1fr;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- Icons: <svg class="icon"><use href="#i-NAME"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17v.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.2 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 12h10M6 8l-4 4 4 4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- ================= SIDEBAR (collapsible) ================= -->
+  <aside class="side" id="side" aria-label="Main navigation">
+    <div class="side-top">
+      <a class="wordmark" href="#chat">Digital Assistant</a>
+      <button class="btn btn-icon btn-quiet btn-sm collapse-btn" id="collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" data-tip="Collapse sidebar"><svg class="icon"><use href="#i-panel"/></svg></button>
+    </div>
+    <nav class="nav">
+      <a class="nav-item" href="#chat" data-nav="chat" data-tip="Chat with K"><svg class="icon"><use href="#i-chat"/></svg><span class="lbl">Chat with K</span></a>
+      <a class="nav-item" href="#meetings" data-nav="meetings" data-tip="Meetings"><svg class="icon"><use href="#i-video"/></svg><span class="lbl">Meetings</span><span class="count">2</span><i class="dot" aria-hidden="true"></i></a>
+      <a class="nav-item" href="#customization" data-nav="customization" data-tip="Customization"><svg class="icon"><use href="#i-sliders"/></svg><span class="lbl">Customization</span></a>
+      <a class="nav-item" href="#insights" data-nav="insights" data-tip="Data Insights"><svg class="icon"><use href="#i-chart"/></svg><span class="lbl">Data Insights</span></a>
+      <!-- ADD NAV ITEM:
+      <a class="nav-item" href="#invoices" data-nav="invoices" data-tip="Invoices"><svg class="icon"><use href="#i-file"/></svg><span class="lbl">Invoices</span></a> -->
+    </nav>
+
+    <!-- User profile: Settings, Help, Golden rules, Appearance, Sign out -->
+    <div class="profile">
+      <button class="profile-btn" data-menu aria-haspopup="menu" aria-expanded="false" data-tip="Mara Köhler"><span class="initials">MK</span><span class="profile-text" style="flex:1;min-width:0"><span class="strong" style="display:block">Mara Köhler</span><span class="t-caption">Product manager</span></span><svg class="icon profile-text" style="color:var(--text-muted)"><use href="#i-more"/></svg></button>
+      <div class="menu" role="menu" aria-label="Profile" hidden>
+        <div class="menu-head"><span class="initials">MK</span><div><div class="strong">Mara Köhler</div><p class="t-caption">mara@company.com</p></div></div>
+        <hr>
+        <a role="menuitem" href="#preferences"><svg class="icon"><use href="#i-gear"/></svg>Settings</a>
+        <button role="menuitem" data-open="dlg-rules"><svg class="icon"><use href="#i-star"/></svg>Golden meeting rules</button>
+        <button role="menuitem" data-open="dlg-help"><svg class="icon"><use href="#i-help"/></svg>Help</button>
+        <hr>
+        <div class="menu-sub">
+          <span class="t-label">Appearance</span>
+          <div class="seg full" role="radiogroup" aria-label="Appearance">
+            <button role="radio" aria-checked="true" data-theme-pref="system"><svg class="icon"><use href="#i-monitor"/></svg>System</button>
+            <button role="radio" aria-checked="false" data-theme-pref="light"><svg class="icon"><use href="#i-sun"/></svg>Light</button>
+            <button role="radio" aria-checked="false" data-theme-pref="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
+          </div>
+        </div>
+        <hr>
+        <a role="menuitem" href="#login"><svg class="icon"><use href="#i-out"/></svg>Sign out</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <!-- Phone top bar (below 760 px) -->
+    <header class="mobile-top">
+      <button class="btn btn-icon btn-quiet" id="drawer-btn" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="wordmark" href="#chat" style="font-size:17px">Digital Assistant</a>
+      <button class="btn btn-icon btn-quiet" data-panel-toggle aria-label="Show calendar"><svg class="icon"><use href="#i-cal"/></svg></button>
+    </header>
+
+    <main id="main">
+
+<!-- ======================================================
+     SCREEN: SIGN IN  (no sidebar)
+     ====================================================== -->
+<section class="screen" id="login" data-title="Sign in" data-layout="bare">
+  <div class="auth">
+    <div class="auth-card">
+      <div class="wordmark" style="font-size:28px;line-height:34px;letter-spacing:-.03em">Digital Assistant</div>
+      <div class="card" style="display:grid;gap:16px;padding:28px">
+        <div><h1 class="t-heading">Sign in</h1><p class="t-caption" style="margin-top:4px">Use your work account.</p></div>
+        <div class="field"><label for="li-mail">Work email</label><input id="li-mail" type="email" value="mara@company.com" autocomplete="username"></div>
+        <div class="field"><label for="li-pw">Password</label><input id="li-pw" type="password" value="sample" autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-block" data-go="chat">Sign in</button>
+        <button class="btn btn-block" data-go="chat">Sign in with SSO</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: CHAT WITH K  (chat + calendar panel)
+     ====================================================== -->
+<section class="screen" id="chat" data-title="Chat with K">
+  <div class="with-panel">
+    <div class="chat">
+      <header class="chat-head">
+        <div style="display:flex;align-items:center;gap:12px"><span class="initials k">K</span><div><h1 class="t-heading">Chat with K</h1><p class="t-caption">Knows your meetings and action items</p></div></div>
+        <div class="actions">
+          <button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Calendar</button>
+          <button class="btn btn-primary" data-open="dlg-capture"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</button>
+        </div>
+      </header>
+
+      <div class="chat-log" id="chat-log" aria-live="polite">
+        <div class="msg-k"><span class="initials k">K</span><div class="bubble">Good afternoon, Mara. You have 3 meetings left today. 2 action items need you, and the pricing deck is due at 17:00.</div></div>
+        <div class="suggest" id="suggest">
+          <button class="chip fchip" data-ask="What's on today?">What's on today?</button>
+          <button class="chip fchip" data-ask="What do I still need to do?">What do I still need to do?</button>
+          <button class="chip fchip" data-ask="Summarise the weekly sync">Summarise the weekly sync</button>
+          <button class="chip fchip" data-ask="Join the 16:00 Q1 planning">Join the 16:00 Q1 planning</button>
+        </div>
+      </div>
+
+      <div class="chat-foot">
+        <form class="composer" id="composer">
+          <label class="sr" for="chat-input">Message K</label>
+          <textarea id="chat-input" rows="1" placeholder="Message K…"></textarea>
+          <button class="btn btn-primary btn-icon" type="submit" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button>
+        </form>
+        <p class="t-caption" style="text-align:center">K only uses your meetings and action items. Answers can be wrong, so check important details.</p>
+      </div>
+    </div>
+
+    <!-- Calendar panel: date/time on top, today's schedule below -->
+    <aside class="panel" id="chat-panel" aria-label="Today's calendar">
+      <button class="btn btn-icon btn-quiet btn-sm panel-close" data-panel-close aria-label="Close calendar"><svg class="icon"><use href="#i-x"/></svg></button>
+      <div class="clock"><time id="clock-time">13:30</time><p class="t-caption" id="clock-date" style="font-size:14px">Monday, 7 December 2026</p></div>
+
+      <div class="ev live" id="live-meeting" hidden>
+        <time>Now</time>
+        <div><div class="t" id="live-title">Captured meeting</div><div class="sub"><span class="chip"><i class="live"></i>Recording</span></div>
+          <button class="btn btn-sm" style="margin-top:8px" id="stop-capture"><svg class="icon"><use href="#i-stop"/></svg>Stop capturing</button></div>
+      </div>
+
+      <p class="day">Today</p>
+      <div id="today-list">
+        <!-- data-time = 24h start time; past meetings are greyed and the "now" line is placed automatically -->
+        <button class="ev" data-time="09:30" data-go="meetings"><time>09:30</time><div><div class="t">Weekly sync</div><p class="t-caption">Video call · 5 people</p><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+        <button class="ev" data-time="11:00" data-go="meetings"><time>11:00</time><div><div class="t">1:1 with Jonas</div><p class="t-caption">In person</p><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div></div></button>
+        <div class="ev" data-time="14:00"><time>14:00</time><div><div class="t">Design review</div><p class="t-caption">Video call · 4 people</p><div class="sub"><span class="chip active">K joins</span></div></div></div>
+        <div class="ev" data-time="15:30"><time>15:30</time><div><div class="t">Client call: Lindqvist</div><p class="t-caption">Video call · External</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Client call: Lindqvist">Send K</button></div></div></div>
+        <div class="ev" data-time="16:00"><time>16:00</time><div><div class="t">Q1 planning</div><p class="t-caption">Video call · 8 people</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Q1 planning">Send K</button></div></div></div>
+      </div>
+      <p class="day">Tomorrow</p>
+      <div class="ev"><time>09:00</time><div><div class="t">Team standup</div><p class="t-caption">Video call</p><div class="sub"><span class="chip active">K joins</span></div></div></div>
+      <div class="ev"><time>11:00</time><div><div class="t">Board prep</div><p class="t-caption">Video call</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Board prep">Send K</button></div></div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: MEETINGS  (recap + past meetings panel)
+     ====================================================== -->
+<section class="screen" id="meetings" data-title="Meetings">
+  <div class="with-panel">
+    <div class="page wide" style="width:100%">
+      <header class="head">
+        <div><h1 class="t-title">Meetings</h1><p class="t-caption" style="margin-top:4px">Recaps and transcripts of your past meetings</p></div>
+        <div class="actions"><button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Past meetings</button><button class="btn" data-open="dlg-capture"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</button></div>
+      </header>
+
+      <!-- RECAP: Weekly sync (transcribed) -->
+      <article class="recap" data-meeting="m1">
+        <div class="card" style="display:grid;gap:12px">
+          <div class="head" style="align-items:flex-start">
+            <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Weekly sync</h2><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div><p class="t-caption" style="margin-top:4px">Today, 09:30–10:15 · Video call · 5 people</p></div>
+            <div class="actions"><span class="stack" aria-label="5 people"><span class="initials">MK</span><span class="initials">TB</span><span class="initials">PN</span><span class="initials">+2</span></span>
+              <div class="menu-wrap"><button class="btn btn-icon" data-menu aria-label="Meeting actions" aria-haspopup="menu"><svg class="icon"><use href="#i-more"/></svg></button>
+                <div class="menu" role="menu" hidden><button role="menuitem" data-toast="Recap link copied"><svg class="icon"><use href="#i-copy"/></svg>Copy recap link</button><button role="menuitem" data-toast="Export started (prototype)"><svg class="icon"><use href="#i-down"/></svg>Export transcript</button><hr><button role="menuitem" class="danger" data-open="dlg-delete-recap"><svg class="icon"><use href="#i-trash"/></svg>Delete recording</button></div></div></div>
+          </div>
+          <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="m1-summary">Summary</button><button role="tab" aria-selected="false" data-panel="m1-actions">Action items <span class="count">4</span></button><button role="tab" aria-selected="false" data-panel="m1-transcript">Transcript</button></div>
+          <div class="tab-panel" id="m1-summary" style="display:grid;gap:20px;padding-top:8px">
+            <p style="margin:0">The team agreed to launch the new pricing page on 1 January and keep the free plan. Lindqvist & Co want the revised deck before the kickoff. One onboarding copy issue is still open.</p>
+            <div><p class="t-label" style="margin-bottom:10px">Decisions</p>
+              <ol class="decisions"><li><span>1</span>The new pricing page goes live on 1 January.</li><li><span>2</span>The free plan stays, capped at 5 meetings a month.</li><li><span>3</span>Usability sessions happen in week 51.</li></ol></div>
+            <div><p class="t-label" style="margin-bottom:10px">Open questions</p><p style="margin:0" class="t-caption">Who signs off the research tool budget?</p></div>
+          </div>
+          <div class="tab-panel" id="m1-actions" hidden>
+            <div class="row"><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done"><svg class="icon"><use href="#i-check"/></svg></button><div><div class="title">Send the revised pricing deck</div><div class="meta"><span class="initials sm">MK</span><span class="t-caption">Today, 17:00</span></div></div><span class="chip filled">Due today</span></div>
+            <div class="row"><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done"><svg class="icon"><use href="#i-check"/></svg></button><div><div class="title">Share the Q4 roadmap draft</div><div class="meta"><span class="initials sm">MK</span><span class="t-caption">Fri 11 Dec</span></div></div><span class="chip">Waiting</span></div>
+            <div class="row"><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done"><svg class="icon"><use href="#i-check"/></svg></button><div><div class="title">Fix onboarding copy on step 2</div><div class="meta"><span class="initials sm">JW</span><span class="t-caption">Thu 10 Dec</span></div></div><span class="chip">Not started</span></div>
+            <div class="row done"><button class="check" role="checkbox" aria-checked="true" aria-label="Mark done"><svg class="icon"><use href="#i-check"/></svg></button><div><div class="title">Book usability sessions</div><div class="meta"><span class="initials sm">PN</span><span class="t-caption">Done</span></div></div><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Done</span></div>
+          </div>
+          <div class="tab-panel" id="m1-transcript" hidden>
+            <div class="toolbar" style="margin:8px 0 4px"><label class="search"><span class="sr">Search transcript</span><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search the transcript"></label></div>
+            <div class="line"><span class="ts">00:02</span><span class="who">Mara Köhler</span><span class="txt">Let's start with pricing. Are we good for the first of January?</span></div>
+            <div class="line"><span class="ts">00:41</span><span class="who">Tom Berger</span><span class="txt">Engineering is good. The page is behind a flag, so we can switch it on any time.</span></div>
+            <div class="line"><span class="ts">03:15</span><span class="who">Priya Nair</span><span class="txt">Do we keep the free plan? Support says it brings most of our sign-ups.</span></div>
+            <div class="line"><span class="ts">04:02</span><span class="who">Mara Köhler</span><span class="txt">Yes, we keep it, capped at five meetings a month. Decision made.</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- RECAP: 1:1 with Jonas (processing) -->
+      <article class="recap" data-meeting="m2" hidden>
+        <div class="card" style="display:grid;gap:16px">
+          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">1:1 with Jonas</h2><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div><p class="t-caption" style="margin-top:4px">Today, 11:00–11:30 · In person · 2 people</p></div>
+          <div><div class="meta" style="justify-content:space-between"><span class="t-caption">Writing the transcript and summary</span><span class="t-caption">About 3 min left</span></div><div class="progress" style="margin-top:6px"><i style="width:65%"></i></div></div>
+          <div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><b>You'll get a message when the recap is ready</b><p>Usually within 5 minutes after the meeting ends.</p></div></div>
+        </div>
+      </article>
+
+      <!-- RECAP: Hiring sync (failed) -->
+      <article class="recap" data-meeting="m3" hidden>
+        <div class="card" style="display:grid;gap:16px">
+          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Hiring sync</h2><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span></div><p class="t-caption" style="margin-top:4px">Fri 4 Dec, 15:00–15:45 · Video call</p></div>
+          <div class="notice error" role="alert"><svg class="icon"><use href="#i-alert"/></svg><div><b>K couldn't join this meeting</b><p>The meeting link had expired. Nothing was recorded.</p></div></div>
+          <div class="actions"><button class="btn" data-toast="Upload a recording (prototype)"><svg class="icon"><use href="#i-file"/></svg>Upload a recording</button><button class="btn btn-quiet" data-open="dlg-help">What can I do?</button></div>
+        </div>
+      </article>
+
+      <!-- RECAP: Coffee chat (not recorded) -->
+      <article class="recap" data-meeting="m4" hidden>
+        <div class="card" style="display:grid;gap:16px">
+          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Coffee chat</h2><span class="chip dashed">Not recorded</span></div><p class="t-caption" style="margin-top:4px">Thu 3 Dec, 10:00–10:20 · In person</p></div>
+          <div class="empty"><span class="ic"><svg class="icon"><use href="#i-mic"/></svg></span><b>K wasn't in this meeting</b><p class="t-caption">Send K next time, or record in-person meetings with Capture meeting.</p></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Past meetings panel with transcription status -->
+    <aside class="panel" id="meetings-panel" aria-label="Past meetings">
+      <button class="btn btn-icon btn-quiet btn-sm panel-close" data-panel-close aria-label="Close past meetings"><svg class="icon"><use href="#i-x"/></svg></button>
+      <h2 class="t-heading">Past meetings</h2>
+      <p class="t-caption">Transcription status of the last 7 days</p>
+      <div class="chips" style="margin:10px 0 4px"><button class="chip fchip active" aria-pressed="true" data-filter="all">All</button><button class="chip fchip" aria-pressed="false" data-filter="issue">Needs attention</button></div>
+      <p class="day">Today</p>
+      <button class="ev" data-meeting="m1" aria-current="true"><time>09:30</time><div><div class="t">Weekly sync</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+      <button class="ev" data-meeting="m2" data-issue><time>11:00</time><div><div class="t">1:1 with Jonas</div><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div></div></button>
+      <p class="day">Fri 4 Dec</p>
+      <button class="ev" data-meeting="m1"><time>10:00</time><div><div class="t">Design review: onboarding</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+      <button class="ev" data-meeting="m3" data-issue><time>15:00</time><div><div class="t">Hiring sync</div><div class="sub"><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span></div></div></button>
+      <p class="day">Thu 3 Dec</p>
+      <button class="ev" data-meeting="m4"><time>10:00</time><div><div class="t">Coffee chat</div><div class="sub"><span class="chip dashed">Not recorded</span></div></div></button>
+      <button class="ev" data-meeting="m1"><time>14:00</time><div><div class="t">Client kickoff</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+      <p class="day">Wed 2 Dec</p>
+      <button class="ev" data-meeting="m1"><time>09:00</time><div><div class="t">Team standup</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+      <button class="btn btn-sm btn-quiet" style="margin-top:12px" data-toast="Older meetings would load (prototype)">Show older meetings</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: CUSTOMIZATION
+     ====================================================== -->
+<section class="screen" id="customization" data-title="Customization">
+  <div class="page">
+    <header class="head"><div><h1 class="t-title">Customization</h1><p class="t-caption" style="margin-top:4px">How K works for you</p></div></header>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="cu-assistant">Assistant</button><button role="tab" aria-selected="false" data-panel="cu-recaps">Recaps</button><button role="tab" aria-selected="false" data-panel="cu-vocab">Vocabulary</button></div>
+
+    <div class="tab-panel" id="cu-assistant">
+      <section class="card">
+        <div class="setting"><div><div class="strong">Tone</div><p class="t-caption">How K writes in chat and recaps.</p></div><div class="seg" role="group" aria-label="Tone"><button aria-pressed="false">Formal</button><button aria-pressed="true">Neutral</button><button aria-pressed="false">Friendly</button></div></div>
+        <div class="setting"><div><div class="strong">Summary length</div></div><div class="seg" role="group" aria-label="Summary length"><button aria-pressed="true">Short</button><button aria-pressed="false">Detailed</button></div></div>
+        <div class="setting"><div><div class="strong">Meeting language</div><p class="t-caption">K detects it automatically. Set a default for mixed meetings.</p></div><div class="field" style="min-width:180px"><label class="sr" for="cu-lang">Meeting language</label><select id="cu-lang"><option>Detect automatically</option><option>English</option><option>German</option></select></div></div>
+        <div class="setting"><div><div class="strong">Join my meetings automatically</div><p class="t-caption">K joins every video meeting in your calendar.</p></div><button class="switch" role="switch" aria-checked="false" aria-label="Join my meetings automatically"></button></div>
+        <div class="setting"><div><div class="strong">Announce recording in the meeting chat</div><p class="t-caption">Always on, so everyone knows K is recording.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Announce recording" disabled></button></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="cu-recaps" hidden>
+      <section class="card" style="display:grid;gap:16px">
+        <div><h2 class="t-heading">What goes into a recap</h2><p class="t-caption">K puts these sections in every recap, in this order.</p></div>
+        <div style="display:grid;gap:6px">
+          <label class="opt"><button class="check" role="checkbox" aria-checked="true"><svg class="icon"><use href="#i-check"/></svg></button>Summary</label>
+          <label class="opt"><button class="check" role="checkbox" aria-checked="true"><svg class="icon"><use href="#i-check"/></svg></button>Decisions</label>
+          <label class="opt"><button class="check" role="checkbox" aria-checked="true"><svg class="icon"><use href="#i-check"/></svg></button>Action items</label>
+          <label class="opt"><button class="check" role="checkbox" aria-checked="false"><svg class="icon"><use href="#i-check"/></svg></button>Open questions</label>
+          <label class="opt"><button class="check" role="checkbox" aria-checked="false"><svg class="icon"><use href="#i-check"/></svg></button>Full transcript</label>
+        </div>
+        <div class="setting" style="align-items:flex-start"><div class="strong">Send the recap to</div>
+          <div role="radiogroup" aria-label="Send the recap to" style="display:grid;gap:4px"><label class="opt"><button class="radio" role="radio" aria-checked="true"></button>All attendees</label><label class="opt"><button class="radio" role="radio" aria-checked="false"></button>Only me</label></div></div>
+        <div class="actions" style="justify-content:flex-end"><button class="btn btn-primary" data-toast="Recap settings saved">Save</button></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="cu-vocab" hidden>
+      <section class="card" style="display:grid;gap:16px">
+        <div class="card-head" style="margin:0"><div><h2 class="t-heading">Company vocabulary</h2><p class="t-caption">Acronyms and terms K uses in every transcript. Admins approve new entries.</p></div><button class="btn btn-sm" data-open="dlg-term"><svg class="icon"><use href="#i-plus"/></svg>Suggest a term</button></div>
+        <label class="search"><span class="sr">Search vocabulary</span><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search terms"></label>
+        <div class="tbl"><table>
+          <thead><tr><th>Term</th><th>Meaning and context</th><th>Language</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="strong">ARR</td><td>Annual recurring revenue<p class="t-caption">Finance and sales</p></td><td><span class="chip">EN</span></td><td><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Approved</span></td></tr>
+            <tr><td class="strong">KW</td><td>Kalenderwoche<p class="t-caption">Calendar week, e.g. “bis KW 48”</p></td><td><span class="chip">DE</span></td><td><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Approved</span></td></tr>
+            <tr><td class="strong">GTM</td><td>Go-to-market<p class="t-caption">Launch planning</p></td><td><span class="chip">EN</span></td><td><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Waiting for review</span></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: DATA INSIGHTS
+     ====================================================== -->
+<section class="screen" id="insights" data-title="Data Insights">
+  <div class="page wide">
+    <header class="head">
+      <div><h1 class="t-title">Data Insights</h1><p class="t-caption" style="margin-top:4px">Sample data · last 12 weeks</p></div>
+      <div class="actions"><div class="seg" role="group" aria-label="Range"><button aria-pressed="false">Month</button><button aria-pressed="true">Quarter</button><button aria-pressed="false">Year</button></div><button class="btn" data-toast="Report exported (prototype)"><svg class="icon"><use href="#i-down"/></svg>Export</button></div>
+    </header>
+    <section class="stats">
+      <div class="card stat"><p class="t-label">Meetings captured</p><b>46</b><p class="t-caption">+8 vs last quarter</p></div>
+      <div class="card stat"><p class="t-label">Hours transcribed</p><b>38.5</b><p class="t-caption">Avg. 50 min per meeting</p></div>
+      <div class="card stat"><p class="t-label">Action items done</p><b>81%</b><p class="t-caption">+6 points</p></div>
+      <div class="card stat"><p class="t-label">Time to recap</p><b>4 min</b><p class="t-caption">After the meeting ends</p></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2 class="t-heading">Meetings captured per week</h2></div>
+      <!-- Bars: change each height to edit the chart -->
+      <div class="bars" role="img" aria-label="Meetings captured per week, 12 weeks, between 2 and 6">
+        <div><i style="height:60px"></i><span>W38</span></div><div><i style="height:90px"></i><span>W39</span></div><div><i style="height:60px"></i><span>W40</span></div><div><i style="height:120px"></i><span>W41</span></div><div><i style="height:90px"></i><span>W42</span></div><div><i style="height:120px"></i><span>W43</span></div><div><i style="height:150px"></i><span>W44</span></div><div><i style="height:180px"></i><span>W45</span></div><div><i style="height:120px"></i><span>W46</span></div><div><i style="height:150px"></i><span>W47</span></div><div><i style="height:120px"></i><span>W48</span></div><div><i style="height:150px"></i><span>W49</span></div>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="card">
+        <h2 class="t-heading" style="margin-bottom:8px">Action items by status</h2>
+        <div class="hbar"><span>Done</span><div class="progress"><i style="width:81%"></i></div><span style="text-align:right">97</span></div>
+        <div class="hbar"><span>Open</span><div class="progress"><i style="width:14%"></i></div><span style="text-align:right">17</span></div>
+        <div class="hbar"><span>Overdue</span><div class="progress"><i style="width:5%"></i></div><span style="text-align:right">6</span></div>
+      </section>
+      <section class="card">
+        <h2 class="t-heading" style="margin-bottom:8px">Transcription status</h2>
+        <div class="hbar"><span>Transcribed</span><div class="progress"><i style="width:91%"></i></div><span style="text-align:right">42</span></div>
+        <div class="hbar"><span>Failed</span><div class="progress"><i style="width:4%"></i></div><span style="text-align:right">2</span></div>
+        <div class="hbar"><span>Not recorded</span><div class="progress"><i style="width:4%"></i></div><span style="text-align:right">2</span></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: SETTINGS  (opened from the profile menu)
+     id "preferences" because "settings" is reserved by the viewer
+     ====================================================== -->
+<section class="screen" id="preferences" data-title="Settings">
+  <div class="page">
+    <header class="head"><h1 class="t-title">Settings</h1></header>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="st-profile">Profile</button><button role="tab" aria-selected="false" data-panel="st-notify">Notifications</button><button role="tab" aria-selected="false" data-panel="st-appearance">Appearance</button></div>
+
+    <div class="tab-panel" id="st-profile">
+      <section class="card" style="display:grid;gap:20px">
+        <div class="meta" style="gap:16px"><span class="initials lg">MK</span><div><div class="strong">Mara Köhler</div><p class="t-caption">mara@company.com</p></div></div>
+        <form class="form" onsubmit="return false">
+          <div class="field"><label for="sp-name">Display name</label><input id="sp-name" value="Mara Köhler"></div>
+          <div class="field"><label for="sp-role">Role</label><select id="sp-role"><option>Product manager</option><option>Designer</option><option>Engineer</option><option>Other</option></select></div>
+          <div class="field"><label for="sp-team">Team</label><input id="sp-team" value="Growth"></div>
+          <div class="field"><label for="sp-lang">App language</label><select id="sp-lang"><option>English</option><option>Deutsch</option></select></div>
+          <div class="field full"><label for="sp-focus">What you're working on</label><input id="sp-focus" value="Pricing, onboarding, enterprise clients"><span class="hint">Helps K put the right things first in recaps. Only K uses this.</span></div>
+        </form>
+        <div class="actions" style="justify-content:flex-end"><button class="btn btn-quiet">Cancel</button><button class="btn btn-primary" data-toast="Changes saved">Save changes</button></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="st-notify" hidden>
+      <section class="card">
+        <div class="setting"><div><div class="strong">Recap ready</div><p class="t-caption">When a meeting recap is available.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Recap ready"></button></div>
+        <div class="setting"><div><div class="strong">Action item reminders</div><p class="t-caption">The day before and on the due date.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Action item reminders"></button></div>
+        <div class="setting"><div><div class="strong">Email digest</div><p class="t-caption">A short summary every morning.</p></div><button class="switch" role="switch" aria-checked="false" aria-label="Email digest"></button></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="st-appearance" hidden>
+      <section class="card" style="display:grid;gap:12px">
+        <div><h2 class="t-heading">Appearance</h2><p class="t-caption">System follows your computer's light or dark setting.</p></div>
+        <div class="seg full" role="radiogroup" aria-label="Appearance" style="max-width:420px">
+          <button role="radio" aria-checked="true" data-theme-pref="system"><svg class="icon"><use href="#i-monitor"/></svg>System</button>
+          <button role="radio" aria-checked="false" data-theme-pref="light"><svg class="icon"><use href="#i-sun"/></svg>Light</button>
+          <button role="radio" aria-checked="false" data-theme-pref="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     TEMPLATE SCREEN — copy to add a new screen
+     ====================================================== -->
+<section class="screen" id="template" data-title="New screen">
+  <div class="page">
+    <header class="head">
+      <div><h1 class="t-title">New screen</h1><p class="t-caption" style="margin-top:4px">A short line that explains this screen.</p></div>
+      <div class="actions"><button class="btn">Secondary</button><button class="btn btn-primary">Primary action</button></div>
+    </header>
+    <section class="card"><div class="empty"><span class="ic"><svg class="icon"><use href="#i-plus"/></svg></span><b>Content goes here</b><p class="t-caption">Copy cards, lists, tables or forms from the other screens.</p></div></section>
+  </div>
+</section>
+
+<section class="screen" id="not-found" data-title="Not built yet">
+  <div class="page"><div class="empty" style="margin-top:40px"><span class="ic"><svg class="icon"><use href="#i-info"/></svg></span><b>This screen isn't built yet</b><p class="t-caption" id="nf-name"></p><a class="btn btn-sm" href="#chat">Back to Chat with K</a></div></div>
+</section>
+
+    </main>
+  </div>
+</div>
+<div class="drawer-scrim" id="drawer-scrim" hidden></div>
+
+<!-- ======================================================
+     DIALOGS — open with data-open="id", close with data-close
+     ====================================================== -->
+
+<!-- Capture meeting -->
+<dialog id="dlg-capture" aria-labelledby="cap-h"><form class="dialog" id="capture-form" novalidate>
+  <div class="dialog-head"><div><h2 class="t-heading" id="cap-h">Capture a meeting</h2><p class="t-caption" style="margin-top:2px">K joins, records and writes the recap.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="field"><span class="lbl-f" id="cap-type-l">Meeting type</span>
+    <div class="seg full" role="radiogroup" aria-labelledby="cap-type-l" id="cap-type">
+      <button type="button" role="radio" aria-checked="true" data-captype="online"><svg class="icon"><use href="#i-video"/></svg>Online</button>
+      <button type="button" role="radio" aria-checked="false" data-captype="person"><svg class="icon"><use href="#i-mic"/></svg>In person</button>
+      <button type="button" role="radio" aria-checked="false" data-captype="upload"><svg class="icon"><use href="#i-file"/></svg>Upload</button>
+    </div></div>
+  <div id="cap-online" style="display:grid;gap:16px">
+    <div class="field"><label for="cap-link">Meeting link</label><input id="cap-link" placeholder="Paste the link to a video meeting" aria-describedby="cap-link-e"><span class="err" id="cap-link-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Paste a meeting link to continue.</span></div>
+    <div class="field"><label for="cap-pass">Passcode <span class="t-caption">(if the meeting has one)</span></label><input id="cap-pass" placeholder="Optional"></div>
+  </div>
+  <div id="cap-person" hidden><div class="notice"><svg class="icon"><use href="#i-mic"/></svg><div><b>Record with this device</b><p>Tell everyone in the room that you're recording before you start.</p></div></div></div>
+  <div id="cap-upload" hidden><div class="empty" style="padding:28px"><span class="ic"><svg class="icon"><use href="#i-file"/></svg></span><b>Drop an audio or video file</b><p class="t-caption">MP3, M4A, MP4 · up to 2 hours</p></div></div>
+  <div class="field"><label for="cap-title">Title</label><input id="cap-title" placeholder="e.g. Client call"></div>
+  <div class="btns"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-rec"/></svg>Start capturing</button></div>
+</form></dialog>
+
+<!-- Golden meeting rules -->
+<dialog id="dlg-rules" aria-labelledby="rules-h"><div class="dialog">
+  <div class="dialog-head"><div><h2 class="t-heading" id="rules-h">5 golden meeting rules</h2><p class="t-caption" style="margin-top:2px">Better meetings, better recaps.</p></div><button class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <ol class="rules">
+    <li><div><b>Come prepared</b><p>Read the agenda and pre-reads before the meeting starts.</p></div></li>
+    <li><div><b>Start and end on time</b><p>Respect everyone's calendar. Finished early? Give the time back.</p></div></li>
+    <li><div><b>One voice at a time</b><p>Let people finish. It keeps the discussion clear and the transcript accurate.</p></div></li>
+    <li><div><b>Say decisions out loud</b><p>If it isn't said, it can't be in the recap.</p></div></li>
+    <li><div><b>Every task gets an owner and a date</b><p>"Someone should…" isn't a task. Name a person and a deadline.</p></div></li>
+  </ol>
+  <div class="btns"><button class="btn btn-primary" data-close>Got it</button></div>
+</div></dialog>
+
+<!-- Help -->
+<dialog id="dlg-help" class="wide" aria-labelledby="help-h"><div class="dialog">
+  <div class="dialog-head"><h2 class="t-heading" id="help-h">Help</h2><button class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="hp-how">How transcription works</button><button role="tab" aria-selected="false" data-panel="hp-status">Status</button><button role="tab" aria-selected="false" data-panel="hp-buttons">Buttons</button><button role="tab" aria-selected="false" data-panel="hp-privacy">Privacy</button></div>
+
+  <div class="tab-panel" id="hp-how">
+    <ol class="steps">
+      <li><b>Send K or capture a meeting.</b> K joins the video call as a participant called “K (notetaker)”. In-person meetings are recorded on your device.</li>
+      <li><b>K announces the recording.</b> A short notice appears in the meeting chat so everyone knows.</li>
+      <li><b>K transcribes as people speak.</b> Each line gets the speaker's name and a timestamp. Your company vocabulary helps with acronyms.</li>
+      <li><b>The recap arrives about 5 minutes later.</b> Summary, decisions and action items, sent to everyone who attended (you can change this in Customization).</li>
+      <li><b>K follows up on action items</b> the day before and on the due date, until they're done.</li>
+    </ol>
+  </div>
+
+  <div class="tab-panel" id="hp-status" hidden>
+    <div class="legend-list">
+      <div><span class="chip active">K joins</span><p>K is scheduled to join this meeting.</p></div>
+      <div><span class="chip"><i class="live"></i>Recording</span><p>K is in the meeting now and recording.</p></div>
+      <div><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><p>The meeting has ended. K is writing the transcript and recap.</p></div>
+      <div><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><p>The transcript and recap are ready.</p></div>
+      <div><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span><p>Something went wrong, e.g. an expired link. Open the meeting to see why and what to do.</p></div>
+      <div><span class="chip dashed">Not recorded</span><p>K wasn't in this meeting.</p></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="hp-buttons" hidden>
+    <div class="legend-list">
+      <div><span class="btn btn-primary btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</span><p>Start recording a meeting now: paste a link, record in person, or upload a file.</p></div>
+      <div><span class="btn btn-sm" aria-hidden="true">Send K</span><p>K joins this meeting from your calendar when it starts.</p></div>
+      <div><span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-stop"/></svg>Stop capturing</span><p>K leaves the meeting and starts writing the recap.</p></div>
+      <div><span class="check" aria-hidden="true" style="background:var(--primary);border-color:var(--primary)"><svg class="icon" style="opacity:1"><use href="#i-check"/></svg></span><p>Mark one of your action items as done. K stops reminding you.</p></div>
+      <div><span class="btn btn-icon btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-panel"/></svg></span><p>Collapse or expand the sidebar.</p></div>
+      <div><span class="btn btn-icon btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-more"/></svg></span><p>More actions, e.g. copy the recap link, export the transcript, delete a recording.</p></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="hp-privacy" hidden>
+    <div style="display:grid;gap:10px;font-size:14px;line-height:20px">
+      <p style="margin:0">Anyone in the meeting can remove K from the participant list. Recording stops immediately.</p>
+      <p style="margin:0">Recordings and transcripts are only visible to people who attended.</p>
+      <p style="margin:0">You can delete a recording at any time from the meeting's “…” menu.</p>
+    </div>
+  </div>
+  <div class="btns"><button class="btn" data-toast="Support form would open (prototype)">Contact support</button><button class="btn btn-primary" data-close>Close</button></div>
+</div></dialog>
+
+<!-- Suggest a vocabulary term -->
+<dialog id="dlg-term" aria-labelledby="term-h"><div class="dialog">
+  <div class="dialog-head"><h2 class="t-heading" id="term-h">Suggest a term</h2><button class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="form">
+    <div class="field"><label for="tm-term">Term</label><input id="tm-term" placeholder="e.g. OKR"></div>
+    <div class="field"><label for="tm-lang">Language</label><select id="tm-lang"><option>English</option><option>German</option></select></div>
+    <div class="field full"><label for="tm-mean">Meaning</label><input id="tm-mean" placeholder="e.g. Objectives and key results"></div>
+    <div class="field full"><label for="tm-ctx">Context</label><input id="tm-ctx" placeholder="Team, topic or an example sentence"></div>
+  </div>
+  <div class="btns"><button class="btn btn-quiet" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Sent to your admins for review">Send for review</button></div>
+</div></dialog>
+
+<!-- Delete recording -->
+<dialog id="dlg-delete-recap" aria-labelledby="dr-h"><div class="dialog">
+  <h2 class="t-heading" id="dr-h">Delete this recording?</h2>
+  <p style="margin:0;color:var(--text-muted)">The recording, transcript and recap are removed for everyone who attended. Action items stay. This can't be undone.</p>
+  <div class="btns"><button class="btn btn-quiet" data-close>Cancel</button><button class="btn btn-danger" data-close data-toast="Recording deleted (prototype)">Delete recording</button></div>
+</div></dialog>
+
+<!-- ADD A DIALOG: copy one <dialog> above, give it a new id, open it with data-open="that-id" -->
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span><button class="btn btn-quiet btn-sm" id="toast-close">Dismiss</button></div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+  const START = 'chat';                     // first screen when no #hash is given
+  const app = document.getElementById('app');
+  const side = document.getElementById('side');
+  const scrim = document.getElementById('drawer-scrim');
+  const drawerBtn = document.getElementById('drawer-btn');
+  const store = { get(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(_){} } };
+
+  /* ---------- Theme: System / Light / Dark ---------- */
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  let pref = store.get('da-theme') || 'system';
+  function applyTheme(){
+    const dark = pref === 'dark' || (pref === 'system' && mq && mq.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-checked', b.dataset.themePref === pref));
+  }
+  if(mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  applyTheme();
+
+  /* ---------- Sidebar collapse (remembered) ---------- */
+  const collapseBtn = document.getElementById('collapse-btn');
+  function setCollapsed(c){
+    app.classList.toggle('collapsed', c);
+    collapseBtn.setAttribute('aria-expanded', String(!c));
+    collapseBtn.setAttribute('aria-label', c ? 'Expand sidebar' : 'Collapse sidebar');
+    collapseBtn.dataset.tip = c ? 'Expand sidebar' : 'Collapse sidebar';
+    store.set('da-collapsed', c ? '1' : '0');
+  }
+  setCollapsed(store.get('da-collapsed') === '1');
+  collapseBtn.onclick = () => { setCollapsed(!app.classList.contains('collapsed')); hideTip(); };
+
+  /* Tooltips for icons when the sidebar is collapsed */
+  const tip = document.getElementById('tip');
+  function hideTip(){ tip.hidden = true; }
+  side.addEventListener('pointerover', e => {
+    const t = e.target.closest('[data-tip]');
+    if(!t || !app.classList.contains('collapsed') || innerWidth <= 760){ hideTip(); return; }
+    const r = t.getBoundingClientRect(); tip.textContent = t.dataset.tip; tip.hidden = false;
+    tip.style.left = (r.right + 10) + 'px'; tip.style.top = (r.top + r.height/2 - 15) + 'px';
+  });
+  side.addEventListener('pointerleave', hideTip);
+  side.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if(t && app.classList.contains('collapsed')){ const r = t.getBoundingClientRect(); tip.textContent = t.dataset.tip; tip.hidden = false; tip.style.left = (r.right + 10) + 'px'; tip.style.top = (r.top + r.height/2 - 15) + 'px'; } });
+  side.addEventListener('focusout', hideTip);
+
+  /* ---------- Router ---------- */
+  function show(id){
+    let target = document.getElementById(id);
+    if(!target || !target.classList.contains('screen')){
+      document.getElementById('nf-name').textContent = id ? `“#${id}” has no screen yet. Copy the template screen and give it this id.` : '';
+      target = document.getElementById('not-found');
+    }
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('is-active', s === target));
+    app.classList.toggle('bare', target.dataset.layout === 'bare');
+    const navId = target.dataset.nav || target.id;
+    document.querySelectorAll('.nav-item').forEach(a => a.dataset.nav === navId ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+    document.title = (target.dataset.title || 'Screen') + ' – Digital Assistant';
+    closeDrawer(); closeMenus(); closePanels(); hideTip();
+    window.scrollTo(0, 0);
+    if(target.id === 'chat') scrollChat();
+  }
+  function go(id){ if(location.hash.slice(1) === id) show(id); else location.hash = id; }
+  window.addEventListener('hashchange', () => show(location.hash.slice(1) || START));
+
+  /* ---------- Drawer (phone) and side panels ---------- */
+  function closeDrawer(){ side.classList.remove('open'); scrim.hidden = true; drawerBtn.setAttribute('aria-expanded','false'); }
+  drawerBtn.onclick = () => { side.classList.add('open'); scrim.hidden = false; drawerBtn.setAttribute('aria-expanded','true'); };
+  scrim.onclick = () => { closeDrawer(); closePanels(); };
+  function closePanels(){ document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open')); if(!side.classList.contains('open')) scrim.hidden = true; }
+  function openPanel(){ const p = document.querySelector('.screen.is-active .panel'); if(p){ p.classList.add('open'); scrim.hidden = false; } }
+
+  /* ---------- Menus ---------- */
+  function closeMenus(){ document.querySelectorAll('.menu').forEach(m => { m.hidden = true; const b = m.previousElementSibling; if(b && b.hasAttribute('data-menu')) b.setAttribute('aria-expanded','false'); }); }
+
+  /* ---------- Toast ---------- */
+  const toast = document.getElementById('toast'); let tm;
+  function showToast(msg){ document.getElementById('toast-text').textContent = msg; toast.classList.add('show'); clearTimeout(tm); tm = setTimeout(() => toast.classList.remove('show'), 4000); }
+  document.getElementById('toast-close').onclick = () => toast.classList.remove('show');
+
+  /* ---------- Clock + schedule ---------- */
+  function tick(){
+    const d = new Date();
+    document.getElementById('clock-time').textContent = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+    document.getElementById('clock-date').textContent = d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    const mins = d.getHours()*60 + d.getMinutes();
+    const list = document.getElementById('today-list');
+    list.querySelector('.now')?.remove();
+    let placed = false;
+    list.querySelectorAll('.ev[data-time]').forEach(ev => {
+      const [h,m] = ev.dataset.time.split(':').map(Number), start = h*60+m;
+      ev.classList.toggle('past', start + 45 <= mins);
+      if(!placed && start > mins){ const n = document.createElement('div'); n.className = 'now'; n.textContent = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}); ev.before(n); placed = true; }
+    });
+    if(!placed){ const n = document.createElement('div'); n.className = 'now'; n.textContent = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}); list.append(n); }
+  }
+  tick(); setInterval(tick, 30000);
+
+  /* ---------- Chat with K (scripted answers for the prototype) ---------- */
+  const log = document.getElementById('chat-log');
+  const input = document.getElementById('chat-input');
+  function scrollChat(){ log.scrollTop = log.scrollHeight; }
+  function add(html, cls){ const el = document.createElement('div'); el.className = cls; el.innerHTML = html; log.append(el); scrollChat(); return el; }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // EDIT ANSWERS HERE: first matching keyword wins
+  const ANSWERS = [
+    [/today|schedule|calendar|meeting/i, 'You have 3 meetings left today:\n14:00 Design review (K joins)\n15:30 Client call: Lindqvist\n16:00 Q1 planning\nShould I join the client call too?'],
+    [/do|task|action|todo/i, 'Two things need you:\n1. Send the revised pricing deck, due today at 17:00\n2. Share the Q4 roadmap draft, due Friday'],
+    [/summar|weekly sync|recap/i, 'Weekly sync, today 09:30:\nThe pricing page goes live on 1 January and the free plan stays. Lindqvist want the revised deck before the kickoff. 4 action items, 1 already done.'],
+    [/join|send k|16:00|q1/i, 'Done. I’ll join Q1 planning at 16:00 and post a recording notice in the meeting chat.', 'K will join Q1 planning'],
+  ];
+  function reply(q){
+    const hit = ANSWERS.find(([re]) => re.test(q));
+    const text = hit ? hit[1] : 'I can only answer from your meetings and action items. Try “What’s on today?” or “What do I still need to do?”';
+    const t = add('<span class="initials k">K</span><div class="bubble"><span class="typing" aria-label="K is typing"><i></i><i></i><i></i></span></div>', 'msg-k');
+    setTimeout(() => { t.querySelector('.bubble').textContent = text; if(hit && hit[2]) add(`<svg class="icon"><use href="#i-check"/></svg>${esc(hit[2])}`, 'msg-act'); scrollChat(); }, 700);
+  }
+  function send(q){ q = q.trim(); if(!q) return; document.getElementById('suggest')?.remove(); add(esc(q), 'msg-me'); input.value = ''; input.style.height = ''; reply(q); }
+  document.getElementById('composer').onsubmit = e => { e.preventDefault(); send(input.value); };
+  input.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(input.value); } });
+  input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; });
+
+  /* ---------- Capture meeting ---------- */
+  const capForm = document.getElementById('capture-form');
+  let capType = 'online';
+  capForm.onsubmit = e => {
+    e.preventDefault();
+    const link = document.getElementById('cap-link'), errEl = document.getElementById('cap-link-e');
+    if(capType === 'online' && !link.value.trim()){ link.setAttribute('aria-invalid','true'); errEl.hidden = false; link.focus(); return; }
+    link.removeAttribute('aria-invalid'); errEl.hidden = true;
+    const title = document.getElementById('cap-title').value.trim() || (capType === 'person' ? 'In-person meeting' : capType === 'upload' ? 'Uploaded recording' : 'Captured meeting');
+    document.getElementById('capture-form').closest('dialog').close();
+    if(capType === 'upload'){ showToast('Uploading… the recap will be ready in a few minutes'); return; }
+    document.getElementById('live-title').textContent = title;
+    document.getElementById('live-meeting').hidden = false;
+    showToast(capType === 'person' ? 'Recording started' : 'K is joining the meeting');
+    go('chat');
+  };
+  document.getElementById('stop-capture').onclick = () => { document.getElementById('live-meeting').hidden = true; showToast('Stopped. The recap will be ready in about 5 minutes'); };
+
+  /* ---------- One click handler for everything else ---------- */
+  document.addEventListener('click', e => {
+    const el = e.target;
+
+    const menuBtn = el.closest('[data-menu]');
+    if(menuBtn){ const m = menuBtn.nextElementSibling; const open = m.hidden; closeMenus(); m.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); hideTip(); return; }
+    if(!el.closest('.menu')) closeMenus();
+
+    const tp = el.closest('[data-theme-pref]');
+    if(tp){ pref = tp.dataset.themePref; store.set('da-theme', pref); applyTheme(); return; }
+
+    const ct = el.closest('[data-captype]');
+    if(ct){ capType = ct.dataset.captype; ct.parentElement.querySelectorAll('[data-captype]').forEach(b => b.setAttribute('aria-checked', b === ct)); ['online','person','upload'].forEach(k => document.getElementById('cap-' + k).hidden = k !== capType); return; }
+
+    const opener = el.closest('[data-open]');
+    if(opener){ const d = document.getElementById(opener.dataset.open); if(d){ closeMenus(); closeDrawer(); try{ d.showModal(); }catch(_){ d.setAttribute('open',''); } } return; }
+
+    const closer = el.closest('[data-close]');
+    if(closer){ const d = closer.closest('dialog'); if(d) d.close ? d.close() : d.removeAttribute('open'); }
+
+    if(el.closest('[data-panel-toggle]')){ openPanel(); return; }
+    if(el.closest('[data-panel-close]')){ closePanels(); return; }
+
+    const ask = el.closest('[data-ask]');
+    if(ask){ send(ask.dataset.ask); return; }
+
+    const toaster = el.closest('[data-toast]');
+    if(toaster){ showToast(toaster.dataset.toast); if(toaster.closest('.menu')) closeMenus(); }
+
+    const goer = el.closest('[data-go]');
+    if(goer){ e.preventDefault(); go(goer.dataset.go); return; }
+
+    const mt = el.closest('.ev[data-meeting]');
+    if(mt){
+      mt.parentElement.querySelectorAll('.ev[data-meeting]').forEach(x => x.setAttribute('aria-current', x === mt));
+      document.querySelectorAll('.recap').forEach(r => r.hidden = r.dataset.meeting !== mt.dataset.meeting);
+      closePanels(); return;
+    }
+
+    const filter = el.closest('[data-filter]');
+    if(filter){
+      filter.parentElement.querySelectorAll('[data-filter]').forEach(f => { f.classList.toggle('active', f === filter); f.setAttribute('aria-pressed', f === filter); });
+      const only = filter.dataset.filter === 'issue';
+      filter.closest('.panel').querySelectorAll('.ev[data-meeting]').forEach(x => x.hidden = only && !x.hasAttribute('data-issue'));
+      return;
+    }
+
+    const check = el.closest('.check');
+    if(check && check.tagName === 'BUTTON' && !check.disabled){
+      e.preventDefault();
+      const on = check.getAttribute('aria-checked') !== 'true';
+      check.setAttribute('aria-checked', on);
+      const row = check.closest('.row'); if(row){ row.classList.toggle('done', on); showToast(on ? 'Marked as done' : 'Reopened'); }
+      return;
+    }
+    const radio = el.closest('.radio');
+    if(radio){ e.preventDefault(); radio.closest('[role="radiogroup"]').querySelectorAll('.radio').forEach(r => r.setAttribute('aria-checked', r === radio)); return; }
+    const sw = el.closest('.switch');
+    if(sw && !sw.disabled){ sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true'); return; }
+    const seg = el.closest('.seg button[aria-pressed]');
+    if(seg){ seg.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === seg)); return; }
+    const chip = el.closest('.fchip');
+    if(chip){ chip.parentElement.querySelectorAll('.fchip').forEach(c => { c.classList.toggle('active', c === chip); c.setAttribute('aria-pressed', c === chip); }); return; }
+    const tab = el.closest('.tabs [role="tab"]');
+    if(tab){
+      tab.parentElement.querySelectorAll('[role="tab"]').forEach(t => {
+        t.setAttribute('aria-selected', t === tab);
+        const p = t.dataset.panel && document.getElementById(t.dataset.panel); if(p) p.hidden = t !== tab;
+      });
+    }
+  });
+
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if(e.target === d) d.close(); }));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeMenus(); closeDrawer(); closePanels(); } });
+
+  show(location.hash.slice(1) || START);
+}
+</script>
+</body>
+</html>

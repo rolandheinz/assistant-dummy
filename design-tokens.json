@@ -1,0 +1,215 @@
+{
+  "name": "Digital Assistant · Neutral",
+  "version": "2.1.0",
+  "note": "Black, white and greys. The only fixed hue is error. Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus), neutral for now. Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
+  "color": {
+    "neutral": {
+      "bgPage": {
+        "light": "#F7F7F7",
+        "dark": "#1E1E20",
+        "usage": "App background"
+      },
+      "bgRaised": {
+        "light": "#FFFFFF",
+        "dark": "#27272A",
+        "usage": "Cards, sidebar, panels, inputs, dialogs"
+      },
+      "bgSunken": {
+        "light": "#F0F0F0",
+        "dark": "#313134",
+        "usage": "Hover, selected rows, filled chips, segmented track, user chat bubble"
+      },
+      "textPrimary": {
+        "light": "#171717",
+        "dark": "#E4E4E7",
+        "usage": "Text, icons, wordmark, now line"
+      },
+      "textMuted": {
+        "light": "#5F5F5F",
+        "dark": "#A1A1A8",
+        "usage": "Captions, labels, inactive nav, past meetings"
+      },
+      "textDisabled": {
+        "light": "#A3A3A3",
+        "dark": "#6E6E74",
+        "usage": "Disabled text"
+      },
+      "borderSubtle": {
+        "light": "#E5E5E5",
+        "dark": "#3A3A3E",
+        "usage": "Dividers, card outlines (decorative only)"
+      },
+      "borderControl": {
+        "light": "#8C8C8C",
+        "dark": "#77777E",
+        "usage": "Inputs, secondary buttons, checkbox, switch off (≥ 3:1)"
+      }
+    },
+    "accentSlot": {
+      "_note": "Change ONLY these to add a brand colour later. Check: accent vs background ≥ 3:1, onPrimary vs primary ≥ 4.5:1.",
+      "primary": {
+        "light": "#171717",
+        "dark": "#E4E4E7",
+        "usage": "Primary button, checked, switch on, active tab, selected chip, K avatar, progress, charts, unread dot"
+      },
+      "onPrimary": {
+        "light": "#FFFFFF",
+        "dark": "#1E1E20",
+        "usage": "Text and icons on primary"
+      },
+      "focus": {
+        "light": "#171717",
+        "dark": "#E4E4E7",
+        "usage": "Keyboard focus ring, 2 px"
+      }
+    },
+    "signal": {
+      "error": {
+        "light": "#B3261E",
+        "dark": "#F2948C",
+        "usage": "Errors, validation, Failed, Blocked, destructive actions, recording dot"
+      }
+    },
+    "scrim": {
+      "light": "rgba(20,20,20,0.40)",
+      "dark": "rgba(0,0,0,0.55)"
+    }
+  },
+  "font": {
+    "family": "Inter",
+    "styles": {
+      "wordmark": {
+        "size": 20,
+        "lineHeight": 26,
+        "weight": 700,
+        "letterSpacing": "-0.025em",
+        "note": "Hero 40/44, -0.035em"
+      },
+      "clock": {
+        "size": 40,
+        "lineHeight": 44,
+        "weight": 700,
+        "letterSpacing": "-0.03em",
+        "numerals": "tabular"
+      },
+      "title": {
+        "size": 26,
+        "lineHeight": 32,
+        "weight": 700,
+        "letterSpacing": "-0.02em"
+      },
+      "stat": {
+        "size": 28,
+        "lineHeight": 34,
+        "weight": 700,
+        "letterSpacing": "-0.02em",
+        "numerals": "tabular"
+      },
+      "heading": {
+        "size": 18,
+        "lineHeight": 26,
+        "weight": 600,
+        "letterSpacing": "-0.01em"
+      },
+      "body-lg": {
+        "size": 17,
+        "lineHeight": 26,
+        "weight": 400
+      },
+      "body": {
+        "size": 15,
+        "lineHeight": 22,
+        "weight": 400
+      },
+      "body-strong": {
+        "size": 15,
+        "lineHeight": 22,
+        "weight": 500
+      },
+      "button": {
+        "size": 14,
+        "lineHeight": 20,
+        "weight": 600
+      },
+      "field-label": {
+        "size": 14,
+        "lineHeight": 20,
+        "weight": 600
+      },
+      "caption": {
+        "size": 13,
+        "lineHeight": 18,
+        "weight": 400
+      },
+      "chip": {
+        "size": 12,
+        "lineHeight": 16,
+        "weight": 500
+      },
+      "label": {
+        "size": 11,
+        "lineHeight": 16,
+        "weight": 600,
+        "letterSpacing": "0.06em",
+        "transform": "uppercase"
+      }
+    }
+  },
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48
+  },
+  "radius": {
+    "sm": 6,
+    "md": 8,
+    "lg": 12,
+    "xl": 16,
+    "pill": 999
+  },
+  "shadow": {
+    "level-1": {
+      "light": "0 1px 2px rgba(0,0,0,0.06)",
+      "dark": "0 1px 2px rgba(0,0,0,0.30)"
+    },
+    "level-2": {
+      "light": "0 4px 12px rgba(0,0,0,0.08)",
+      "dark": "0 4px 12px rgba(0,0,0,0.30)"
+    },
+    "float": {
+      "light": "0 12px 32px rgba(0,0,0,0.14)",
+      "dark": "0 12px 32px rgba(0,0,0,0.45)"
+    }
+  },
+  "motion": {
+    "tap": "100ms",
+    "enter": "180ms",
+    "exit": "140ms",
+    "curve": "cubic-bezier(0.2, 0, 0, 1)",
+    "reducedMotion": "all animations off"
+  },
+  "layout": {
+    "sidebarWidth": 240,
+    "sidebarCollapsedWidth": 72,
+    "sidePanelWidth": 340,
+    "contentMaxWidth": 1040,
+    "chatMaxWidth": 880,
+    "dialogMaxWidth": 480,
+    "dialogWideMaxWidth": 680,
+    "controlHeight": 40,
+    "controlHeightSm": 32,
+    "controlHeightTouch": 44,
+    "controlHeightSmTouch": 40,
+    "inputHeight": 42,
+    "navItemHeight": 40,
+    "breakpointPanel": 1180,
+    "breakpointCompact": 760
+  },
+  "darkModeRules": "Dark grey surfaces (no near-black), text ~13:1 (not pure white), each elevation one step lighter, desaturated red. Depth comes from surface colour, not shadows."
+}
