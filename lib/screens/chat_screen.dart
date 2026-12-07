@@ -124,12 +124,10 @@ class _ChatBodyState extends State<_ChatBody> {
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     const DaKAvatar(),
                     const SizedBox(width: DaSpace.s3),
-                    Flexible(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Chat with K', style: DaType.heading.copyWith(color: c.textPrimary)),
-                        Text('Knows your meetings and action items', style: DaType.caption.copyWith(color: c.textMuted)),
-                      ]),
-                    ),
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Chat with K', style: DaType.heading.copyWith(color: c.textPrimary)),
+                      Text('Knows your meetings and action items', style: DaType.caption.copyWith(color: c.textMuted)),
+                    ]),
                   ]),
                   Wrap(spacing: DaSpace.s2, children: [
                     if (!DaShell.panelDocked(context) && !compact)
@@ -138,8 +136,12 @@ class _ChatBodyState extends State<_ChatBody> {
                       onPressed: () async {
                         final s = await showCaptureDialog(context);
                         if (s == null || !context.mounted) return;
-                        app.startCapture(s);
-                        showDaToast(context, 'K is joining the meeting');
+                        if (s.type == CaptureType.upload) {
+                          showDaToast(context, 'Uploading… the recap will be ready in a few minutes');
+                        } else {
+                          app.startCapture(s);
+                          showDaToast(context, s.type == CaptureType.inPerson ? 'Recording started' : 'K is joining the meeting');
+                        }
                       },
                       icon: const Icon(Icons.radio_button_checked_rounded),
                       label: const Text('Capture meeting'),

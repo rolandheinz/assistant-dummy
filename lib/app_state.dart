@@ -1,38 +1,26 @@
 // App-wide UI state: appearance, sidebar collapse, live capture.
 // Appearance and sidebar state are persisted (shared_preferences).
 
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'data/acronym.dart';
-import 'data/sample_data.dart';
 
 enum Destination { chat, meetings, customization, insights, settings }
 
 class CaptureSession {
-  CaptureSession(this.title, this.type, {required this.link, this.password});
+  CaptureSession(this.title, this.type);
   final String title;
   final CaptureType type;
-  final String link;
-
-  /// Only for [CaptureType.secret].
-  final String? password;
 }
 
-/// Google Meet, any other video meeting, or a password-protected meeting.
-enum CaptureType { gmeet, general, secret }
+enum CaptureType { online, inPerson, upload }
 
 class AppState extends ChangeNotifier {
   AppState(this._prefs)
       : _themeMode = ThemeMode.values.byName(_prefs.getString(_kTheme) ?? ThemeMode.system.name),
-        _collapsed = _prefs.getBool(_kCollapsed) ?? false,
-        _acronyms = _loadAcronyms(_prefs);
+        _collapsed = _prefs.getBool(_kCollapsed) ?? false;
 
   static const _kTheme = 'da.themeMode';
   static const _kCollapsed = 'da.sidebarCollapsed';
-  static const _kAcronyms = 'da.acronyms';
 
   final SharedPreferences _prefs;
 
@@ -54,49 +42,6 @@ class AppState extends ChangeNotifier {
     _collapsed = !_collapsed;
     _prefs.setBool(_kCollapsed, _collapsed);
     notifyListeners();
-  }
-
-  // Acronyms the user provided (Settings → Acronyms). Persisted locally;
-  // replace with your API.
-  final List<Acronym> _acronyms;
-  List<Acronym> get acronyms => List.unmodifiable(_acronyms);
-
-  static List<Acronym> _loadAcronyms(SharedPreferences prefs) {
-    final raw = prefs.getString(_kAcronyms);
-    if (raw == null) return [...sampleAcronyms]; // first start: show examples
-    try {
-      return [for (final e in jsonDecode(raw) as List) Acronym.fromJson(e as Map<String, dynamic>)];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  void _saveAcronyms() {
-    _prefs.setString(_kAcronyms, jsonEncode([for (final a in _acronyms) a.toJson()]));
-    notifyListeners();
-  }
-
-  /// Adds or updates (same id) an entry.
-  void saveAcronym(Acronym a) {
-    final i = _acronyms.indexWhere((e) => e.id == a.id);
-    i < 0 ? _acronyms.add(a) : _acronyms[i] = a;
-    _saveAcronyms();
-  }
-
-  void saveAcronyms(Iterable<Acronym> list) {
-    for (final a in list) {
-      final i = _acronyms.indexWhere((e) => e.id == a.id);
-      i < 0 ? _acronyms.add(a) : _acronyms[i] = a;
-    }
-    _saveAcronyms();
-  }
-
-  /// Adds the example entries that aren't there yet.
-  void loadExampleAcronyms() => saveAcronyms(sampleAcronyms.where((s) => !_acronyms.any((a) => a.id == s.id)));
-
-  void removeAcronym(String id) {
-    _acronyms.removeWhere((e) => e.id == id);
-    _saveAcronyms();
   }
 
   // Current screen
