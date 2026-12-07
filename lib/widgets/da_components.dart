@@ -1,7 +1,7 @@
 // Basic building blocks. HTML reference: reference/digital-assistant-components.html
 // Every colour comes from DaColors; nothing is hard-coded.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/da_tokens.dart';
 

@@ -1,7 +1,7 @@
 // Dialogs: capture meeting, golden meeting rules, help, confirm destructive.
 // HTML reference: dialogs at the end of reference/digital-assistant-clickdummy.html
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme/da_tokens.dart';
@@ -67,34 +67,50 @@ class _CaptureDialog extends StatefulWidget {
 }
 
 class _CaptureDialogState extends State<_CaptureDialog> {
-  CaptureType _type = CaptureType.online;
-  final _link = TextEditingController();
+  CaptureType _type = CaptureType.gmeet;
   final _title = TextEditingController();
-  String? _linkError;
+  final _link = TextEditingController();
+  final _password = TextEditingController();
+  bool _submitted = false;
+  bool _showPassword = false;
 
   @override
   void dispose() {
-    _link.dispose();
     _title.dispose();
+    _link.dispose();
+    _password.dispose();
     super.dispose();
   }
 
+  String? get _titleError => _submitted && _title.text.trim().isEmpty ? 'Give the meeting a title.' : null;
+
+  String? get _linkError {
+    if (!_submitted) return null;
+    final link = _link.text.trim();
+    if (link.isEmpty) return 'Paste the meeting link to continue.';
+    final uri = Uri.tryParse(link.startsWith('http') ? link : 'https://$link');
+    if (uri == null || !uri.host.contains('.')) return 'This doesn\'t look like a link. Check it and try again.';
+    if (_type == CaptureType.gmeet && uri.host != 'meet.google.com') return 'Google Meet links start with meet.google.com.';
+    return null;
+  }
+
+  String? get _passwordError => _submitted && _type == CaptureType.secret && _password.text.isEmpty ? 'Enter the meeting password.' : null;
+
   void _start() {
-    if (_type == CaptureType.online && _link.text.trim().isEmpty) {
-      setState(() => _linkError = 'Paste a meeting link to continue.');
-      return;
-    }
-    final fallback = switch (_type) {
-      CaptureType.online => 'Captured meeting',
-      CaptureType.inPerson => 'In-person meeting',
-      CaptureType.upload => 'Uploaded recording',
-    };
-    final t = _title.text.trim();
-    Navigator.of(context).pop(CaptureSession(t.isEmpty ? fallback : t, _type));
+    setState(() => _submitted = true);
+    if (_titleError != null || _linkError != null || _passwordError != null) return;
+    Navigator.of(context).pop(CaptureSession(
+      _title.text.trim(),
+      _type,
+      link: _link.text.trim(),
+      password: _type == CaptureType.secret ? _password.text : null,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    void changed(_) => _submitted ? setState(() {}) : null;
     return DaDialog(
       title: 'Capture a meeting',
       subtitle: 'K joins, records and writes the recap.',
@@ -104,31 +120,52 @@ class _CaptureDialogState extends State<_CaptureDialog> {
         SegmentedButton<CaptureType>(
           showSelectedIcon: false,
           segments: const [
-            ButtonSegment(value: CaptureType.online, icon: Icon(Icons.videocam_outlined), label: Text('Online')),
-            ButtonSegment(value: CaptureType.inPerson, icon: Icon(Icons.mic_none_rounded), label: Text('In person')),
-            ButtonSegment(value: CaptureType.upload, icon: Icon(Icons.upload_file_outlined), label: Text('Upload')),
+            ButtonSegment(value: CaptureType.gmeet, icon: Icon(Icons.videocam_outlined), label: Text('Google Meet')),
+            ButtonSegment(value: CaptureType.general, icon: Icon(Icons.link_rounded), label: Text('General')),
+            ButtonSegment(value: CaptureType.secret, icon: Icon(Icons.lock_outline_rounded), label: Text('Secret')),
           ],
           selected: {_type},
           onSelectionChanged: (s) => setState(() => _type = s.first),
         ),
+        const SizedBox(height: DaSpace.s2),
+        Text(
+          switch (_type) {
+            CaptureType.gmeet => 'A Google Meet video call.',
+            CaptureType.general => 'Any other video meeting, e.g. Teams or Zoom.',
+            CaptureType.secret => 'A meeting that needs a password to join.',
+          },
+          style: DaType.caption.copyWith(color: c.textMuted),
+        ),
         const SizedBox(height: DaSpace.s4),
-        if (_type == CaptureType.online) ...[
-          DaField(label: 'Meeting link', controller: _link, hint: 'Paste the link to a video meeting', errorText: _linkError,
-              onChanged: (_) { if (_linkError != null) setState(() => _linkError = null); }),
+        DaField(label: 'Title', controller: _title, hint: 'e.g. Client call', errorText: _titleError, onChanged: changed),
+        const SizedBox(height: DaSpace.s4),
+        DaField(
+          label: 'Meeting link',
+          controller: _link,
+          hint: _type == CaptureType.gmeet ? 'meet.google.com/abc-defg-hij' : 'Paste the link to the meeting',
+          errorText: _linkError,
+          onChanged: changed,
+        ),
+        if (_type == CaptureType.secret) ...[
           const SizedBox(height: DaSpace.s4),
-          const DaField(label: 'Passcode', hint: 'If the meeting has one', optional: true),
-        ],
-        if (_type == CaptureType.inPerson)
-          const DaNotice(title: 'Record with this device', body: "Tell everyone in the room that you're recording before you start."),
-        if (_type == CaptureType.upload)
-          DaEmptyState(
-            icon: Icons.upload_file_outlined,
-            title: 'Drop an audio or video file',
-            body: 'MP3, M4A, MP4 · up to 2 hours',
-            action: OutlinedButton(onPressed: () {}, child: const Text('Choose file')), // TODO: file picker
+          const Text('Password', style: DaType.fieldLabel),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _password,
+            obscureText: !_showPassword,
+            onChanged: changed,
+            style: DaType.body.copyWith(color: c.textPrimary),
+            decoration: InputDecoration(
+              hintText: 'The password to join the meeting',
+              errorText: _passwordError,
+              suffixIcon: IconButton(
+                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+              ),
+            ),
           ),
-        const SizedBox(height: DaSpace.s4),
-        DaField(label: 'Title', controller: _title, hint: 'e.g. Client call', optional: true),
+        ],
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),

@@ -12,7 +12,7 @@
 // these three values in `light` and `dark` (or use `withAccent`). Never use a
 // hex value in a widget.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colour tokens for one theme (light or dark).
 /// Read them in widgets with `DaColors.of(context)`.

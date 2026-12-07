@@ -6,7 +6,7 @@
 //   760–1179   : sidebar | content; right panel opens as an end drawer
 //   <  760     : app bar (menu · wordmark · calendar) + drawers; one column
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme/da_tokens.dart';
@@ -264,7 +264,7 @@ class _ProfileMenu extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const DaLabel('Appearance'),
             const SizedBox(height: DaSpace.s2),
-            const SizedBox(width: 256, child: AppearancePicker()),
+            const SizedBox(width: 256, child: AppearancePicker(includeSystem: false)),
           ]),
         ),
         const Divider(),
@@ -305,23 +305,30 @@ class _ProfileMenu extends StatelessWidget {
   }
 }
 
-/// System / Light / Dark. System is the default. Used in the profile menu and Settings.
+/// System / Light / Dark. System is the default. Settings shows all three; the
+/// profile menu shows only Light / Dark ([includeSystem] false) and then
+/// highlights whichever one System currently resolves to.
 class AppearancePicker extends StatelessWidget {
-  const AppearancePicker({super.key});
+  const AppearancePicker({super.key, this.includeSystem = true});
+  final bool includeSystem;
 
   @override
   Widget build(BuildContext context) {
     final app = AppStateScope.of(context);
+    var selected = app.themeMode;
+    if (!includeSystem && selected == ThemeMode.system) {
+      selected = Theme.of(context).brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+    }
     return SizedBox(
       width: double.infinity,
       child: SegmentedButton<ThemeMode>(
         showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.desktop_windows_outlined, size: 16), label: Text('System')),
-          ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined, size: 16), label: Text('Light')),
-          ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined, size: 16), label: Text('Dark')),
+        segments: [
+          if (includeSystem) const ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.desktop_windows_outlined, size: 16), label: Text('System')),
+          const ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined, size: 16), label: Text('Light')),
+          const ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined, size: 16), label: Text('Dark')),
         ],
-        selected: {app.themeMode},
+        selected: {selected},
         onSelectionChanged: (s) => app.themeMode = s.first,
       ),
     );

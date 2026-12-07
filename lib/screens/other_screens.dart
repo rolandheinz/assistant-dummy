@@ -1,12 +1,13 @@
 // Customization, Data Insights, Settings, Sign in. HTML: #customization,
 // #insights, #preferences and #login in the click dummy.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_shell.dart';
+import 'acronyms_section.dart';
 
 /// Scrollable page frame used by the simple screens.
 class _Page extends StatelessWidget {
@@ -376,7 +377,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: _Page(maxWidth: 960, children: [
         const DaPageHeader(title: 'Settings'),
         const SizedBox(height: DaSpace.s6),
-        _Tabs(labels: const ['Profile', 'Notifications', 'Appearance'], pages: [profile, notify, appearance]),
+        _Tabs(labels: const ['Profile', 'Notifications', 'Appearance', 'Acronyms'], pages: [profile, notify, appearance, const AcronymsSection()]),
       ]),
     );
   }

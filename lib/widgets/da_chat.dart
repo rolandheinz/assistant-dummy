@@ -1,7 +1,7 @@
 // Chat with K pieces: message bubbles, typing indicator, action line, composer.
 // HTML reference: "Chat with K" in the component sheet.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/da_tokens.dart';

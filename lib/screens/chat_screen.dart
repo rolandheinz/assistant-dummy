@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/sample_data.dart';
@@ -136,12 +136,8 @@ class _ChatBodyState extends State<_ChatBody> {
                       onPressed: () async {
                         final s = await showCaptureDialog(context);
                         if (s == null || !context.mounted) return;
-                        if (s.type == CaptureType.upload) {
-                          showDaToast(context, 'Uploading… the recap will be ready in a few minutes');
-                        } else {
-                          app.startCapture(s);
-                          showDaToast(context, s.type == CaptureType.inPerson ? 'Recording started' : 'K is joining the meeting');
-                        }
+                        app.startCapture(s);
+                        showDaToast(context, 'K is joining the meeting');
                       },
                       icon: const Icon(Icons.radio_button_checked_rounded),
                       label: const Text('Capture meeting'),

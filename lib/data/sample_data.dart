@@ -2,6 +2,7 @@
 // Replace with your repositories / API. Field names are suggestions.
 
 import '../widgets/da_components.dart';
+import 'acronym.dart';
 
 class Meeting {
   const Meeting({
@@ -97,4 +98,34 @@ final List<ActionItem> actionItems = [
   ActionItem('Share the Q4 roadmap draft', 'MK', 'Fri 11 Dec'),
   ActionItem('Fix onboarding copy on step 2', 'JW', 'Thu 10 Dec', label: 'Not started'),
   ActionItem('Book usability sessions', 'PN', 'Done', done: true),
+];
+
+// ---------------------------------------------------------------------------
+// Example acronyms (Settings → Acronyms). Shown on first start and via
+// "Load examples". Note the clusters: PM, KW and ARR have several meanings.
+// ---------------------------------------------------------------------------
+
+final sampleAcronyms = [
+  for (final (i, (acronym, meaning, lang, ctx)) in const <(String, String, String, String)>[
+    ('ARR', 'Annual recurring revenue', 'en', 'Finance and sales reporting'),
+    ('ARR', 'Accounts receivable reconciliation', 'en', 'Accounting, month-end close'),
+    ('KW', 'Kalenderwoche', 'de', 'Calendar week in planning, e.g. “bis KW 48”'),
+    ('KW', 'Kilowatt', 'de', 'Facilities and energy reports'),
+    ('PM', 'Product manager', 'en', 'Team roles and org charts'),
+    ('PM', 'Project manager', 'en', 'Client projects and delivery'),
+    ('PM', 'Pressemitteilung', 'de', 'Communications and PR'),
+    ('GTM', 'Go-to-market', 'en', 'Launch planning'),
+    ('OKR', 'Objectives and key results', 'en', 'Quarterly planning'),
+    ('QBR', 'Quarterly business review', 'en', 'Enterprise clients'),
+    ('MwSt', 'Mehrwertsteuer', 'de', 'Invoices and pricing'),
+    ('CA', 'Chiffre d’affaires', 'fr', 'Revenue in French finance reports'),
+  ].indexed)
+    Acronym(
+      id: 'sample-$i',
+      acronym: acronym,
+      meaning: meaning,
+      language: lang,
+      context: ctx,
+      createdAt: DateTime(2026, 11, 2 + i * 2),
+    ),
 ];
