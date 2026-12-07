@@ -1,4 +1,4 @@
-# Digital Assistant — Dev handover v2
+# Digital Assistant 
 
 The neutral web UI for the Digital Assistant ("K"). It covers the design system, all screens and their behaviour, and a Flutter starting point.
 
