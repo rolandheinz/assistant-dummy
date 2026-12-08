@@ -58,8 +58,8 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                       onPressed: () async {
                         final s = await showCaptureDialog(context);
                         if (s == null || !context.mounted) return;
-                        if (s.type != CaptureType.upload) app.startCapture(s);
-                        showDaToast(context, s.type == CaptureType.upload ? 'Uploading…' : 'K is joining the meeting');
+                        app.startCapture(s);
+                        showDaToast(context, 'K is joining the meeting');
                       },
                       icon: const Icon(Icons.radio_button_checked_rounded),
                       label: const Text('Capture meeting'),
