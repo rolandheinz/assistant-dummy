@@ -92,9 +92,9 @@ class DaMeetingTypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (type) {
-        CaptureType.secret => DaChip(type.label, tone: DaChipTone.danger, icon: Icons.lock_outline_rounded),
-        CaptureType.gmeet => DaChip(type.label, tone: DaChipTone.warning, icon: Icons.videocam_outlined),
-        CaptureType.general => DaChip(type.label, tone: DaChipTone.warning, icon: Icons.link_rounded),
+        CaptureType.secret => DaChip(type.label, tone: DaChipTone.danger, icon: FLucideIcons.lock),
+        CaptureType.gmeet => DaChip(type.label, tone: DaChipTone.warning, icon: FLucideIcons.video),
+        CaptureType.general => DaChip(type.label, tone: DaChipTone.warning, icon: FLucideIcons.link),
       };
 }
 
@@ -185,7 +185,7 @@ class DaLiveCaptureTile extends StatelessWidget {
             const SizedBox(height: 4),
             const DaMeetingStatusChip(MeetingStatus.recording),
             const SizedBox(height: DaSpace.s2),
-            FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onStop, prefix: const Icon(Icons.stop_rounded), child: const Text('Stop capturing')),
+            FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onStop, prefix: const Icon(FLucideIcons.square), child: const Text('Stop capturing')),
           ]),
         ),
       ]),

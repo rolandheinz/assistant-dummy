@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9 · 14 Dec 2026: Forui clean-up for the handover
+- **Icons: Forui's Lucide set everywhere** (`FLucideIcons`, 77 icons), replacing Material `Icons.*`. Same icon family as the Forui widgets' own icons and as the HTML click dummy. The phone top bar has its own menu button ("Open menu") instead of Material's default.
+- **Material is only the app frame:** `MaterialApp`, `Scaffold`, `AppBar`, `Drawer` and the acronym `DataTable`. The last Material divider (Search results) is an `FDivider`.
+- Removed leftovers: the unused bottom-sheet theme in `da_theme.dart`; the unused control-height constants in `DaLayout` (Forui sets control sizes; `design-tokens.json` keeps the values for the HTML reference, with a note); the `cupertino_icons` dependency and the template comments in `pubspec.yaml`.
+- **Screenshots** in `reference/screenshots/` are new, taken from the current Flutter app (the old ones showed the pre-Forui UI from 7 Dec). New: `18-search.png`, `19-acronyms.png`, `20-ask-k.png`.
+
 ## 2.8 · 14 Dec 2026: Advanced meeting search
 - **Search in the sidebar** (after Meetings): a page to find past meetings. One field searches titles, recaps, decisions, open questions, transcripts, people and tags (every word has to match). Filters: When, Type, Status, Participant, Tag, Quality. Results show status, type badge, quality and tags, plus where the words were found with a highlighted snippet. A result opens the meeting on Meetings.
 - Code: `lib/screens/search_screen.dart` (`SearchScreen`, `MeetingSearch`), `lib/data/meeting_search.dart` (`MeetingQuery`, `searchMeetings`, pure Dart). New `Destination.search`. `AppState.openMeeting(id)` / `meetingId`: Meetings opens on that meeting and keeps the last selected one.

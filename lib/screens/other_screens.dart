@@ -108,14 +108,14 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Wrap(alignment: WrapAlignment.spaceBetween, spacing: DaSpace.s3, runSpacing: DaSpace.s3, children: [
           DaHeading('Company vocabulary', caption: 'Acronyms and terms K uses in every transcript. Admins approve new entries.'),
-          FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.add_rounded), child: const Text('Suggest a term')), // TODO: dialog
+          FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(FLucideIcons.plus), child: const Text('Suggest a term')), // TODO: dialog
         ]),
         const SizedBox(height: DaSpace.s4),
         FTextField(
           hint: 'Search terms',
           prefixBuilder: (context, style, variants) => const Padding(
             padding: EdgeInsets.only(left: DaSpace.s3),
-            child: Icon(Icons.search_rounded, size: 18),
+            child: Icon(FLucideIcons.search, size: 18),
           ),
         ),
         const SizedBox(height: DaSpace.s3),
@@ -138,8 +138,8 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
               DaChip(lang),
               const SizedBox(width: DaSpace.s2),
               approved
-                  ? const DaChip('Approved', tone: DaChipTone.muted, icon: Icons.check_rounded)
-                  : const DaChip('Waiting for review', tone: DaChipTone.filled, icon: Icons.schedule_rounded),
+                  ? const DaChip('Approved', tone: DaChipTone.muted, icon: FLucideIcons.check)
+                  : const DaChip('Waiting for review', tone: DaChipTone.filled, icon: FLucideIcons.clock),
             ]),
           ),
       ]),
@@ -204,7 +204,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               onChanged: (v) => setState(() => _range = v),
             ),
           ),
-          FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.download_rounded), child: const Text('Export')),
+          FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(FLucideIcons.download), child: const Text('Export')),
         ]),
         const SizedBox(height: DaSpace.s6),
         LayoutBuilder(builder: (context, box) {

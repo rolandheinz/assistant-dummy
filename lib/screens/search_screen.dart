@@ -109,7 +109,7 @@ class _MeetingSearchState extends State<MeetingSearch> {
           hint: 'Search meetings, e.g. pricing or Priya',
           prefixBuilder: (context, style, variants) => const Padding(
             padding: EdgeInsets.only(left: DaSpace.s3),
-            child: Icon(Icons.search_rounded, size: 18),
+            child: Icon(FLucideIcons.search, size: 18),
           ),
           clearable: (v) => v.text.isNotEmpty,
         ),
@@ -126,7 +126,7 @@ class _MeetingSearchState extends State<MeetingSearch> {
           const SizedBox(height: DaSpace.s3),
           Align(
             alignment: Alignment.centerLeft,
-            child: FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: _clear, prefix: const Icon(Icons.close_rounded), child: const Text('Clear search and filters')),
+            child: FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: _clear, prefix: const Icon(FLucideIcons.x), child: const Text('Clear search and filters')),
           ),
         ],
       ]),
@@ -143,7 +143,7 @@ class _MeetingSearchState extends State<MeetingSearch> {
       const SizedBox(height: DaSpace.s2),
       if (hits.isEmpty)
         DaEmptyState(
-          icon: Icons.search_off_rounded,
+          icon: FLucideIcons.searchX,
           title: 'No meetings found',
           body: 'Try other words or fewer filters.',
           action: FButton(variant: .outline, mainAxisSize: .min, onPress: _clear, child: const Text('Clear search and filters')),
@@ -190,8 +190,8 @@ class _Result extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 4, children: [
               DaMeetingStatusChip(m.status),
               DaMeetingTypeChip(m.type),
-              if (rating != null) DaChip('$rating · ${m.qualityScore}/${m.quality.length}', icon: Icons.insights_rounded),
-              for (final t in tags) DaChip(t, tone: DaChipTone.filled, icon: Icons.sell_outlined),
+              if (rating != null) DaChip('$rating · ${m.qualityScore}/${m.quality.length}', icon: FLucideIcons.trendingUp),
+              for (final t in tags) DaChip(t, tone: DaChipTone.filled, icon: FLucideIcons.tag),
             ]),
             if (hit.snippet != null) ...[
               const SizedBox(height: DaSpace.s2),
@@ -201,7 +201,7 @@ class _Result extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: DaSpace.s2),
-        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.chevron_right_rounded, color: c.textMuted)),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(FLucideIcons.chevronRight, color: c.textMuted)),
       ]),
     );
     return FTappable(

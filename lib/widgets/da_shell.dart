@@ -24,12 +24,12 @@ class _NavDef {
 
 // Sidebar order. Add new destinations above Your K, which stays last.
 const _nav = [
-  _NavDef(Destination.chat, Icons.chat_bubble_outline_rounded, 'Chat'),
-  _NavDef(Destination.meetings, Icons.videocam_outlined, 'Meetings', count: 2),
-  _NavDef(Destination.search, Icons.manage_search_rounded, 'Search'),
-  _NavDef(Destination.acronyms, Icons.translate_rounded, 'Acronyms'),
-  _NavDef(Destination.insights, Icons.bar_chart_rounded, 'Data Insights'),
-  _NavDef(Destination.customization, Icons.tune_rounded, 'Your K'),
+  _NavDef(Destination.chat, FLucideIcons.messageSquare, 'Chat'),
+  _NavDef(Destination.meetings, FLucideIcons.video, 'Meetings', count: 2),
+  _NavDef(Destination.search, FLucideIcons.search, 'Search'),
+  _NavDef(Destination.acronyms, FLucideIcons.book, 'Acronyms'),
+  _NavDef(Destination.insights, FLucideIcons.chartColumn, 'Data Insights'),
+  _NavDef(Destination.customization, FLucideIcons.slidersHorizontal, 'Your K'),
 ];
 
 /// Wraps a screen with the sidebar and (optionally) a right panel.
@@ -60,7 +60,7 @@ class DaShell extends StatefulWidget {
       variant: .outline,
       mainAxisSize: .min,
       onPress: () => openPanel(context),
-      prefix: const Icon(Icons.calendar_today_outlined),
+      prefix: const Icon(FLucideIcons.calendar),
       child: Text(shell!.panelLabel),
     );
   }
@@ -92,12 +92,16 @@ class _DaShellState extends State<DaShell> {
       return Scaffold(
         key: _scaffold,
         appBar: AppBar(
+          // Own menu button: Forui icon + tooltip instead of Material's default.
+          leading: Center(
+            child: DaIconButton(icon: FLucideIcons.menu, tooltip: 'Open menu', onPress: () => _scaffold.currentState?.openDrawer()),
+          ),
           title: _Wordmark(style: DaType.wordmark.copyWith(fontSize: 17, color: c.textPrimary), onPress: () => AppStateScope.of(context).goTo(Destination.chat)),
           centerTitle: true,
           actions: [
             if (widget.panel != null)
               DaIconButton(
-                icon: Icons.calendar_today_outlined,
+                icon: FLucideIcons.calendar,
                 tooltip: 'Show ${widget.panelLabel.toLowerCase()}',
                 onPress: () => _scaffold.currentState?.openEndDrawer(),
               ),
@@ -163,7 +167,7 @@ class _Sidebar extends StatelessWidget {
                 ),
               if (!inDrawer)
                 DaIconButton(
-                  icon: Icons.view_sidebar_outlined,
+                  icon: FLucideIcons.panelLeft,
                   tooltip: collapsed ? 'Expand sidebar' : 'Collapse sidebar',
                   onPress: app.toggleSidebar,
                 ),
@@ -212,7 +216,7 @@ class _CaptureButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const icon = Icons.radio_button_checked_rounded;
+    const icon = FLucideIcons.circleDot;
     // Neutral outline button, so it reads as an action that's always there,
     // not as a destination.
     if (collapsed) {
@@ -315,9 +319,9 @@ class _ProfileMenu extends StatelessWidget {
             ),
             const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
             FItemGroup(children: [
-              FItem(prefix: const Icon(Icons.settings_outlined), title: const Text('Settings'), onPress: () => run(() => app.goTo(Destination.settings))),
-              FItem(prefix: const Icon(Icons.star_outline_rounded), title: const Text('Golden meeting rules'), onPress: () => run(() => showGoldenRulesDialog(context))),
-              FItem(prefix: const Icon(Icons.help_outline_rounded), title: const Text('Help'), onPress: () => run(() => showHelpDialog(context))),
+              FItem(prefix: const Icon(FLucideIcons.settings), title: const Text('Settings'), onPress: () => run(() => app.goTo(Destination.settings))),
+              FItem(prefix: const Icon(FLucideIcons.star), title: const Text('Golden meeting rules'), onPress: () => run(() => showGoldenRulesDialog(context))),
+              FItem(prefix: const Icon(FLucideIcons.circleQuestionMark), title: const Text('Help'), onPress: () => run(() => showHelpDialog(context))),
             ]),
             const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
             const Padding(
@@ -330,7 +334,7 @@ class _ProfileMenu extends StatelessWidget {
             ),
             const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
             FItemGroup(children: [
-              FItem(prefix: const Icon(Icons.logout_rounded), title: const Text('Sign out'), onPress: () => run(app.signOut)),
+              FItem(prefix: const Icon(FLucideIcons.logOut), title: const Text('Sign out'), onPress: () => run(app.signOut)),
             ]),
           ]),
         );
@@ -364,7 +368,7 @@ class _ProfileMenu extends StatelessWidget {
                   Text('Product manager', overflow: TextOverflow.ellipsis, style: DaType.caption.copyWith(color: c.textMuted)),
                 ]),
               ),
-              Icon(Icons.more_horiz_rounded, size: 18, color: c.textMuted),
+              Icon(FLucideIcons.ellipsis, size: 18, color: c.textMuted),
             ]),
           ),
         );
@@ -389,9 +393,9 @@ class AppearancePicker extends StatelessWidget {
     }
     return DaSegmented<ThemeMode>(
       options: [
-        if (includeSystem) (ThemeMode.system, 'System', Icons.desktop_windows_outlined),
-        (ThemeMode.light, 'Light', Icons.light_mode_outlined),
-        (ThemeMode.dark, 'Dark', Icons.dark_mode_outlined),
+        if (includeSystem) (ThemeMode.system, 'System', FLucideIcons.monitor),
+        (ThemeMode.light, 'Light', FLucideIcons.sun),
+        (ThemeMode.dark, 'Dark', FLucideIcons.moon),
       ],
       value: selected,
       onChanged: (m) => app.themeMode = m,

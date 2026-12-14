@@ -213,6 +213,7 @@
     "controlHeightSmTouch": 40,
     "inputHeight": 42,
     "navItemHeight": 40,
+    "controlHeightNote": "Control heights describe the HTML reference. In Flutter, Forui sets them (FSizes: desktop sizes with a mouse, touch sizes on phones and tablets).",
     "breakpointPanel": 1180,
     "breakpointCompact": 760
   },

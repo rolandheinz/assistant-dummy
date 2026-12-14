@@ -222,10 +222,10 @@ class DaMeetingStatusChip extends StatelessWidget {
         MeetingStatus.kJoins => const DaChip('K joins', tone: DaChipTone.active),
         MeetingStatus.recording => const DaChip('Recording', liveDot: true),
         MeetingStatus.processing =>
-          const DaChip('Processing', tone: DaChipTone.filled, icon: Icons.schedule_rounded),
+          const DaChip('Processing', tone: DaChipTone.filled, icon: FLucideIcons.clock),
         MeetingStatus.transcribed =>
-          const DaChip('Transcribed', tone: DaChipTone.muted, icon: Icons.check_rounded),
-        MeetingStatus.failed => const DaChip('Failed', tone: DaChipTone.error, icon: Icons.error_outline_rounded),
+          const DaChip('Transcribed', tone: DaChipTone.muted, icon: FLucideIcons.check),
+        MeetingStatus.failed => const DaChip('Failed', tone: DaChipTone.error, icon: FLucideIcons.circleAlert),
         MeetingStatus.notRecorded => const DaChip('Not recorded', tone: DaChipTone.dashed),
       };
 }
@@ -472,7 +472,7 @@ class DaNotice extends StatelessWidget {
   Widget build(BuildContext context) => FAlert(
         variant: error ? .destructive : .primary,
         liveRegion: error,
-        icon: Icon(error ? Icons.error_outline_rounded : Icons.info_outline_rounded),
+        icon: Icon(error ? FLucideIcons.circleAlert : FLucideIcons.info),
         title: Text(title),
         subtitle: body == null ? null : Text(body!),
       );
@@ -536,7 +536,7 @@ void showDaToast(BuildContext context, String message, {String? actionLabel, Voi
   _currentToast[toaster] = showFToast(
     context: context,
     alignment: DaLayout.isCompact(context) ? .bottomCenter : .bottomEnd,
-    icon: Icon(error ? Icons.error_outline_rounded : Icons.check_rounded, color: error ? c.error : c.textPrimary),
+    icon: Icon(error ? FLucideIcons.circleAlert : FLucideIcons.check, color: error ? c.error : c.textPrimary),
     title: Text(message),
     duration: const Duration(seconds: 4),
     suffixBuilder: actionLabel == null
@@ -630,7 +630,7 @@ class DaMoreMenu extends StatelessWidget {
             ]),
         ],
         builder: (context, controller, _) =>
-            DaIconButton(icon: Icons.more_horiz_rounded, tooltip: tooltip, variant: variant, onPress: controller.toggle),
+            DaIconButton(icon: FLucideIcons.ellipsis, tooltip: tooltip, variant: variant, onPress: controller.toggle),
       );
 }
 

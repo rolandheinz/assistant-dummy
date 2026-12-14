@@ -2,7 +2,7 @@
 
 The neutral web UI for the Digital Assistant ("K"). It covers the design system, all screens and their behaviour, and a Flutter starting point.
 
-**Version:** 2.8 · 14 Dec 2026 (advanced meeting search)
+**Version:** 2.9 · 14 Dec 2026 (Forui clean-up: Lucide icons, no Material leftovers; new screenshots)
 
 ---
 
@@ -88,13 +88,13 @@ lib/
 reference/
   digital-assistant-clickdummy.html
   digital-assistant-components.html
-  screenshots/           18 PNGs: every screen, dialogs, dark mode, tablet, phone
+  screenshots/           22 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
 ```
 
 ## 3. Setup notes (Flutter)
 
 - **Flutter 3.50+.** Since 3.47 Material lives in the `material_ui` package, so the code imports `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`. Forui 0.28 needs 3.50 too.
-- **Dependencies:** `forui` (UI components), `material_ui` (app frame), `shared_preferences` (remembers appearance, sidebar and acronyms). `pubspec.lock` is committed, so everyone gets the same versions.
+- **Dependencies:** `forui` (UI components and icons), `material_ui` (app frame only), `shared_preferences` (remembers appearance, sidebar, acronyms and meeting tags). `pubspec.lock` is committed, so everyone gets the same versions.
 - **UI framework: [Forui](https://forui.dev).** All controls are Forui widgets: buttons, text fields, selects, switches, checkboxes, radios, tabs, dialogs, toasts, tooltips, popovers and menus, sidebar items, badges, avatars, alerts and progress. `main.dart` wraps the app in `FTheme` (+ `FToaster`, `FTooltipGroup`). The theme comes from `DaForuiTheme`, built from the same tokens as the Material theme. **Don't style Forui widgets in place:** change the token in `da_tokens.dart` or the mapping in `da_forui_theme.dart`. Material is still used for the app frame (Scaffold, AppBar, drawers) and the acronym `DataTable`, which Forui doesn't have.
 - **Fonts:** Inter 4.1 static TTFs in `assets/fonts/` (OFL licence), no runtime download.
 - The code compiles cleanly: `flutter analyze` shows no issues and `flutter test` passes.
@@ -112,6 +112,7 @@ reference/
 | HTML class (reference) | Flutter |
 |---|---|
 | `.btn.btn-primary` / `.btn` / `.btn-quiet` / `.btn-danger` | `FButton` / `FButton(variant: .outline)` / `.ghost` / `.destructive` (pass `mainAxisSize: .min` unless it should fill the width) |
+| Icons (`<svg><use href="#i-…">`) | `FLucideIcons.x` from Forui (Lucide, the same set as the HTML). Don't use Material `Icons.*` |
 | Icon-only button | `DaIconButton` (`FButton.icon` + `FTooltip`; the tooltip is also the screen-reader label) |
 | `…` menu | `DaMoreMenu` (`FPopoverMenu`) |
 | `.field`, password, select | `DaField` (`FTextField`, `password: true` for `FTextField.password`), `FSelect` |

@@ -295,13 +295,10 @@ abstract final class DaLayout {
   static const double dialogMaxWidth = 480;
   static const double dialogWideMaxWidth = 680;
 
-  /// Desktop (mouse) sizes. Touch platforms use the *Touch values (44 px rule).
-  static const double controlHeight = 40;
-  static const double controlHeightSm = 32;
-  static const double controlHeightTouch = 44;
-  static const double controlHeightSmTouch = 40;
-  static const double inputHeight = 42;
-  static const double navItemHeight = 40;
+  // Control heights (buttons, fields, nav items) come from Forui's size theme:
+  // desktop sizes with a mouse, touch sizes (44 px rule) on phones and tablets.
+  // See DaForuiTheme and DaTheme.isTouch. design-tokens.json lists the values
+  // the HTML reference uses.
 
   /// Below this width the right panel becomes an end drawer.
   static const double breakpointPanel = 1180;

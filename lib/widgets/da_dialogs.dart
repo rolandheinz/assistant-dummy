@@ -55,7 +55,7 @@ class DaDialog extends StatelessWidget {
                   ],
                 ]),
               ),
-              DaIconButton(icon: Icons.close_rounded, tooltip: 'Close', onPress: () => Navigator.of(context).pop()),
+              DaIconButton(icon: FLucideIcons.x, tooltip: 'Close', onPress: () => Navigator.of(context).pop()),
             ]),
             const SizedBox(height: DaSpace.s4),
             Flexible(child: SingleChildScrollView(child: body)),
@@ -151,9 +151,9 @@ class _CaptureDialogState extends State<_CaptureDialog> {
           control: .lifted(index: _type.index, onChange: (i) => setState(() => _type = CaptureType.values[i])),
           children: [
             for (final (type, icon, label, help) in const [
-              (CaptureType.gmeet, Icons.videocam_outlined, 'Google Meet', 'A Google Meet video call.'),
-              (CaptureType.general, Icons.link_rounded, 'General', 'Any other video meeting, e.g. Teams or Zoom.'),
-              (CaptureType.secret, Icons.lock_outline_rounded, 'Secret', 'A meeting that needs a password to join.'),
+              (CaptureType.gmeet, FLucideIcons.video, 'Google Meet', 'A Google Meet video call.'),
+              (CaptureType.general, FLucideIcons.link, 'General', 'Any other video meeting, e.g. Teams or Zoom.'),
+              (CaptureType.secret, FLucideIcons.lock, 'Secret', 'A meeting that needs a password to join.'),
             ])
               FTabEntry(
                 // Phones: text only, so the three labels fit.
@@ -192,7 +192,7 @@ class _CaptureDialogState extends State<_CaptureDialog> {
         FButton(
           mainAxisSize: .min,
           onPress: _start,
-          prefix: const Icon(Icons.radio_button_checked_rounded),
+          prefix: const Icon(FLucideIcons.circleDot),
           child: const Text('Start capturing'),
         ),
       ],
@@ -306,14 +306,14 @@ class _HelpDialogState extends State<_HelpDialog> {
           _legend(const DaMeetingStatusChip(MeetingStatus.notRecorded), "K wasn't in this meeting."),
         ])),
       ('Buttons', Column(children: [
-          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.radio_button_checked_rounded), child: const Text('Capture meeting')),
+          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(FLucideIcons.circleDot), child: const Text('Capture meeting')),
               'In the sidebar, on every screen. Start recording a meeting now: Google Meet, any other video meeting, or one with a password.'),
           _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, child: const Text('Send K')), 'K joins this meeting from your calendar when it starts.'),
-          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.stop_rounded), child: const Text('Stop capturing')),
+          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(FLucideIcons.square), child: const Text('Stop capturing')),
               'K leaves the meeting and starts writing the recap.'),
           _legend(const FCheckbox(value: true), 'Mark one of your action items as done. K stops reminding you.'),
-          _legend(const Icon(Icons.view_sidebar_outlined), 'Collapse or expand the sidebar.'),
-          _legend(const Icon(Icons.more_horiz_rounded), 'More actions, e.g. copy the recap link, export the transcript, delete a recording.'),
+          _legend(const Icon(FLucideIcons.panelLeft), 'Collapse or expand the sidebar.'),
+          _legend(const Icon(FLucideIcons.ellipsis), 'More actions, e.g. copy the recap link, export the transcript, delete a recording.'),
         ])),
       ('Privacy', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final t in [

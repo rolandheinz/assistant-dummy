@@ -105,7 +105,7 @@ class _AcronymsSectionState extends State<AcronymsSection> {
       Wrap(spacing: DaSpace.s2, children: [
         if (all.isNotEmpty && !sampleAcronyms.every((s) => all.any((a) => a.id == s.id)))
           FButton(variant: .ghost, mainAxisSize: .min, onPress: state.loadExampleAcronyms, child: const Text('Load examples')),
-        FButton(mainAxisSize: .min, onPress: () => _add(), prefix: const Icon(Icons.add_rounded), child: const Text('Add acronyms')),
+        FButton(mainAxisSize: .min, onPress: () => _add(), prefix: const Icon(FLucideIcons.plus), child: const Text('Add acronyms')),
       ]),
     ]);
 
@@ -115,11 +115,11 @@ class _AcronymsSectionState extends State<AcronymsSection> {
           header,
           const SizedBox(height: DaSpace.s5),
           DaEmptyState(
-            icon: Icons.translate_rounded,
+            icon: FLucideIcons.book,
             title: 'No acronyms yet',
             body: 'Add acronyms with their language and where they’re used. K uses them in transcripts and recaps.',
             action: Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, alignment: WrapAlignment.center, children: [
-              FButton(variant: .outline, mainAxisSize: .min, onPress: () => _add(), prefix: const Icon(Icons.add_rounded), child: const Text('Add acronyms')),
+              FButton(variant: .outline, mainAxisSize: .min, onPress: () => _add(), prefix: const Icon(FLucideIcons.plus), child: const Text('Add acronyms')),
               FButton(variant: .ghost, mainAxisSize: .min, onPress: state.loadExampleAcronyms, child: const Text('Load examples')),
             ]),
           ),
@@ -135,7 +135,7 @@ class _AcronymsSectionState extends State<AcronymsSection> {
           hint: 'Search acronym, meaning or context',
           prefixBuilder: (context, style, variants) => const Padding(
             padding: EdgeInsets.only(left: DaSpace.s3),
-            child: Icon(Icons.search_rounded, size: 18),
+            child: Icon(FLucideIcons.search, size: 18),
           ),
           clearable: (v) => v.text.isNotEmpty,
         ),
@@ -155,7 +155,7 @@ class _AcronymsSectionState extends State<AcronymsSection> {
       SizedBox(
         width: 240,
         child: DaSegmented<_View>(
-          options: const [(_View.grouped, 'Grouped', Icons.view_agenda_outlined), (_View.table, 'Table', Icons.table_rows_outlined)],
+          options: const [(_View.grouped, 'Grouped', FLucideIcons.list), (_View.table, 'Table', FLucideIcons.table2)],
           value: _view,
           onChanged: (v) => setState(() => _view = v),
         ),
@@ -199,8 +199,8 @@ Widget _entryMenu(Acronym a, ValueChanged<Acronym> onEdit, ValueChanged<Acronym>
       tooltip: 'More actions for ${a.acronym}',
       groups: [
         [
-          (icon: Icons.edit_outlined, label: 'Edit', onPress: () => onEdit(a), destructive: false),
-          (icon: Icons.delete_outline_rounded, label: 'Delete', onPress: () => onDelete(a), destructive: true),
+          (icon: FLucideIcons.pencil, label: 'Edit', onPress: () => onEdit(a), destructive: false),
+          (icon: FLucideIcons.trash2, label: 'Delete', onPress: () => onDelete(a), destructive: true),
         ],
       ],
     );
@@ -245,7 +245,7 @@ class _Cluster extends StatelessWidget {
         ),
       Align(
         alignment: Alignment.centerLeft,
-        child: FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: onAdd, prefix: const Icon(Icons.add_rounded), child: const Text('Add another meaning')),
+        child: FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: onAdd, prefix: const Icon(FLucideIcons.plus), child: const Text('Add another meaning')),
       ),
     ]);
     return Container(
@@ -525,7 +525,7 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
     final chip = exists
         ? const DaChip('Already saved', tone: DaChipTone.dashed)
         : p.unknownLanguage != null
-            ? DaChip(p.unknownLanguage!, tone: DaChipTone.error, icon: Icons.error_outline_rounded)
+            ? DaChip(p.unknownLanguage!, tone: DaChipTone.error, icon: FLucideIcons.circleAlert)
             : DaChip(acronymLanguages[_languageOf(p)] ?? _languageOf(p));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: DaSpace.s3, vertical: DaSpace.s2),

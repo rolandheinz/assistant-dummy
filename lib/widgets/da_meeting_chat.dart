@@ -102,7 +102,7 @@ class _MeetingAskKState extends State<MeetingAskK> with SingleTickerProviderStat
           mainAxisSize: .min,
           semanticsLabel: _open ? 'Close the chat about ${widget.meeting.title}' : 'Ask K about ${widget.meeting.title}',
           onPress: _toggle,
-          prefix: Icon(_open ? Icons.close_rounded : Icons.chat_bubble_outline_rounded),
+          prefix: Icon(_open ? FLucideIcons.x : FLucideIcons.messageSquare),
           child: Text(_open ? 'Close' : 'Ask K'),
         ),
       );
@@ -156,7 +156,7 @@ class _MeetingChatWindow extends StatelessWidget {
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: DaType.caption.copyWith(color: c.textMuted)),
                 ]),
               ),
-              DaIconButton(icon: Icons.close_rounded, tooltip: 'Close chat', onPress: onClose),
+              DaIconButton(icon: FLucideIcons.x, tooltip: 'Close chat', onPress: onClose),
             ]),
           ),
           Expanded(

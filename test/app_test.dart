@@ -293,10 +293,10 @@ void main() {
       if (collapse) state.toggleSidebar();
       await _pumpApp(tester, state, size: size);
       if (name == 'phone drawer') {
-        await tester.tap(find.byTooltip('Open navigation menu'));
+        await tester.tap(find.bySemanticsLabel('Open menu'));
         await tester.pumpAndSettle();
       }
-      final button = collapse ? find.byIcon(Icons.radio_button_checked_rounded) : find.widgetWithText(FButton, 'Capture meeting');
+      final button = collapse ? find.byIcon(FLucideIcons.circleDot) : find.widgetWithText(FButton, 'Capture meeting');
       await tester.tap(button.first);
       await tester.pumpAndSettle();
       expect(find.text('Capture a meeting'), findsOneWidget);

@@ -91,15 +91,6 @@ abstract final class DaTheme {
         titleTextStyle: DaType.heading.copyWith(color: c.textPrimary),
       ),
 
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: c.bgRaised,
-        surfaceTintColor: Colors.transparent,
-        modalBarrierColor: c.scrim,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(DaRadius.xl))),
-        showDragHandle: true,
-        dragHandleColor: c.borderControl,
-      ),
-
       scrollbarTheme: ScrollbarThemeData(
         thumbColor: WidgetStatePropertyAll(c.borderControl),
         radius: const Radius.circular(DaRadius.pill),

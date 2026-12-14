@@ -139,7 +139,7 @@ class _Recap extends StatelessWidget {
             Semantics(
               label: 'Meeting quality: $rating, ${m.qualityScore} of ${m.quality.length} criteria met',
               excludeSemantics: true,
-              child: DaChip('$rating · ${m.qualityScore}/${m.quality.length}', icon: Icons.insights_rounded),
+              child: DaChip('$rating · ${m.qualityScore}/${m.quality.length}', icon: FLucideIcons.trendingUp),
             ),
         ]),
       ],
@@ -173,13 +173,13 @@ class _Recap extends StatelessWidget {
             DaNotice(title: "K couldn't join this meeting", body: m.failReason, error: true),
             const SizedBox(height: DaSpace.s4),
             Wrap(spacing: DaSpace.s2, children: [
-              FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.upload_file_outlined), child: const Text('Upload a recording')),
+              FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(FLucideIcons.fileUp), child: const Text('Upload a recording')),
               FButton(variant: .ghost, mainAxisSize: .min, onPress: () => showHelpDialog(context), child: const Text('What can I do?')),
             ]),
           ]),
         _ => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             header, const SizedBox(height: 4), when, const SizedBox(height: DaSpace.s4),
-            const DaEmptyState(icon: Icons.mic_none_rounded, title: "K wasn't in this meeting", body: 'Send K next time, or record in-person meetings with Capture meeting.'),
+            const DaEmptyState(icon: FLucideIcons.mic, title: "K wasn't in this meeting", body: 'Send K next time, or record in-person meetings with Capture meeting.'),
           ]),
       },
     );
@@ -260,7 +260,7 @@ class _TranscribedState extends State<_Transcribed> {
                   ]),
                 ),
                 items[i].done
-                    ? const DaChip('Done', tone: DaChipTone.muted, icon: Icons.check_rounded)
+                    ? const DaChip('Done', tone: DaChipTone.muted, icon: FLucideIcons.check)
                     : DaChip(items[i].label, tone: items[i].dueToday ? DaChipTone.filled : DaChipTone.neutral),
               ]),
             ),
@@ -292,12 +292,12 @@ class _TranscribedState extends State<_Transcribed> {
           tooltip: 'Meeting actions',
           groups: [
             [
-              (icon: Icons.copy_rounded, label: 'Copy recap link', onPress: () => showDaToast(context, 'Recap link copied'), destructive: false),
-              (icon: Icons.download_rounded, label: 'Export transcript', onPress: () {}, destructive: false),
+              (icon: FLucideIcons.copy, label: 'Copy recap link', onPress: () => showDaToast(context, 'Recap link copied'), destructive: false),
+              (icon: FLucideIcons.download, label: 'Export transcript', onPress: () {}, destructive: false),
             ],
             [
               (
-                icon: Icons.delete_outline_rounded,
+                icon: FLucideIcons.trash2,
                 label: 'Delete recording',
                 destructive: true,
                 onPress: () async {
@@ -443,7 +443,7 @@ class _TagsState extends State<_Tags> {
             padding: const EdgeInsets.only(left: 10, right: 2),
             decoration: BoxDecoration(color: c.bgSunken, borderRadius: BorderRadius.circular(DaRadius.pill)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.sell_outlined, size: 13, color: c.textMuted),
+              Icon(FLucideIcons.tag, size: 13, color: c.textMuted),
               const SizedBox(width: 5),
               Text(t, style: DaType.chip.copyWith(color: c.textPrimary)),
               const SizedBox(width: 2),
@@ -458,14 +458,14 @@ class _TagsState extends State<_Tags> {
                     app.removeTag(m, t);
                     showDaToast(context, 'Tag “$t” removed', actionLabel: 'Undo', onAction: () => app.addTag(m, t));
                   },
-                  child: Icon(Icons.close_rounded, size: 14, color: c.textMuted),
+                  child: Icon(FLucideIcons.x, size: 14, color: c.textMuted),
                 ),
               ),
             ]),
           ),
         if (tags.isEmpty && !_adding) Text('No tags yet', style: DaType.caption.copyWith(color: c.textMuted)),
         if (!_adding)
-          FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: _open, prefix: const Icon(Icons.add_rounded), child: const Text('Add tag'))
+          FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: _open, prefix: const Icon(FLucideIcons.plus), child: const Text('Add tag'))
         else
           SizedBox(
             width: 220,
@@ -526,7 +526,7 @@ class _Quality extends StatelessWidget {
             label: '${checks[i].label}: ${checks[i].passed ? 'yes' : 'no'}. ${checks[i].detail}',
             excludeSemantics: true,
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(checks[i].passed ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 20, color: checks[i].passed ? c.textPrimary : c.error),
+              Icon(checks[i].passed ? FLucideIcons.circleCheck : FLucideIcons.circleX, size: 20, color: checks[i].passed ? c.textPrimary : c.error),
               const SizedBox(width: DaSpace.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

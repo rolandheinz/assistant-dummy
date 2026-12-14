@@ -92,7 +92,7 @@ class DaActionLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 44),
       child: Row(children: [
-        Icon(Icons.check_rounded, size: 16, color: c.textMuted),
+        Icon(FLucideIcons.check, size: 16, color: c.textMuted),
         const SizedBox(width: 6),
         Flexible(child: Text(text, style: DaType.caption.copyWith(fontWeight: FontWeight.w500, color: c.textMuted))),
       ]),
@@ -195,7 +195,7 @@ class _DaComposerState extends State<DaComposer> {
           textInputAction: TextInputAction.newline,
           suffixBuilder: (context, style, variants) => Padding(
             padding: const EdgeInsets.all(DaSpace.s1),
-            child: DaIconButton(icon: Icons.send_rounded, tooltip: 'Send', variant: .primary, onPress: _send),
+            child: DaIconButton(icon: FLucideIcons.send, tooltip: 'Send', variant: .primary, onPress: _send),
           ),
         ),
       ),

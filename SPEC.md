@@ -1,6 +1,6 @@
 # Screen and interaction spec
 
-Screens in the order users meet them. Each section lists purpose, layout, states and behaviour. The screenshots are in `reference/screenshots/`. The live version is `reference/digital-assistant-clickdummy.html`, where each screen has its own URL hash (for example `#meetings`).
+Screens in the order users meet them. Each section lists purpose, layout, states and behaviour. The screenshots are in `reference/screenshots/` (taken from the Flutter app). The live version is `reference/digital-assistant-clickdummy.html`, where each screen has its own URL hash (for example `#meetings`).
 
 ---
 
