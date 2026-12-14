@@ -1,8 +1,11 @@
-// Meetings: recap of the selected meeting + past-meetings panel with
-// transcription status. HTML: #meetings in the click dummy.
+// Meetings: recap of the selected meeting (type badge, quality, participants,
+// tags) + past-meetings panel with transcription status. HTML: #meetings in the click dummy.
 
 import 'package:forui/forui.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../app_state.dart';
 
 import '../data/sample_data.dart';
 import '../theme/da_tokens.dart';
@@ -19,13 +22,20 @@ class MeetingsScreen extends StatefulWidget {
 }
 
 class _MeetingsScreenState extends State<MeetingsScreen> {
-  String _selectedId = pastMeetings.first.id;
+  late String _selectedId = _initialId();
   bool _onlyIssues = false;
 
-  Meeting get _selected => pastMeetings.firstWhere((m) => m.id == _selectedId);
+  /// The meeting opened from Search (or selected last time), else the newest.
+  String _initialId() {
+    final id = context.getInheritedWidgetOfExactType<AppStateScope>()?.notifier?.meetingId;
+    return pastMeetings.any((m) => m.id == id) ? id! : pastMeetings.first.id;
+  }
+
+  Meeting get _selected => pastMeetings.firstWhere((m) => m.id == _selectedId, orElse: () => pastMeetings.first);
 
   void _select(Meeting m) {
     setState(() => _selectedId = m.id);
+    AppStateScope.of(context).meetingId = m.id;
     // Close the end drawer if the panel isn't docked.
     if (!DaShell.panelDocked(context)) Navigator.of(context).maybePop();
   }
@@ -115,17 +125,34 @@ class _Recap extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     final m = meeting;
+    final rating = m.qualityRating;
     final header = Wrap(
       spacing: DaSpace.s3,
       runSpacing: DaSpace.s2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(m.title, style: DaType.title.copyWith(fontSize: 22, height: 28 / 22, color: c.textPrimary)),
-        DaMeetingStatusChip(m.status),
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          DaMeetingStatusChip(m.status),
+          DaMeetingTypeChip(m.type),
+          if (rating != null)
+            Semantics(
+              label: 'Meeting quality: $rating, ${m.qualityScore} of ${m.quality.length} criteria met',
+              excludeSemantics: true,
+              child: DaChip('$rating · ${m.qualityScore}/${m.quality.length}', icon: Icons.insights_rounded),
+            ),
+        ]),
       ],
     );
-    final when = Text('${m.dayLabel}, ${hhmm(m.start)}–${hhmm(m.end)} · ${m.where}${m.people > 0 ? ' · ${m.people} people' : ''}',
-        style: DaType.caption.copyWith(color: c.textMuted));
+    // Date line, then participants and tags: shown for every status.
+    final when = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('${m.dayLabel}, ${hhmm(m.start)}–${hhmm(m.end)} · ${m.where}${m.people > 0 ? ' · ${m.people} people' : ''}',
+          style: DaType.caption.copyWith(color: c.textMuted)),
+      const SizedBox(height: DaSpace.s4),
+      _Participants(meeting: m),
+      const SizedBox(height: DaSpace.s4),
+      _Tags(meeting: m),
+    ]);
 
     return DaCard(
       child: switch (m.status) {
@@ -238,6 +265,7 @@ class _TranscribedState extends State<_Transcribed> {
               ]),
             ),
         ]),
+      3 => _Quality(meeting: m),
       _ => Column(children: [
           for (var i = 0; i < m.transcript.length; i++)
             Container(
@@ -289,6 +317,7 @@ class _TranscribedState extends State<_Transcribed> {
         scrollable: true,
         children: [
           FTabEntry(label: const Text('Summary'), child: body(0)),
+          if (m.facts != null) FTabEntry(label: const Text('Quality'), child: body(3)),
           FTabEntry(
             label: Row(mainAxisSize: MainAxisSize.min, children: [const Text('Action items'), const SizedBox(width: 6), DaCount(items.length)]),
             child: body(1),
@@ -296,6 +325,223 @@ class _TranscribedState extends State<_Transcribed> {
           FTabEntry(label: const Text('Transcript'), child: body(2)),
         ],
       ),
+    ]);
+  }
+}
+
+/// Everyone invited, with role and whether they joined.  (HTML: .people)
+class _Participants extends StatelessWidget {
+  const _Participants({required this.meeting});
+  final Meeting meeting;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    final people = meeting.attendees;
+    if (people.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      DaLabel('Participants (${people.length})'),
+      const SizedBox(height: DaSpace.s2),
+      Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, children: [
+        for (final a in people)
+          Semantics(
+            label: [a.name, ?a.role, if (a.external) 'external', if (a.attendance != Attendance.attended) a.attendance.label].join(', '),
+            excludeSemantics: true,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+              decoration: BoxDecoration(border: Border.all(color: c.borderSubtle), borderRadius: BorderRadius.circular(DaRadius.pill)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Opacity(opacity: a.attendance == Attendance.attended ? 1 : 0.5, child: DaInitials(a.initials, size: 24)),
+                const SizedBox(width: DaSpace.s2),
+                Text(a.name,
+                    style: DaType.caption.copyWith(
+                        fontSize: 14,
+                        color: a.attendance == Attendance.attended ? c.textPrimary : c.textMuted,
+                        decoration: a.attendance == Attendance.declined ? TextDecoration.lineThrough : null)),
+                if (a.role != null || a.attendance != Attendance.attended) ...[
+                  const SizedBox(width: 6),
+                  Text([?a.role, if (a.attendance != Attendance.attended) a.attendance.label].join(' · '),
+                      style: DaType.caption.copyWith(color: c.textMuted)),
+                ],
+                if (a.external) ...[const SizedBox(width: 6), const DaChip('External', tone: DaChipTone.muted)],
+              ]),
+            ),
+          ),
+      ]),
+    ]);
+  }
+}
+
+/// Tags the user sets on a meeting: remove with ×, add with "Add tag"
+/// (Enter adds, Esc cancels; tags used elsewhere are suggested).  (HTML: .tags)
+class _Tags extends StatefulWidget {
+  const _Tags({required this.meeting});
+  final Meeting meeting;
+  @override
+  State<_Tags> createState() => _TagsState();
+}
+
+class _TagsState extends State<_Tags> {
+  final _input = TextEditingController();
+  final _focus = FocusNode();
+  bool _adding = false;
+
+  @override
+  void didUpdateWidget(_Tags old) {
+    super.didUpdateWidget(old);
+    if (old.meeting.id != widget.meeting.id) _close();
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _open() {
+    setState(() => _adding = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+  }
+
+  void _close() => setState(() {
+        _adding = false;
+        _input.clear();
+      });
+
+  void _add(String tag) {
+    final app = AppStateScope.of(context);
+    if (tag.trim().isEmpty) return _close();
+    if (!app.addTag(widget.meeting, tag)) {
+      showDaToast(context, 'This meeting already has that tag');
+      return;
+    }
+    _input.clear();
+    _focus.requestFocus();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    final app = AppStateScope.of(context);
+    final m = widget.meeting;
+    final tags = app.tagsFor(m);
+    final query = _input.text.trim().toLowerCase();
+    final suggestions = app.allTags
+        .where((t) => !tags.any((e) => e.toLowerCase() == t.toLowerCase()) && t.toLowerCase().contains(query))
+        .take(6)
+        .toList();
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const DaLabel('Tags'),
+      const SizedBox(height: DaSpace.s2),
+      Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        for (final t in tags)
+          Container(
+            height: 28,
+            padding: const EdgeInsets.only(left: 10, right: 2),
+            decoration: BoxDecoration(color: c.bgSunken, borderRadius: BorderRadius.circular(DaRadius.pill)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.sell_outlined, size: 13, color: c.textMuted),
+              const SizedBox(width: 5),
+              Text(t, style: DaType.chip.copyWith(color: c.textPrimary)),
+              const SizedBox(width: 2),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: FButton.icon(
+                  variant: .ghost,
+                  size: .xs,
+                  semanticsLabel: 'Remove tag $t',
+                  onPress: () {
+                    app.removeTag(m, t);
+                    showDaToast(context, 'Tag “$t” removed', actionLabel: 'Undo', onAction: () => app.addTag(m, t));
+                  },
+                  child: Icon(Icons.close_rounded, size: 14, color: c.textMuted),
+                ),
+              ),
+            ]),
+          ),
+        if (tags.isEmpty && !_adding) Text('No tags yet', style: DaType.caption.copyWith(color: c.textMuted)),
+        if (!_adding)
+          FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: _open, prefix: const Icon(Icons.add_rounded), child: const Text('Add tag'))
+        else
+          SizedBox(
+            width: 220,
+            child: CallbackShortcuts(
+              bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
+              child: Semantics(
+                label: 'New tag for ${m.title}',
+                child: FTextField(
+                  control: .managed(controller: _input, onChange: (_) => setState(() {})),
+                  focusNode: _focus,
+                  hint: 'New tag',
+                  size: .sm,
+                  textInputAction: TextInputAction.done,
+                  onSubmit: _add,
+                  onTapOutside: (_) {
+                    if (_input.text.trim().isEmpty) _close();
+                  },
+                ),
+              ),
+            ),
+          ),
+      ]),
+      if (_adding && suggestions.isNotEmpty) ...[
+        const SizedBox(height: DaSpace.s2),
+        Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('Used before:', style: DaType.caption.copyWith(color: c.textMuted)),
+          for (final t in suggestions) FButton(variant: .outline, size: .xs, mainAxisSize: .min, onPress: () => _add(t), child: Text(t)),
+        ]),
+      ],
+    ]);
+  }
+}
+
+/// How good the meeting was: each criterion met or not, and a score.  (HTML: .quality)
+class _Quality extends StatelessWidget {
+  const _Quality({required this.meeting});
+  final Meeting meeting;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    final checks = meeting.quality;
+    final score = meeting.qualityScore;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text('${meeting.qualityRating}', style: DaType.heading.copyWith(color: c.textPrimary)),
+        const SizedBox(width: DaSpace.s2),
+        Expanded(child: Text('$score of ${checks.length} criteria met', style: DaType.caption.copyWith(color: c.textMuted))),
+      ]),
+      const SizedBox(height: DaSpace.s2),
+      DaProgress(score / checks.length, semanticLabel: 'Meeting quality, $score of ${checks.length}'),
+      const SizedBox(height: DaSpace.s3),
+      for (var i = 0; i < checks.length; i++)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: c.borderSubtle))),
+          child: Semantics(
+            label: '${checks[i].label}: ${checks[i].passed ? 'yes' : 'no'}. ${checks[i].detail}',
+            excludeSemantics: true,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(checks[i].passed ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 20, color: checks[i].passed ? c.textPrimary : c.error),
+              const SizedBox(width: DaSpace.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(checks[i].label, style: DaType.bodyStrong.copyWith(color: c.textPrimary)),
+                  Text(checks[i].detail, style: DaType.caption.copyWith(color: c.textMuted)),
+                ]),
+              ),
+              const SizedBox(width: DaSpace.s3),
+              Text(checks[i].passed ? 'Yes' : 'No', style: DaType.bodyStrong.copyWith(color: checks[i].passed ? c.textPrimary : c.error)),
+            ]),
+          ),
+        ),
+      const SizedBox(height: DaSpace.s2),
+      Text('K checks the invite, the timing and the transcript. Good: 5–6, fair: 3–4, needs work: 0–2.',
+          style: DaType.caption.copyWith(color: c.textMuted)),
     ]);
   }
 }

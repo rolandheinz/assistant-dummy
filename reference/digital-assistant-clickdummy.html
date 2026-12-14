@@ -49,7 +49,7 @@
   --bg-page:#f7f7f7; --bg-raised:#ffffff; --bg-sunken:#f0f0f0;
   --text-primary:#171717; --text-muted:#5f5f5f; --text-disabled:#a3a3a3;
   --border-subtle:#e5e5e5; --border-control:#8c8c8c;
-  --primary:#171717; --on-primary:#ffffff; --error:#b3261e; --focus:#171717;
+  --primary:#171717; --on-primary:#ffffff; --error:#b3261e; --warning:#8f5500; --focus:#171717;
   --scrim:rgba(20,20,20,.4);
   --shadow-1:0 1px 2px rgba(0,0,0,.06); --shadow-2:0 4px 12px rgba(0,0,0,.08); --shadow-float:0 12px 32px rgba(0,0,0,.14);
   --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px;
@@ -61,7 +61,7 @@
   --bg-page:#1e1e20; --bg-raised:#27272a; --bg-sunken:#313134;
   --text-primary:#e4e4e7; --text-muted:#a1a1a8; --text-disabled:#6e6e74;
   --border-subtle:#3a3a3e; --border-control:#77777e;
-  --primary:#e4e4e7; --on-primary:#1e1e20; --error:#f2948c; --focus:#e4e4e7;
+  --primary:#e4e4e7; --on-primary:#1e1e20; --error:#f2948c; --warning:#f2c46d; --focus:#e4e4e7;
   --scrim:rgba(0,0,0,.55);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.3); --shadow-float:0 12px 32px rgba(0,0,0,.45);
   color-scheme:dark;
@@ -170,6 +170,9 @@ td:last-child,th:last-child{padding-right:0}
 .chip.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .chip.error{color:var(--error);border-color:currentColor;background:transparent}
 .chip.dashed{border-style:dashed;color:var(--text-muted)}
+/* Meeting type: Secret = red, any other type = amber. The word says the type. */
+.chip.danger{color:var(--error);border-color:color-mix(in srgb,var(--error) 50%,transparent);background:color-mix(in srgb,var(--error) 12%,transparent)}
+.chip.warning{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 50%,transparent);background:color-mix(in srgb,var(--warning) 12%,transparent)}
 .chip .live{width:8px;height:8px;border-radius:50%;background:var(--error);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 .fchip{height:32px;padding:0 12px;font-size:13px;cursor:pointer}
@@ -197,6 +200,19 @@ td:last-child,th:last-child{padding-right:0}
 .pw{position:relative}.pw input{padding-right:44px}.pw .btn-icon{position:absolute;right:4px;top:5px}
 /* Settings › Acronyms */
 .acr-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* Search */
+.s-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.s-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.s-results{padding:8px}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;padding:12px;border:0;border-radius:var(--r-md);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.hit:hover{background:var(--bg-sunken)}
+.hit+.hit{box-shadow:0 -1px 0 var(--border-subtle)}
+.hit .t{font-weight:500}
+.hit .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hit .where{font-size:12px;line-height:16px;color:var(--text-muted);margin:8px 0 0}
+.hit .snip{font-size:14px;line-height:20px}
+.hit mark{background:var(--bg-sunken);color:inherit;font-weight:600}
+.hit>.icon{color:var(--text-muted);margin-top:2px}
 .acr-tools .search{max-width:320px}
 .acr-tools select{height:42px;padding:0 12px;border:1px solid var(--border-control);border-radius:var(--r-md);background:var(--bg-raised);min-width:160px}
 .acr-group{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--border-subtle)}
@@ -206,6 +222,13 @@ td:last-child,th:last-child{padding-right:0}
 .acr-entry .none{color:var(--text-muted);font-style:italic}
 .acr-acts{display:flex;gap:2px}
 .acr-preview{display:grid;gap:8px}
+.acr-rows{border:1px solid var(--border-subtle);border-radius:var(--r-md)}
+.acr-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-top:1px solid var(--border-subtle)}
+.acr-row:first-child{border-top:0}
+.acr-row>b{overflow:hidden;text-overflow:ellipsis}
+.acr-row.exists>b,.acr-row .none{color:var(--text-muted)}
+.acr-row p{margin:0;font-size:14px;line-height:20px}
+@media (max-width:520px){.acr-row{grid-template-columns:64px minmax(0,1fr)}.acr-row>.chip{grid-column:2;justify-self:start}}
 @media (max-width:760px){ .acr-group{grid-template-columns:1fr;gap:8px} .acr-tools .search{max-width:none;flex-basis:100%} }
 .hint{font:400 13px/18px var(--font);color:var(--text-muted)}
 .err{font:500 13px/18px var(--font);color:var(--error);display:flex;gap:4px;align-items:center}
@@ -345,6 +368,31 @@ dialog::backdrop{background:var(--scrim)}
 .line:first-child{border-top:0}
 .line .ts{color:var(--text-muted);font-variant-numeric:tabular-nums}
 .line .who{font-weight:600}
+/* Meeting details: participants, tags, quality */
+.details{display:grid;gap:16px}
+.people{display:flex;flex-wrap:wrap;gap:8px}
+.person{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--border-subtle);border-radius:999px;font-size:14px;line-height:20px}
+.person .role{color:var(--text-muted);font-size:13px}
+.person.away .name{color:var(--text-muted)}
+.person.away .initials{opacity:.5}
+.person.declined .name{text-decoration:line-through}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 2px 0 10px;border-radius:999px;background:var(--bg-sunken);font:500 12px/16px var(--font)}
+.tag>.icon{width:13px;height:13px;color:var(--text-muted)}
+.tag button{width:24px;height:24px;border:0;background:transparent;border-radius:999px;display:grid;place-items:center;color:var(--text-muted);cursor:pointer;padding:0}
+.tag button:hover{background:var(--border-subtle)}
+.tag button .icon{width:14px;height:14px}
+.tag-input{width:200px;height:32px;padding:0 10px;border:1px solid var(--border-control);border-radius:var(--r-md);background:var(--bg-raised);color:inherit;font:inherit}
+.tag-input:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.tag-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tag-sugg .btn{height:28px;padding:0 10px;font-size:12px}
+.q-head{display:flex;align-items:baseline;gap:8px}
+.q-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--border-subtle)}
+.q-row:first-of-type{border-top:0}
+.q-row>.icon{width:20px;height:20px}
+.q-row p{margin:0}
+.q-row .yn{font-weight:600}
+.q-row.no>.icon,.q-row.no .yn{color:var(--error)}
 
 /* ---------- Charts ---------- */
 .bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:200px;padding-top:8px}
@@ -432,6 +480,9 @@ dialog::backdrop{background:var(--scrim)}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 2h12v-4M9 8h6M9 12h4"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3"/></symbol>
+  <symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 9.5v10"/></symbol>
@@ -455,6 +506,7 @@ dialog::backdrop{background:var(--scrim)}
     <nav class="nav">
       <a class="nav-item" href="#chat" data-nav="chat" data-tip="Chat"><svg class="icon"><use href="#i-chat"/></svg><span class="lbl">Chat</span></a>
       <a class="nav-item" href="#meetings" data-nav="meetings" data-tip="Meetings"><svg class="icon"><use href="#i-video"/></svg><span class="lbl">Meetings</span><span class="count">2</span><i class="dot" aria-hidden="true"></i></a>
+      <a class="nav-item" href="#search" data-nav="search" data-tip="Search"><svg class="icon"><use href="#i-search"/></svg><span class="lbl">Search</span></a>
       <a class="nav-item" href="#acronyms" data-nav="acronyms" data-tip="Acronyms"><svg class="icon"><use href="#i-book"/></svg><span class="lbl">Acronyms</span></a>
       <a class="nav-item" href="#insights" data-nav="insights" data-tip="Data Insights"><svg class="icon"><use href="#i-chart"/></svg><span class="lbl">Data Insights</span></a>
       <!-- ADD NAV ITEM (above Your K, which stays last):
@@ -560,15 +612,15 @@ dialog::backdrop{background:var(--scrim)}
       <p class="day">Today</p>
       <div id="today-list">
         <!-- data-time = 24h start time; past meetings are greyed and the "now" line is placed automatically -->
-        <button class="ev" data-time="09:30" data-go="meetings"><time>09:30</time><div><div class="t">Weekly sync</div><p class="t-caption">Video call · 5 people</p><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
-        <button class="ev" data-time="11:00" data-go="meetings"><time>11:00</time><div><div class="t">1:1 with Jonas</div><p class="t-caption">In person</p><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div></div></button>
-        <div class="ev" data-time="14:00"><time>14:00</time><div><div class="t">Design review</div><p class="t-caption">Video call · 4 people</p><div class="sub"><span class="chip active">K joins</span></div></div></div>
-        <div class="ev" data-time="15:30"><time>15:30</time><div><div class="t">Client call: Lindqvist</div><p class="t-caption">Video call · External</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Client call: Lindqvist">Send K</button></div></div></div>
-        <div class="ev" data-time="16:00"><time>16:00</time><div><div class="t">Q1 planning</div><p class="t-caption">Video call · 8 people</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Q1 planning">Send K</button></div></div></div>
+        <button class="ev" data-time="09:30" data-go="meetings"><time>09:30</time><div><div class="t">Weekly sync</div><p class="t-caption">Video call · 5 people</p><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></button>
+        <button class="ev" data-time="11:00" data-go="meetings"><time>11:00</time><div><div class="t">1:1 with Jonas</div><p class="t-caption">In person · 2 people</p><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div></div></button>
+        <div class="ev" data-time="14:00"><time>14:00</time><div><div class="t">Design review</div><p class="t-caption">Video call · 4 people</p><div class="sub"><span class="chip active">K joins</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></div>
+        <div class="ev" data-time="15:30"><time>15:30</time><div><div class="t">Client call: Lindqvist</div><p class="t-caption">Video call · External</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Client call: Lindqvist">Send K</button><span class="chip warning"><svg class="icon"><use href="#i-link"/></svg>General</span></div></div></div>
+        <div class="ev" data-time="16:00"><time>16:00</time><div><div class="t">Q1 planning</div><p class="t-caption">Video call · 5 people</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Q1 planning">Send K</button><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></div>
       </div>
       <p class="day">Tomorrow</p>
-      <div class="ev"><time>09:00</time><div><div class="t">Team standup</div><p class="t-caption">Video call</p><div class="sub"><span class="chip active">K joins</span></div></div></div>
-      <div class="ev"><time>11:00</time><div><div class="t">Board prep</div><p class="t-caption">Video call</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Board prep">Send K</button></div></div></div>
+      <div class="ev"><time>09:00</time><div><div class="t">Team standup</div><p class="t-caption">Video call · 4 people</p><div class="sub"><span class="chip active">K joins</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></div>
+      <div class="ev"><time>11:00</time><div><div class="t">Board prep</div><p class="t-caption">Video call · 2 people</p><div class="sub"><button class="btn btn-sm" data-toast="K will join Board prep">Send K</button><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div></div></div>
     </aside>
   </div>
 </section>
@@ -588,17 +640,24 @@ dialog::backdrop{background:var(--scrim)}
       <article class="recap" data-meeting="m1">
         <div class="card" style="display:grid;gap:12px">
           <div class="head" style="align-items:flex-start">
-            <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Weekly sync</h2><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div><p class="t-caption" style="margin-top:4px">Today, 09:30–10:15 · Video call · 5 people</p></div>
-            <div class="actions"><span class="stack" aria-label="5 people"><span class="initials">MK</span><span class="initials">TB</span><span class="initials">PN</span><span class="initials">+2</span></span>
+            <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Weekly sync</h2><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span><span class="chip" aria-label="Meeting quality: Good, 5 of 6 criteria met"><svg class="icon"><use href="#i-trend"/></svg>Good · 5/6</span></div><p class="t-caption" style="margin-top:4px">Today, 09:30–10:15 · Video call · 5 people</p></div>
+            <div class="actions">
               <div class="menu-wrap"><button class="btn btn-icon" data-menu aria-label="Meeting actions" aria-haspopup="menu"><svg class="icon"><use href="#i-more"/></svg></button>
                 <div class="menu" role="menu" hidden><button role="menuitem" data-toast="Recap link copied"><svg class="icon"><use href="#i-copy"/></svg>Copy recap link</button><button role="menuitem" data-toast="Export started (prototype)"><svg class="icon"><use href="#i-down"/></svg>Export transcript</button><hr><button role="menuitem" class="danger" data-open="dlg-delete-recap"><svg class="icon"><use href="#i-trash"/></svg>Delete recording</button></div></div></div>
           </div>
-          <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="m1-summary">Summary</button><button role="tab" aria-selected="false" data-panel="m1-actions">Action items <span class="count">4</span></button><button role="tab" aria-selected="false" data-panel="m1-transcript">Transcript</button></div>
+          <div class="details"><div><p class="t-label" style="margin-bottom:8px">Participants (5)</p><div class="people" role="list"><span class="person" role="listitem" aria-label="Mara Köhler, Organiser"><span class="initials sm" aria-hidden="true">MK</span><span class="name" aria-hidden="true">Mara Köhler</span><span class="role" aria-hidden="true">Organiser</span></span><span class="person" role="listitem" aria-label="Tom Berger, Engineering"><span class="initials sm" aria-hidden="true">TB</span><span class="name" aria-hidden="true">Tom Berger</span><span class="role" aria-hidden="true">Engineering</span></span><span class="person" role="listitem" aria-label="Priya Nair, Research"><span class="initials sm" aria-hidden="true">PN</span><span class="name" aria-hidden="true">Priya Nair</span><span class="role" aria-hidden="true">Research</span></span><span class="person" role="listitem" aria-label="Jonas Weber, Design"><span class="initials sm" aria-hidden="true">JW</span><span class="name" aria-hidden="true">Jonas Weber</span><span class="role" aria-hidden="true">Design</span></span><span class="person away declined" role="listitem" aria-label="Lena Fischer, Sales, Declined"><span class="initials sm" aria-hidden="true">LF</span><span class="name" aria-hidden="true">Lena Fischer</span><span class="role" aria-hidden="true">Sales · Declined</span></span></div></div><div><p class="t-label" style="margin-bottom:8px">Tags</p><div class="tags" data-tags="m1"></div><div class="tag-sugg" data-tag-sugg="m1" hidden></div></div></div>
+          <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="m1-summary">Summary</button><button role="tab" aria-selected="false" data-panel="m1-quality">Quality</button><button role="tab" aria-selected="false" data-panel="m1-actions">Action items <span class="count">4</span></button><button role="tab" aria-selected="false" data-panel="m1-transcript">Transcript</button></div>
           <div class="tab-panel" id="m1-summary" style="display:grid;gap:20px;padding-top:8px">
             <p style="margin:0">The team agreed to launch the new pricing page on 1 January and keep the free plan. Lindqvist & Co want the revised deck before the kickoff. One onboarding copy issue is still open.</p>
             <div><p class="t-label" style="margin-bottom:10px">Decisions</p>
               <ol class="decisions"><li><span>1</span>The new pricing page goes live on 1 January.</li><li><span>2</span>The free plan stays, capped at 5 meetings a month.</li><li><span>3</span>Usability sessions happen in week 51.</li></ol></div>
             <div><p class="t-label" style="margin-bottom:10px">Open questions</p><p style="margin:0" class="t-caption">Who signs off the research tool budget?</p></div>
+          </div>
+          <div class="tab-panel" id="m1-quality" hidden style="padding-top:8px">
+            <div class="q-head"><b class="t-heading">Good</b><span class="t-caption">5 of 6 criteria met</span></div>
+            <div class="progress" style="margin:8px 0 4px" role="img" aria-label="Meeting quality, 5 of 6"><i style="width:83%"></i></div>
+            <div role="list"><div class="q-row" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b>Agenda shared</b><p class="t-caption">The invite had an agenda.</p></div><span class="yn">Yes</span></div><div class="q-row" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b>Started on time</b><p class="t-caption">Started 2 min late, within the 5 min allowed.</p></div><span class="yn">Yes</span></div><div class="q-row" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b>Ended on time</b><p class="t-caption">Ended on time.</p></div><span class="yn">Yes</span></div><div class="q-row" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b>Decisions made</b><p class="t-caption">3 decisions recorded.</p></div><span class="yn">Yes</span></div><div class="q-row" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b>Clear next steps</b><p class="t-caption">Every action item has an owner and a due date.</p></div><span class="yn">Yes</span></div><div class="q-row no" role="listitem"><svg class="icon" aria-hidden="true"><use href="#i-xcircle"/></svg><div><b>Everyone took part</b><p class="t-caption">3 of 4 attendees spoke.</p></div><span class="yn">No</span></div></div>
+            <p class="t-caption" style="margin:8px 0 0">K checks the invite, the timing and the transcript. Good: 5–6, fair: 3–4, needs work: 0–2.</p>
           </div>
           <div class="tab-panel" id="m1-actions" hidden>
             <div class="row"><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done"><svg class="icon"><use href="#i-check"/></svg></button><div><div class="title">Send the revised pricing deck</div><div class="meta"><span class="initials sm">MK</span><span class="t-caption">Today, 17:00</span></div></div><span class="chip filled">Due today</span></div>
@@ -619,7 +678,8 @@ dialog::backdrop{background:var(--scrim)}
       <!-- RECAP: 1:1 with Jonas (processing) -->
       <article class="recap" data-meeting="m2" hidden>
         <div class="card" style="display:grid;gap:16px">
-          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">1:1 with Jonas</h2><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div><p class="t-caption" style="margin-top:4px">Today, 11:00–11:30 · In person · 2 people</p></div>
+          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">1:1 with Jonas</h2><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div><p class="t-caption" style="margin-top:4px">Today, 11:00–11:30 · In person · 2 people</p></div>
+          <div class="details"><div><p class="t-label" style="margin-bottom:8px">Participants (2)</p><div class="people" role="list"><span class="person" role="listitem" aria-label="Mara Köhler, Organiser"><span class="initials sm" aria-hidden="true">MK</span><span class="name" aria-hidden="true">Mara Köhler</span><span class="role" aria-hidden="true">Organiser</span></span><span class="person" role="listitem" aria-label="Jonas Weber, Design"><span class="initials sm" aria-hidden="true">JW</span><span class="name" aria-hidden="true">Jonas Weber</span><span class="role" aria-hidden="true">Design</span></span></div></div><div><p class="t-label" style="margin-bottom:8px">Tags</p><div class="tags" data-tags="m2"></div><div class="tag-sugg" data-tag-sugg="m2" hidden></div></div></div>
           <div><div class="meta" style="justify-content:space-between"><span class="t-caption">Writing the transcript and summary</span><span class="t-caption">About 3 min left</span></div><div class="progress" style="margin-top:6px"><i style="width:65%"></i></div></div>
           <div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><b>You'll get a message when the recap is ready</b><p>Usually within 5 minutes after the meeting ends.</p></div></div>
         </div>
@@ -628,7 +688,8 @@ dialog::backdrop{background:var(--scrim)}
       <!-- RECAP: Hiring sync (failed) -->
       <article class="recap" data-meeting="m3" hidden>
         <div class="card" style="display:grid;gap:16px">
-          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Hiring sync</h2><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span></div><p class="t-caption" style="margin-top:4px">Fri 4 Dec, 15:00–15:45 · Video call</p></div>
+          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Hiring sync</h2><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div><p class="t-caption" style="margin-top:4px">Fri 4 Dec, 15:00–15:45 · Video call · 2 people</p></div>
+          <div class="details"><div><p class="t-label" style="margin-bottom:8px">Participants (2)</p><div class="people" role="list"><span class="person" role="listitem" aria-label="Mara Köhler, Organiser"><span class="initials sm" aria-hidden="true">MK</span><span class="name" aria-hidden="true">Mara Köhler</span><span class="role" aria-hidden="true">Organiser</span></span><span class="person" role="listitem" aria-label="Lena Fischer, Sales"><span class="initials sm" aria-hidden="true">LF</span><span class="name" aria-hidden="true">Lena Fischer</span><span class="role" aria-hidden="true">Sales</span></span></div></div><div><p class="t-label" style="margin-bottom:8px">Tags</p><div class="tags" data-tags="m3"></div><div class="tag-sugg" data-tag-sugg="m3" hidden></div></div></div>
           <div class="notice error" role="alert"><svg class="icon"><use href="#i-alert"/></svg><div><b>K couldn't join this meeting</b><p>The meeting link had expired. Nothing was recorded.</p></div></div>
           <div class="actions"><button class="btn" data-toast="Upload a recording (prototype)"><svg class="icon"><use href="#i-file"/></svg>Upload a recording</button><button class="btn btn-quiet" data-open="dlg-help">What can I do?</button></div>
         </div>
@@ -637,7 +698,8 @@ dialog::backdrop{background:var(--scrim)}
       <!-- RECAP: Coffee chat (not recorded) -->
       <article class="recap" data-meeting="m4" hidden>
         <div class="card" style="display:grid;gap:16px">
-          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Coffee chat</h2><span class="chip dashed">Not recorded</span></div><p class="t-caption" style="margin-top:4px">Thu 3 Dec, 10:00–10:20 · In person</p></div>
+          <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">Coffee chat</h2><span class="chip dashed">Not recorded</span><span class="chip warning"><svg class="icon"><use href="#i-link"/></svg>General</span></div><p class="t-caption" style="margin-top:4px">Thu 3 Dec, 10:00–10:20 · In person · 2 people</p></div>
+          <div class="details"><div><p class="t-label" style="margin-bottom:8px">Participants (2)</p><div class="people" role="list"><span class="person" role="listitem" aria-label="Mara Köhler, Organiser"><span class="initials sm" aria-hidden="true">MK</span><span class="name" aria-hidden="true">Mara Köhler</span><span class="role" aria-hidden="true">Organiser</span></span><span class="person" role="listitem" aria-label="Priya Nair, Research"><span class="initials sm" aria-hidden="true">PN</span><span class="name" aria-hidden="true">Priya Nair</span><span class="role" aria-hidden="true">Research</span></span></div></div><div><p class="t-label" style="margin-bottom:8px">Tags</p><div class="tags" data-tags="m4"></div><div class="tag-sugg" data-tag-sugg="m4" hidden></div></div></div>
           <div class="empty"><span class="ic"><svg class="icon"><use href="#i-mic"/></svg></span><b>K wasn't in this meeting</b><p class="t-caption">Send K next time, or record in-person meetings with Capture meeting.</p></div>
         </div>
       </article>
@@ -665,16 +727,16 @@ dialog::backdrop{background:var(--scrim)}
       <p class="t-caption">Transcription status of the last 7 days</p>
       <div class="chips" style="margin:10px 0 4px"><button class="chip fchip active" aria-pressed="true" data-filter="all">All</button><button class="chip fchip" aria-pressed="false" data-filter="issue">Needs attention</button></div>
       <p class="day">Today</p>
-      <button class="ev" data-meeting="m1" aria-current="true"><time>09:30</time><div><div class="t">Weekly sync</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
-      <button class="ev" data-meeting="m2" data-issue><time>11:00</time><div><div class="t">1:1 with Jonas</div><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div></div></button>
+      <button class="ev" data-meeting="m1" aria-current="true"><time>09:30</time><div><div class="t">Weekly sync</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></button>
+      <button class="ev" data-meeting="m2" data-issue><time>11:00</time><div><div class="t">1:1 with Jonas</div><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div></div></button>
       <p class="day">Fri 4 Dec</p>
-      <button class="ev" data-meeting="m1"><time>10:00</time><div><div class="t">Design review: onboarding</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
-      <button class="ev" data-meeting="m3" data-issue><time>15:00</time><div><div class="t">Hiring sync</div><div class="sub"><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span></div></div></button>
+      <button class="ev" data-meeting="m1"><time>10:00</time><div><div class="t">Design review: onboarding</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-link"/></svg>General</span></div></div></button>
+      <button class="ev" data-meeting="m3" data-issue><time>15:00</time><div><div class="t">Hiring sync</div><div class="sub"><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div></div></button>
       <p class="day">Thu 3 Dec</p>
-      <button class="ev" data-meeting="m4"><time>10:00</time><div><div class="t">Coffee chat</div><div class="sub"><span class="chip dashed">Not recorded</span></div></div></button>
-      <button class="ev" data-meeting="m1"><time>14:00</time><div><div class="t">Client kickoff</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+      <button class="ev" data-meeting="m4"><time>10:00</time><div><div class="t">Coffee chat</div><div class="sub"><span class="chip dashed">Not recorded</span><span class="chip warning"><svg class="icon"><use href="#i-link"/></svg>General</span></div></div></button>
+      <button class="ev" data-meeting="m1"><time>14:00</time><div><div class="t">Client kickoff</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-link"/></svg>General</span></div></div></button>
       <p class="day">Wed 2 Dec</p>
-      <button class="ev" data-meeting="m1"><time>09:00</time><div><div class="t">Team standup</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div></div></button>
+      <button class="ev" data-meeting="m1"><time>09:00</time><div><div class="t">Team standup</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></button>
       <button class="btn btn-sm btn-quiet" style="margin-top:12px" data-toast="Older meetings would load (prototype)">Show older meetings</button>
     </aside>
   </div>
@@ -839,6 +901,34 @@ dialog::backdrop{background:var(--scrim)}
 </section>
 
 <!-- ======================================================
+     SCREEN: SEARCH (sidebar) — advanced search over past meetings.
+     Free text (every word has to match) + filters. A result opens the
+     meeting on Meetings. Rendered by the script from SEARCH_MEETINGS.
+     ====================================================== -->
+<section class="screen" id="search" data-title="Search">
+  <div class="page" style="max-width:960px">
+    <header class="head"><div><h1 class="t-title">Search</h1><p class="t-caption" style="margin-top:4px">Find past meetings by what was said, who was there, tags, type, status and quality</p></div></header>
+    <section class="card" style="display:grid;gap:16px">
+      <div class="field" style="gap:6px"><label class="search"><span class="sr">Search meetings</span><svg class="icon"><use href="#i-search"/></svg><input type="search" id="s-q" placeholder="Search meetings, e.g. pricing or Priya" aria-describedby="s-q-h"></label>
+        <span class="hint" id="s-q-h">Looks in titles, recaps, decisions, transcripts, people and tags. Every word has to match.</span></div>
+      <div class="s-filters">
+        <div class="field"><label for="s-when">When</label><select id="s-when"><option value="">Any time</option><option value="0">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+        <div class="field"><label for="s-type">Type</label><select id="s-type"><option value="">Any type</option><option>Google Meet</option><option>General</option><option>Secret</option></select></div>
+        <div class="field"><label for="s-status">Status</label><select id="s-status"><option value="">Any status</option><option>Transcribed</option><option>Processing</option><option>Failed</option><option>Not recorded</option></select></div>
+        <div class="field"><label for="s-person">Participant</label><select id="s-person"></select></div>
+        <div class="field"><label for="s-tag">Tag</label><select id="s-tag"></select></div>
+        <div class="field"><label for="s-rating">Quality</label><select id="s-rating"><option value="">Any quality</option><option>Good</option><option>Fair</option><option>Needs work</option></select></div>
+      </div>
+      <div><button type="button" class="btn btn-sm btn-quiet" id="s-clear" hidden><svg class="icon"><use href="#i-x"/></svg>Clear search and filters</button></div>
+    </section>
+    <div style="display:grid;gap:8px">
+      <p class="t-caption" id="s-count" aria-live="polite" style="margin:0"></p>
+      <div id="s-results"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
      TEMPLATE SCREEN — copy to add a new screen
      ====================================================== -->
 <section class="screen" id="template" data-title="New screen">
@@ -955,16 +1045,17 @@ dialog::backdrop{background:var(--scrim)}
 </div></dialog>
 
 <!-- Add acronyms: several at once in one field -->
-<dialog id="dlg-acronyms" aria-labelledby="acr-h"><form class="dialog" id="acr-form" novalidate>
-  <div class="dialog-head"><div><h2 class="t-heading" id="acr-h">Add acronyms</h2><p class="t-caption" style="margin-top:2px">Add one or many at once. Language and context apply to all of them.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+<dialog id="dlg-acronyms" class="wide" aria-labelledby="acr-h"><form class="dialog" id="acr-form" novalidate>
+  <div class="dialog-head"><div><h2 class="t-heading" id="acr-h">Add acronyms</h2><p class="t-caption" style="margin-top:2px">One per line, with its meaning, language and context. What a line leaves out comes from the fields below.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="field"><label for="acr-in">Acronyms</label>
-    <textarea id="acr-in" rows="4" placeholder="KW = Kalenderwoche&#10;ARR = Annual recurring revenue&#10;GTM, OKR, QBR" aria-describedby="acr-in-h acr-in-e"></textarea>
-    <span class="hint" id="acr-in-h">One per line or separated by commas. Add the meaning after “=”, if you like.</span>
-    <span class="err" id="acr-in-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Enter at least one acronym.</span></div>
-  <div class="acr-preview" id="acr-preview" hidden><span class="t-caption" id="acr-preview-n"></span><div class="chips" id="acr-preview-chips"></div></div>
-  <div class="field"><label for="acr-in-lang">Language</label><select id="acr-in-lang"></select></div>
+    <textarea id="acr-in" rows="5" placeholder="KW / Kalenderwoche / German / Project planning&#10;ARR / Annual recurring revenue / English / Finance reports&#10;GTM, OKR, QBR" aria-describedby="acr-in-h acr-in-e"></textarea>
+    <span class="hint" id="acr-in-h">Acronym / Meaning / Language / Context. Only the acronym is needed. “|” or tabs work too, e.g. pasted from a spreadsheet.</span>
+    <span class="err" id="acr-in-e" hidden><svg class="icon"><use href="#i-alert"/></svg><span>Enter at least one acronym.</span></span></div>
+  <div class="acr-preview" id="acr-preview" hidden><span class="t-caption" id="acr-preview-n"></span><div class="acr-rows" id="acr-preview-rows"></div></div>
+  <div class="field"><label for="acr-in-lang">Language</label><select id="acr-in-lang" aria-describedby="acr-in-lang-h"></select><span class="hint" id="acr-in-lang-h">For lines without a language.</span></div>
   <div class="field"><label for="acr-in-ctx">Context</label>
-    <textarea id="acr-in-ctx" rows="3" placeholder="Where they’re used, e.g. “Project planning and status meetings”" aria-describedby="acr-in-ctx-e"></textarea>
+    <textarea id="acr-in-ctx" rows="3" placeholder="Where they’re used, e.g. “Project planning and status meetings”" aria-describedby="acr-in-ctx-h acr-in-ctx-e"></textarea>
+    <span class="hint" id="acr-in-ctx-h">For lines without a context.</span>
     <span class="err" id="acr-in-ctx-e" hidden><svg class="icon"><use href="#i-alert"/></svg>Say where these acronyms are used, so K can tell meanings apart.</span></div>
   <div class="btns"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button type="submit" class="btn btn-primary" id="acr-submit">Add acronym</button></div>
 </form></dialog>
@@ -1112,6 +1203,156 @@ dialog::backdrop{background:var(--scrim)}
     [/summar|weekly sync|recap/i, 'Weekly sync, today 09:30:\nThe pricing page goes live on 1 January and the free plan stays. Lindqvist want the revised deck before the kickoff. 4 action items, 1 already done.'],
     [/join|send k|16:00|q1/i, 'Done. I’ll join Q1 planning at 16:00 and post a recording notice in the meeting chat.', 'K will join Q1 planning'],
   ];
+  /* Meeting tags: set by the user, saved in localStorage. Meetings without
+     saved tags show their sample tags. */
+  const TAG_DEFAULTS = { m1: ['Pricing', 'Launch'], m2: ['1:1'], m3: ['Hiring'], m4: [] };
+  let meetingTags = (() => { try{ return JSON.parse(store.get('da-meeting-tags') || '{}'); }catch(_){ return {}; } })();
+  const tagsOf = id => meetingTags[id] || TAG_DEFAULTS[id] || [];
+  const allTags = () => { const seen = new Map(); Object.keys(TAG_DEFAULTS).forEach(id => tagsOf(id).forEach(t => { if(!seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t); })); return [...seen.values()].sort((a, b) => a.localeCompare(b)); };
+  function setTags(id, tags){ meetingTags[id] = tags; store.set('da-meeting-tags', JSON.stringify(meetingTags)); }
+  function addTag(id, tag){
+    tag = tag.trim(); const tags = tagsOf(id);
+    if(!tag || tags.some(t => t.toLowerCase() === tag.toLowerCase())) return false;
+    setTags(id, tags.concat(tag)); return true;
+  }
+  function renderTags(id, adding){
+    const box = document.querySelector(`[data-tags="${id}"]`), sugg = document.querySelector(`[data-tag-sugg="${id}"]`);
+    if(!box) return;
+    const title = box.closest('.recap').querySelector('h2').textContent, tags = tagsOf(id);
+    box.innerHTML = tags.map(t => `<span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>${esc(t)}<button type="button" data-tag-remove="${esc(t)}" aria-label="Remove tag ${esc(t)}"><svg class="icon"><use href="#i-x"/></svg></button></span>`).join('') +
+      (tags.length || adding ? '' : '<span class="t-caption">No tags yet</span>') +
+      (adding ? `<input class="tag-input" placeholder="New tag" aria-label="New tag for ${esc(title)}" enterkeyhint="done">`
+              : '<button type="button" class="btn btn-sm btn-quiet" data-tag-add><svg class="icon"><use href="#i-plus"/></svg>Add tag</button>');
+    sugg.hidden = true;
+    if(adding){ const inp = box.querySelector('.tag-input'); inp.focus(); tagSuggest(id, inp.value); }
+  }
+  function tagSuggest(id, q){
+    const sugg = document.querySelector(`[data-tag-sugg="${id}"]`), tags = tagsOf(id).map(t => t.toLowerCase());
+    const list = allTags().filter(t => !tags.includes(t.toLowerCase()) && t.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6);
+    sugg.hidden = !list.length;
+    sugg.innerHTML = '<span class="t-caption">Used before:</span>' + list.map(t => `<button type="button" class="btn btn-sm" data-tag-pick="${esc(t)}">${esc(t)}</button>`).join('');
+  }
+  Object.keys(TAG_DEFAULTS).forEach(id => renderTags(id));
+
+  /* Search (sidebar). Same sample meetings as the Flutter app. "open" is the
+     title of the past-meetings item that a result selects on Meetings. */
+  const SEARCH_MEETINGS = [
+    { id: 'm2', title: '1:1 with Jonas', day: 'Today', time: '11:00–11:30', where: 'In person', daysAgo: 0, sort: 2, status: 'Processing', type: 'Secret', people: ['Mara Köhler', 'Jonas Weber'] },
+    { id: 'm1', title: 'Weekly sync', day: 'Today', time: '09:30–10:15', where: 'Video call', daysAgo: 0, sort: 1, status: 'Transcribed', type: 'Google Meet', rating: 'Good', score: '5/6',
+      people: ['Mara Köhler', 'Tom Berger', 'Priya Nair', 'Jonas Weber', 'Lena Fischer'],
+      summary: 'The team agreed to launch the new pricing page on 1 January and keep the free plan. Lindqvist & Co want the revised deck before the kickoff. One onboarding copy issue is still open.',
+      decisions: ['The new pricing page goes live on 1 January.', 'The free plan stays, capped at 5 meetings a month.', 'Usability sessions happen in week 51.'],
+      questions: ['Who signs off the research tool budget?'],
+      transcript: [['00:02', 'Mara Köhler', "Let's start with pricing. Are we good for the first of January?"], ['00:41', 'Tom Berger', 'Engineering is good. The page is behind a flag, so we can switch it on any time.'], ['03:15', 'Priya Nair', 'Do we keep the free plan? Support says it brings most of our sign-ups.'], ['04:02', 'Mara Köhler', 'Yes, we keep it, capped at five meetings a month. Decision made.']] },
+    { id: 'm5', open: 'Design review: onboarding', title: 'Design review: onboarding', day: 'Fri 4 Dec', time: '10:00–11:00', where: 'Video call', daysAgo: 3, sort: 2, status: 'Transcribed', type: 'General', rating: 'Needs work', score: '1/6',
+      people: ['Jonas Weber', 'Mara Köhler', 'Priya Nair', 'Tom Berger'], summary: 'Onboarding v2 is approved with two changes.', decisions: ['Onboarding v2 ships with the shorter calendar step.'] },
+    { id: 'm3', title: 'Hiring sync', day: 'Fri 4 Dec', time: '15:00–15:45', where: 'Video call', daysAgo: 3, sort: 3, status: 'Failed', type: 'Secret', people: ['Mara Köhler', 'Lena Fischer'], fail: 'The meeting link had expired. Nothing was recorded.' },
+    { id: 'm6', open: 'Client kickoff', title: 'Client kickoff: Lindqvist', day: 'Thu 3 Dec', time: '14:00–15:00', where: 'Video call · External', daysAgo: 4, sort: 2, status: 'Transcribed', type: 'General', rating: 'Good', score: '5/6',
+      people: ['Mara Köhler', 'Lena Fischer', 'Erik Lindqvist', 'Sofia Berg'],
+      summary: 'Lindqvist & Co start with 40 seats in January. They need SSO before the rollout and a revised pricing deck.',
+      decisions: ['Pilot with 40 seats from January.', 'SSO is a must-have for the rollout.'], questions: ['Can we offer a discount for a two-year contract?'],
+      transcript: [['00:05', 'Erik Lindqvist', 'We want to start small, around forty seats, in January.'], ['02:30', 'Sofia Berg', 'Single sign-on is a must for our IT team before the rollout.'], ['05:12', 'Lena Fischer', "I'll send the revised pricing deck by Friday."]] },
+    { id: 'm4', title: 'Coffee chat', day: 'Thu 3 Dec', time: '10:00–10:20', where: 'In person', daysAgo: 4, sort: 1, status: 'Not recorded', type: 'General', people: ['Mara Köhler', 'Priya Nair'] },
+    { id: 'm7', open: 'Team standup', title: 'Team standup', day: 'Wed 2 Dec', time: '09:00–09:15', where: 'Video call', daysAgo: 5, sort: 1, status: 'Transcribed', type: 'Google Meet', rating: 'Fair', score: '3/6',
+      people: ['Mara Köhler', 'Tom Berger', 'Priya Nair', 'Jonas Weber'], summary: 'Onboarding copy fix is blocked on design. The pricing flag is ready for testing.',
+      transcript: [['00:10', 'Tom Berger', 'The pricing flag is in staging, ready for testing.'], ['01:02', 'Jonas Weber', 'The onboarding copy fix waits for the new illustrations.']] },
+  ];
+  Object.assign(TAG_DEFAULTS, { m5: ['Onboarding', 'Design'], m6: ['Client', 'Lindqvist'], m7: ['Standup'] });
+  const STATUS_CHIP = { Transcribed: '<span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span>', Processing: '<span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span>', Failed: '<span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span>', 'Not recorded': '<span class="chip dashed">Not recorded</span>' };
+  const TYPE_CHIP = { 'Google Meet': '<span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span>', General: '<span class="chip warning"><svg class="icon"><use href="#i-link"/></svg>General</span>', Secret: '<span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span>' };
+  const sEl = id => document.getElementById(id);
+  const sFilters = ['s-when', 's-type', 's-status', 's-person', 's-tag', 's-rating'];
+  const mark = (text, words) => words.length ? esc(text).replace(new RegExp(words.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi'), m => `<mark>${m}</mark>`) : esc(text);
+  function snippet(text, words, r = 60){
+    const lower = text.toLowerCase(), at = Math.min(...words.map(w => lower.indexOf(w)).filter(i => i >= 0));
+    const a = Math.max(0, at - r), b = Math.min(text.length, at + r * 2);
+    return (a > 0 ? '…' : '') + text.slice(a, b).trim() + (b < text.length ? '…' : '');
+  }
+  function searchFill(){
+    const people = [...new Set(SEARCH_MEETINGS.flatMap(m => m.people))].sort();
+    const tags = [...new Set(SEARCH_MEETINGS.flatMap(m => tagsOf(m.id)))].sort((a, b) => a.localeCompare(b));
+    const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; sel.value = [...sel.options].some(o => o.value === v) ? v : ''; };
+    keep(sEl('s-person'), '<option value="">Anyone</option>' + people.map(p => `<option>${esc(p)}</option>`).join(''));
+    keep(sEl('s-tag'), '<option value="">Any tag</option>' + tags.map(t => `<option>${esc(t)}</option>`).join(''));
+  }
+  function searchRun(){
+    const words = sEl('s-q').value.toLowerCase().split(/\s+/).filter(Boolean);
+    const [when, type, status, person, tag, rating] = sFilters.map(id => sEl(id).value);
+    const empty = !words.length && sFilters.every(id => !sEl(id).value);
+    const hits = [];
+    for(const m of SEARCH_MEETINGS){
+      const tags = tagsOf(m.id);
+      if(when !== '' && m.daysAgo > +when) continue;
+      if(type && m.type !== type) continue;
+      if(status && m.status !== status) continue;
+      if(person && !m.people.includes(person)) continue;
+      if(tag && !tags.some(t => t.toLowerCase() === tag.toLowerCase())) continue;
+      if(rating && m.rating !== rating) continue;
+      // Order decides which field is shown on a tie: what was said first.
+      const fields = [[null, m.title], ...(m.summary ? [['Summary', m.summary]] : []), ...(m.decisions || []).map(d => ['Decision', d]),
+        ...(m.questions || []).map(q => ['Open question', q]), ...(m.transcript || []).map(([t, who, txt]) => [`Transcript · ${who}, ${t}`, `${who}: ${txt}`]),
+        ...(m.fail ? [['Status', m.fail]] : []), ...tags.map(t => ['Tag', t]), ...m.people.map(p => ['Participant', p]), [null, `${m.where} ${m.type}`]];
+      if(!words.every(w => fields.some(f => f[1].toLowerCase().includes(w)))) continue;
+      let best = null, n = 0;
+      for(const f of fields){ const c = words.filter(w => f[1].toLowerCase().includes(w)).length; if(c > n){ best = f; n = c; } }
+      hits.push({ m, tags, field: words.length && best && best[1] !== m.title ? (best[0] || 'Details') : null, text: best && best[1] });
+    }
+    hits.sort((a, b) => a.m.daysAgo - b.m.daysAgo || b.m.sort - a.m.sort);
+    sEl('s-clear').hidden = empty;
+    sEl('s-count').textContent = (empty ? 'All past meetings · ' : '') + (hits.length === 1 ? '1 meeting' : `${hits.length} meetings`);
+    sEl('s-results').className = hits.length ? 'card s-results' : '';
+    sEl('s-results').innerHTML = hits.length ? hits.map(({ m, tags, field, text }) =>
+      `<button type="button" class="hit" data-hit="${esc(m.open || m.title)}" aria-label="Open ${esc(m.title)}, ${esc(m.day)} ${m.time.slice(0, 5)}"><div>
+        <div class="t">${mark(m.title, words)}</div><p class="t-caption" style="margin:2px 0 0">${esc(m.day)}, ${m.time} · ${esc(m.where)} · ${m.people.length} people</p>
+        <div class="chips">${STATUS_CHIP[m.status]}${TYPE_CHIP[m.type]}${m.rating ? `<span class="chip"><svg class="icon"><use href="#i-trend"/></svg>${m.rating} · ${m.score}</span>` : ''}${tags.map(t => `<span class="chip filled"><svg class="icon"><use href="#i-tag"/></svg>${esc(t)}</span>`).join('')}</div>
+        ${field ? `<p class="where">${esc(field)}</p><p class="snip" style="margin:0">${mark(snippet(text, words), words)}</p>` : ''}
+      </div><svg class="icon"><use href="#i-chev"/></svg></button>`).join('')
+      : `<div class="empty"><span class="ic"><svg class="icon"><use href="#i-search"/></svg></span><b>No meetings found</b><p class="t-caption">Try other words or fewer filters.</p><button type="button" class="btn btn-sm" data-s-clear>Clear search and filters</button></div>`;
+  }
+  function searchClear(){ sEl('s-q').value = ''; sFilters.forEach(id => sEl(id).value = ''); searchRun(); sEl('s-q').focus(); }
+  sEl('s-q').addEventListener('input', searchRun);
+  sFilters.forEach(id => sEl(id).addEventListener('change', searchRun));
+  sEl('s-clear').onclick = searchClear;
+  sEl('s-results').addEventListener('click', e => {
+    if(e.target.closest('[data-s-clear]')){ searchClear(); return; }
+    const hit = e.target.closest('[data-hit]'); if(!hit) return;
+    const ev = [...document.querySelectorAll('#meetings-panel .ev[data-meeting]')].find(x => x.querySelector('.t')?.textContent === hit.dataset.hit);
+    go('meetings');
+    setTimeout(() => { ev?.click(); window.scrollTo(0, 0); }, 0);
+  });
+  // Fresh tags and results whenever Search is shown.
+  window.addEventListener('hashchange', () => { if(location.hash === '#search'){ searchFill(); searchRun(); setTimeout(() => sEl('s-q').focus(), 0); } });
+  searchFill(); searchRun();
+  document.addEventListener('click', e => {
+    const box = e.target.closest('[data-tags],[data-tag-sugg]'); if(!box) return;
+    const id = box.dataset.tags || box.dataset.tagSugg;
+    if(e.target.closest('[data-tag-add]')){ renderTags(id, true); return; }
+    const pick = e.target.closest('[data-tag-pick]');
+    if(pick){ addTag(id, pick.dataset.tagPick); renderTags(id, true); return; }
+    const rm = e.target.closest('[data-tag-remove]');
+    if(rm){
+      const t = rm.dataset.tagRemove; setTags(id, tagsOf(id).filter(x => x !== t)); renderTags(id);
+      showToast(`Tag “${t}” removed`, 'Undo', () => { addTag(id, t); renderTags(id); });
+    }
+  });
+  // Suggestions are clicked while the field still has focus: keep it.
+  document.addEventListener('pointerdown', e => { if(e.target.closest('[data-tag-pick]')) e.preventDefault(); });
+  document.addEventListener('input', e => { if(e.target.classList.contains('tag-input')) tagSuggest(e.target.closest('[data-tags]').dataset.tags, e.target.value); });
+  document.addEventListener('keydown', e => {
+    if(!e.target.classList?.contains('tag-input')) return;
+    const id = e.target.closest('[data-tags]').dataset.tags;
+    if(e.key === 'Enter'){ e.preventDefault(); const v = e.target.value;
+      if(!v.trim()){ renderTags(id); return; }
+      if(!addTag(id, v)){ showToast('This meeting already has that tag'); return; }
+      renderTags(id, true); }
+    if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); renderTags(id); }
+  });
+  document.addEventListener('focusout', e => {
+    if(!e.target.classList?.contains('tag-input') || e.target.value.trim()) return;
+    const id = e.target.closest('[data-tags]').dataset.tags;
+    setTimeout(() => { if(!document.activeElement?.closest(`[data-tags="${id}"]`)) renderTags(id); }, 0);
+  });
+
   /* Meeting data for "Ask K" on Meetings, read from the meeting's recap, so
      recap and answers can't disagree. */
   function meetingData(id){
@@ -1275,12 +1516,35 @@ dialog::backdrop{background:var(--scrim)}
   const fmtDate = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   function saveAcr(){ store.set('da-acronyms', JSON.stringify(acr)); renderAcr(); }
 
-  /** Splits the field into entries: new line, comma or semicolon; meaning after "=" or ":". */
+  /* One entry per line: Acronym / Meaning / Language / Context. Fields are
+     separated by " / " (spaces around it), "|" or a tab, so "P/L" stays one
+     word. Lines without separators keep the short form: "KW = Kalenderwoche,
+     GTM; OKR". language: ISO code or null (dialog default); context: null
+     means the dialog default. */
+  const FIELD_SEP = /\s+\/\s+|\s*\|\s*|\t/;
+  const LANG_ALIASES = { deutsch: 'de', englisch: 'en', 'français': 'fr', francais: 'fr', 'französisch': 'fr', 'español': 'es', espanol: 'es', spanisch: 'es', italiano: 'it', italienisch: 'it' };
+  function langFrom(s){
+    s = s.trim().toLowerCase(); if(!s) return null;
+    for(const [k, v] of Object.entries(LANGS)) if(s === k || s === v.toLowerCase()) return k;
+    return LANG_ALIASES[s] || null;
+  }
   function parseAcr(text){
-    return text.split(/[\n,;]/).map(p => p.trim()).filter(Boolean).map(p => {
-      const m = p.match(/^([^=:]+?)\s*(?:[=:]\s*(.*))?$/);
-      return m ? { acronym: m[1].trim(), meaning: (m[2] || '').trim() } : null;
-    }).filter(Boolean);
+    const out = [];
+    for(const raw of text.split('\n')){
+      const line = raw.trim(); if(!line) continue;
+      if(FIELD_SEP.test(line)){
+        const f = line.split(FIELD_SEP).map(x => x.trim()); if(!f[0]) continue;
+        const lang = f[2] || null, code = lang ? langFrom(lang) : null, ctx = f.slice(3).filter(Boolean).join(' / ');
+        out.push({ acronym: f[0], meaning: f[1] || '', language: code, context: ctx || null, unknownLanguage: lang && !code ? lang : null });
+        continue;
+      }
+      for(const part of line.split(/[,;]/)){
+        if(!part.trim()) continue;
+        const m = part.match(/^\s*([^=:]+?)\s*(?:[=:]\s*(.*))?$/);
+        if(m) out.push({ acronym: m[1].trim(), meaning: (m[2] || '').trim(), language: null, context: null, unknownLanguage: null });
+      }
+    }
+    return out;
   }
   const acrExists = (p, lang, exceptId) => acr.some(e => e.id !== exceptId && acrKey(e.acronym) === acrKey(p.acronym) && e.language === lang && e.meaning.toLowerCase() === p.meaning.toLowerCase());
 
@@ -1331,22 +1595,33 @@ dialog::backdrop{background:var(--scrim)}
     body.innerHTML = [...groups.values()].map(g => `<div class="acr-group">
       <div class="acr-key"><span class="t-heading">${esc(g[0].acronym)}</span>${g.length > 1 ? `<span class="count">${g.length}</span>` : ''}</div>
       <div>${g.map(a => `<div class="acr-entry"><div>${a.meaning ? `<div>${esc(a.meaning)}</div>` : '<div class="none">No meaning given</div>'}${a.context ? `<p class="t-caption">${esc(a.context)}</p>` : ''}</div>${langChip(a)}${entryActions(a)}</div>`).join('')}
-        <button class="btn btn-quiet btn-sm" data-acr-add="${esc(g[0].acronym)} = "><svg class="icon"><use href="#i-plus"/></svg>Add another meaning</button></div>
+        <button class="btn btn-quiet btn-sm" data-acr-add="${esc(g[0].acronym)} / "><svg class="icon"><use href="#i-plus"/></svg>Add another meaning</button></div>
     </div>`).join('');
   }
 
   // Add dialog
   const acrDlg = document.getElementById('dlg-acronyms'), acrForm = document.getElementById('acr-form');
   const acrIn = document.getElementById('acr-in'), acrInLang = document.getElementById('acr-in-lang'), acrInCtx = document.getElementById('acr-in-ctx');
+  const langOf = p => p.language || acrInLang.value;
+  const ctxOf = p => p.context ?? acrInCtx.value.trim();
+  const unknownLangMsg = parsed => {
+    const u = [...new Set(parsed.filter(p => p.unknownLanguage).map(p => `“${p.unknownLanguage}”`))];
+    return u.length ? `Unknown language ${u.join(', ')}. Use ${Object.values(LANGS).join(', ')} or its code, e.g. “de”.` : '';
+  };
   function acrPreview(){
-    const parsed = parseAcr(acrIn.value), lang = acrInLang.value;
+    const parsed = parseAcr(acrIn.value);
     document.getElementById('acr-preview').hidden = !parsed.length;
     document.getElementById('acr-preview-n').textContent = `${parsed.length} ${parsed.length === 1 ? 'acronym' : 'acronyms'} to add`;
-    document.getElementById('acr-preview-chips').innerHTML = parsed.map(p => acrExists(p, lang)
-      ? `<span class="chip dashed" title="Already saved">${esc(p.acronym)}</span>`
-      : `<span class="chip" title="${esc(p.meaning || 'No meaning given')}">${esc(p.acronym)}</span>`).join('');
+    document.getElementById('acr-preview-rows').innerHTML = parsed.map(p => {
+      const exists = acrExists(p, langOf(p)), ctx = ctxOf(p);
+      const chip = exists ? '<span class="chip dashed">Already saved</span>'
+        : p.unknownLanguage ? `<span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>${esc(p.unknownLanguage)}</span>`
+        : `<span class="chip">${LANGS[langOf(p)]}</span>`;
+      return `<div class="acr-row${exists ? ' exists' : ''}"><b>${esc(p.acronym)}</b><div><p class="${p.meaning ? '' : 'none'}">${esc(p.meaning || 'No meaning given')}</p><p class="t-caption">${esc(ctx || 'No context yet')}</p></div>${chip}</div>`;
+    }).join('');
     document.getElementById('acr-submit').textContent = parsed.length > 1 ? `Add ${parsed.length} acronyms` : 'Add acronym';
-    if(parsed.length) fieldError(acrIn, 'acr-in-e', '');
+    const bad = unknownLangMsg(parsed);
+    if(bad) fieldError(acrIn, 'acr-in-e', bad); else if(parsed.length) fieldError(acrIn, 'acr-in-e', '');
   }
   function openAcrAdd(prefill){
     acrForm.reset(); acrIn.value = prefill || ''; acrInLang.value = 'en';
@@ -1355,19 +1630,20 @@ dialog::backdrop{background:var(--scrim)}
   }
   acrIn.addEventListener('input', acrPreview);
   acrInLang.addEventListener('change', acrPreview);
-  acrInCtx.addEventListener('input', () => { if(acrInCtx.value.trim()) fieldError(acrInCtx, 'acr-in-ctx-e', ''); });
+  acrInCtx.addEventListener('input', () => { acrPreview(); if(acrInCtx.value.trim()) fieldError(acrInCtx, 'acr-in-ctx-e', ''); });
   acrForm.onsubmit = e => {
     e.preventDefault();
-    const parsed = parseAcr(acrIn.value), lang = acrInLang.value, ctx = acrInCtx.value.trim();
-    const bad1 = fieldError(acrIn, 'acr-in-e', parsed.length ? '' : 'x');
-    const bad2 = fieldError(acrInCtx, 'acr-in-ctx-e', ctx ? '' : 'x');
+    const parsed = parseAcr(acrIn.value);
+    const bad1 = fieldError(acrIn, 'acr-in-e', unknownLangMsg(parsed) || (parsed.length ? '' : 'Enter at least one acronym.'));
+    // The default context is only needed for lines that don't give their own.
+    const bad2 = fieldError(acrInCtx, 'acr-in-ctx-e', parsed.some(p => p.context === null) && !acrInCtx.value.trim() ? 'x' : '');
     if(bad1){ acrIn.focus(); return; } if(bad2){ acrInCtx.focus(); return; }
     const now = new Date().toISOString(), seen = new Set(); let added = [], skipped = 0;
     parsed.forEach((p, i) => {
-      const k = acrKey(p.acronym) + '|' + p.meaning.toLowerCase();
+      const lang = langOf(p), k = acrKey(p.acronym) + '|' + p.meaning.toLowerCase() + '|' + lang;
       if(acrExists(p, lang) || seen.has(k)){ skipped++; return; }
       seen.add(k);
-      added.push({ id: Date.now() + '-' + i, acronym: p.acronym, meaning: p.meaning, language: lang, context: ctx, createdAt: now });
+      added.push({ id: Date.now() + '-' + i, acronym: p.acronym, meaning: p.meaning, language: lang, context: ctxOf(p), createdAt: now });
     });
     acr = acr.concat(added); saveAcr(); acrDlg.close();
     const msg = added.length === 1 ? `“${added[0].acronym}” added` : `${added.length} acronyms added`;

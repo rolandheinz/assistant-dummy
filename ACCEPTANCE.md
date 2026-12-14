@@ -18,6 +18,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] No horizontal scrolling at 390 px except inside tables.
 
 ## Shell
+- [ ] Clicking the "Digital Assistant" wordmark (sidebar, phone top bar, drawer) goes to Chat.
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
 - [ ] **Capture meeting** is in the sidebar on every screen (icon + tooltip when collapsed, also in the phone drawer); starting a capture from any screen goes to Chat and shows the Now tile. No screen shows a second Capture meeting button.
 - [ ] The profile menu contains Settings, Golden meeting rules, Help, Appearance (Light / Dark only) and Sign out.
@@ -36,14 +37,25 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] A transcribed meeting shows a floating **Ask K** button in the bottom-right corner of the meeting details; other statuses don't. It never covers the end of the recap.
 - [ ] Ask K opens a small chat window above the button (the page stays on Meetings) with the meeting greeting and suggestions; the field has focus; answers use only that meeting.
 - [ ] ×, Close or Esc closes the window, focus returns to the button; reopening keeps the conversation; another meeting starts a new one. On phones the window fits the screen width.
+- [ ] Every meeting (calendar, past-meetings list, recap) shows its type: **Secret** as a red badge with a lock, Google Meet and General as amber badges.
+- [ ] Every recap lists the participants with role; external, declined, no-show and invited people are marked.
+- [ ] Tags: Add tag (Enter adds, Esc cancels, suggestions from other meetings), × removes with Undo, no duplicates (any case), and tags survive a reload.
+- [ ] Transcribed meetings show a quality chip ("Good · 5/6") and a Quality tab listing the six criteria with Yes/No and a reason.
 - [ ] The past-meetings list is grouped by day with the right status chip, and the "Needs attention" filter works.
 - [ ] Selecting an item marks it and shows the matching recap state (Transcribed / Processing / Failed / Not recorded).
 - [ ] Action items: checking one shows a toast, the row is struck through, and the chip changes to Done.
 - [ ] Delete recording asks for confirmation first.
 
+## Search
+- [ ] **Search** is in the sidebar right after Meetings (icon + tooltip when collapsed, also in the phone drawer).
+- [ ] Typing searches titles, recaps, decisions, open questions, transcripts, people and tags; every word has to match; case is ignored.
+- [ ] Filters When, Type, Status, Participant, Tag and Quality narrow the results and combine with the text; "Clear search and filters" resets everything.
+- [ ] Each result shows status, type badge, quality and tags, and where the words were found with the words highlighted.
+- [ ] Clicking a result opens that meeting on Meetings. No results shows an empty state with "Clear search and filters".
+
 ## Acronyms
-- [ ] Acronyms is its own page in the sidebar (between Meetings and Data Insights); Settings has no Acronyms tab.
-- [ ] Several acronyms can be added in one field (lines or commas, optional "= meaning"); language and context are required and apply to all; duplicates are skipped and counted in the toast.
+- [ ] Acronyms is its own page in the sidebar (between Search and Data Insights); Settings has no Acronyms tab.
+- [ ] Several acronyms can be added in one field, one per line as `Acronym / Meaning / Language / Context` (" / ", "|" or tabs); missing language and context come from the dialog's fields (context required only then); unknown languages are flagged; the short form (commas, "= meaning") still works; duplicates are skipped and counted in the toast.
 - [ ] Grouped view shows one group per acronym with all its meanings; Table view lists every entry; search and language filter work in both.
 - [ ] Edit and delete (with Undo) work, and the list survives a reload.
 

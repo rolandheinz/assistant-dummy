@@ -17,7 +17,7 @@
   --bg-page:#f7f7f7; --bg-raised:#ffffff; --bg-sunken:#f0f0f0;
   --text-primary:#171717; --text-muted:#5f5f5f; --text-disabled:#a3a3a3;
   --border-subtle:#e5e5e5; --border-control:#8c8c8c;
-  --primary:#171717; --on-primary:#ffffff; --error:#b3261e; --focus:#171717;
+  --primary:#171717; --on-primary:#ffffff; --error:#b3261e; --warning:#8f5500; --focus:#171717;
   --scrim:rgba(20,20,20,.4);
   --shadow-1:0 1px 2px rgba(0,0,0,.06); --shadow-2:0 4px 12px rgba(0,0,0,.08); --shadow-float:0 12px 32px rgba(0,0,0,.14);
   --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px;
@@ -29,7 +29,7 @@
   --bg-page:#1e1e20; --bg-raised:#27272a; --bg-sunken:#313134;
   --text-primary:#e4e4e7; --text-muted:#a1a1a8; --text-disabled:#6e6e74;
   --border-subtle:#3a3a3e; --border-control:#77777e;
-  --primary:#e4e4e7; --on-primary:#1e1e20; --error:#f2948c; --focus:#e4e4e7;
+  --primary:#e4e4e7; --on-primary:#1e1e20; --error:#f2948c; --warning:#f2c46d; --focus:#e4e4e7;
   --scrim:rgba(0,0,0,.55);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.3); --shadow-float:0 12px 32px rgba(0,0,0,.45);
   color-scheme:dark;
@@ -134,6 +134,8 @@ td:last-child,th:last-child{padding-right:0}
 .chip.filled{background:var(--bg-sunken);border-color:var(--bg-sunken)}
 .chip.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .chip.error{color:var(--error);border-color:currentColor;background:transparent}
+.chip.danger{color:var(--error);border-color:color-mix(in srgb,var(--error) 50%,transparent);background:color-mix(in srgb,var(--error) 12%,transparent)}
+.chip.warning{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 50%,transparent);background:color-mix(in srgb,var(--warning) 12%,transparent)}
 .chip.dashed{border-style:dashed;color:var(--text-muted)}
 .chip .live{width:8px;height:8px;border-radius:50%;background:var(--error);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -834,7 +836,7 @@ html{scroll-padding-top:84px}
   const groups = {
     'sw-neutral': [['bgPage','--bg-page','App background'],['bgRaised','--bg-raised','Cards, panels, inputs'],['bgSunken','--bg-sunken','Hover, selected, fills'],['textPrimary','--text-primary','Text, icons'],['textMuted','--text-muted','Captions, labels'],['textDisabled','--text-disabled','Disabled'],['borderSubtle','--border-subtle','Dividers, card edges'],['borderControl','--border-control','Inputs, controls (3:1)']],
     'sw-accent': [['primary','--primary','Accent'],['onPrimary','--on-primary','On accent'],['focus','--focus','Focus ring']],
-    'sw-signal': [['error','--error','Errors, Failed, Blocked, Recording dot']],
+    'sw-signal': [['error','--error','Errors, Failed, Blocked, Recording dot, Secret badge'],['warning','--warning','Amber meeting-type badge (Google Meet, General)']],
   };
   function paint(){
     const cs = getComputedStyle(root);

@@ -7,9 +7,9 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 ## 0. App shell
 
 **Sidebar** (`DaShell`)
-- **Top:** the wordmark "Digital Assistant" with a collapse button to its right (tooltip "Collapse sidebar" / "Expand sidebar").
+- **Top:** the wordmark "Digital Assistant" (clicking it goes to Chat, also in the phone top bar) with a collapse button to its right (tooltip "Collapse sidebar" / "Expand sidebar").
 - **Capture meeting** directly below the wordmark, on every screen, so a meeting can always be captured. It's an action, not a destination: a neutral secondary (outlined) button, full width, with a divider between it and the destinations. Collapsed: icon only, with the tooltip "Capture meeting". In the phone drawer, the drawer closes and the dialog opens.
-- **Destinations:** Chat · Meetings (count badge) · Acronyms · Data Insights · Your K (always last). The selected item has a sunken background and 600 weight.
+- **Destinations:** Chat · Meetings (count badge) · Search · Acronyms · Data Insights · Your K (always last). The selected item has a sunken background and 600 weight.
 - **Collapsed (72 px):**
   - Icons only, each with a tooltip.
   - The count badge becomes a dot.
@@ -85,9 +85,15 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - Answers come only from that meeting: summary, decisions, open action items, open questions, or quoted transcript lines with time and speaker. Otherwise: "I couldn't find that in Weekly sync. Try asking about the summary, decisions, action items or open questions."
   - While open, the floating button reads **Close**. ×, Close or Esc closes the window and returns focus to the button. Closing and reopening keeps the conversation; selecting another meeting starts a new one.
 
+**Meeting details** (every status, under the date line):
+- **Type badge** next to the status chip: **Secret** = red tint + lock; **Google Meet** (video icon) and **General** (link icon) = amber tint. Same badge in the calendar and the past-meetings list. The word always names the type.
+- **Participants (n)**: one pill per person: initials, name, role, "External" chip. Declined (struck through), Didn't join and Invited are muted and say so.
+- **Tags**: grey pills with a tag icon and × ("Remove tag Pricing"; toast with **Undo**). **Add tag** turns into a small field: Enter adds (stays open for the next one), Esc or leaving it empty closes it. "Used before:" suggests tags from other meetings that match. Adding a tag the meeting already has (any case) shows a toast instead. Tags are saved on the device.
+- **Quality** (Transcribed only): chip "Good · 5/6" in the header and a **Quality** tab after Summary: rating, "5 of 6 criteria met", a progress bar, then one row per criterion with ✓/✗, reason and Yes/No (No in red): Agenda shared · Started on time · Ended on time (5 min allowed each) · Decisions made · Clear next steps (every action item has an owner and due date) · Everyone took part (all attendees spoke). Good 5–6, Fair 3–4, Needs work 0–2.
+
 **Past meetings panel**
 - Filter: **All** / **Needs attention** (Failed and Processing).
-- The list is grouped by day. Each item shows time, title and status chip.
+- The list is grouped by day. Each item shows time, title, status chip and type badge.
 - The selected item has a sunken background, and clicking an item opens its recap.
 - "Show older meetings" at the bottom (paging).
 
@@ -95,17 +101,27 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 
 | Status | Main area |
 |---|---|
-| Transcribed | Title + chip, date/time/place/people, avatars, "…" menu (Copy recap link · Export transcript · Delete recording). Tabs: **Summary** (text, numbered decisions, open questions), **Action items** (checkbox rows; checking one shows a toast), **Transcript** (search plus timestamp · speaker · text) |
+| Transcribed | Title + status, type and quality chips, date/time/place/people, participants, tags, "…" menu (Copy recap link · Export transcript · Delete recording). Tabs: **Summary** (text, numbered decisions, open questions), **Quality**, **Action items** (checkbox rows; checking one shows a toast), **Transcript** (search plus timestamp · speaker · text) |
 | Processing | Progress bar with time left, and a notice "You'll get a message when the recap is ready" |
 | Failed | Error notice with the reason, and **Upload a recording** + "What can I do?" (opens Help) |
 | Not recorded | Empty state: "K wasn't in this meeting" |
 
 **Delete recording** always opens a confirm dialog that says what's lost and that it can't be undone. Action items stay.
 
+## 3a. Search · `#search` (sidebar, after Meetings)
+**Header:** "Search", "Find past meetings by what was said, who was there, tags, type, status and quality". Advanced search over past meetings.
+- **Search field** (focused on open, clearable): "Search meetings, e.g. pricing or Priya". Hint: "Looks in titles, recaps, decisions, transcripts, people and tags. Every word has to match." Case is ignored; results update as you type.
+- **Filters** (3 columns; 2 on phones), each "Any …" by default: **When** (Any time · Today · Last 7 days · Last 30 days) · **Type** (Google Meet · General · Secret) · **Status** (Transcribed · Processing · Failed · Not recorded) · **Participant** (everyone invited to a past meeting) · **Tag** (tags in use, incl. the user's own) · **Quality** (Good · Fair · Needs work). "Clear search and filters" appears once anything is set.
+- **Count** above the results: "All past meetings · 7 meetings" with nothing set, else "3 meetings" (announced to screen readers).
+- **Results** (newest first), one card with rows: title, date/time/place/people, status chip, type badge, quality chip, tags. With search words: where it matched ("Summary", "Decision", "Open question", "Transcript · Sofia Berg, 02:30", "Tag", "Participant") and a snippet around the match, matching words in semibold on a grey background. When several fields match, what was said wins over tags and people. Chevron on the right; the whole row is a button ("Open Client kickoff: Lindqvist, Thu 3 Dec 14:00").
+- **Click a result** → Meetings with that meeting selected (it stays selected when you come back to Meetings).
+- **No results:** empty state "No meetings found", "Try other words or fewer filters." + "Clear search and filters".
+- Flutter: `SearchScreen` / `MeetingSearch` (`lib/screens/search_screen.dart`); the search itself is `searchMeetings` in `lib/data/meeting_search.dart` (pure Dart, replace with a server search with the same inputs).
+
 ## 4. Acronyms · `#acronyms` (sidebar)
 **Header:** "Acronyms", "Teach K what your acronyms mean, so transcripts and recaps get them right". The user's own acronyms, so K understands them in transcripts.
 - Each entry: acronym, meaning (optional), language (English, German, French, Spanish, Italian, Other), context (required), date added. One acronym can have many entries.
-- **Add acronyms** dialog: one text field for many at once, one per line or separated by commas/semicolons, meaning after "=" or ":" (e.g. `KW = Kalenderwoche, GTM`). Language and context apply to the whole batch. A preview shows a chip per acronym; ones already saved (same acronym, meaning and language) are dashed and skipped. Toast: "3 acronyms added · 1 already existed".
+- **Add acronyms** dialog (wide): one text field for many at once, **one entry per line: `Acronym / Meaning / Language / Context`**. Fields are separated by " / " (with spaces, so `P/L` stays one acronym), "|" or a tab (paste from a spreadsheet). Only the acronym is needed. Language accepts the name, the code or the native name (`German`, `de`, `Deutsch`); an unknown one is an error ("Unknown language “Klingon”…") and its chip is red. The **Language** and **Context** fields below are the defaults for lines that leave them out ("For lines without a language / context"); the context is only required if a line has none. The short form still works on lines without separators: commas/semicolons between acronyms, meaning after "=" or ":" (`KW = Kalenderwoche, GTM`). Preview: one row per entry with acronym, meaning (or "No meaning given"), context and language chip; ones already saved (same acronym, meaning and language) say "Already saved" and are skipped. Toast: "3 acronyms added · 1 already existed".
 - Browse: search (acronym, meaning, context), language filter (languages in use), and **Grouped** / **Table** view. Grouped = one group per acronym (case, spaces and dots ignored), with a count and "Add another meaning". This grouping is the cluster key for later server-side clustering.
 - Per entry: Edit (dialog for one entry) and Delete (immediate, toast with **Undo**).
 - 12 example entries on first visit; "Load examples" adds them back. Empty state when the list is empty.

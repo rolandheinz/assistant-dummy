@@ -177,7 +177,7 @@ class _AcronymsSectionState extends State<AcronymsSection> {
       }
       content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final group in clusters.values)
-          _Cluster(entries: group, onAdd: () => _add(prefill: '${group.first.acronym} = '), onEdit: _edit, onDelete: _delete),
+          _Cluster(entries: group, onAdd: () => _add(prefill: '${group.first.acronym} / '), onEdit: _edit, onDelete: _delete),
       ]);
     }
 
@@ -331,19 +331,60 @@ class _AcronymTable extends StatelessWidget {
 /// left out because they already existed.
 typedef AddAcronymsResult = ({List<Acronym> added, int skipped});
 
-/// One line of the add field, parsed.
-typedef ParsedAcronym = ({String acronym, String meaning});
+/// One entry of the add field, parsed. [language] is an ISO code from
+/// [acronymLanguages], or null when the line has none (the dialog's default
+/// applies). [unknownLanguage] holds a language the line gave that isn't known.
+typedef ParsedAcronym = ({String acronym, String meaning, String? language, String? context, String? unknownLanguage});
 
-/// Splits the field into entries. Separators: new line, comma, semicolon.
-/// A meaning can follow after "=" or ":", e.g. "KW = Kalenderwoche".
-List<ParsedAcronym> parseAcronymInput(String text) => [
-      for (final part in text.split(RegExp(r'[\n,;]')))
-        if (part.trim().isNotEmpty)
-          () {
-            final m = RegExp(r'^\s*([^=:]+?)\s*(?:[=:]\s*(.*))?$').firstMatch(part)!;
-            return (acronym: m.group(1)!.trim(), meaning: (m.group(2) ?? '').trim());
-          }(),
-    ];
+/// Field separators within one line: "/" with spaces around it, "|" or a tab
+/// (pasting from a spreadsheet). A plain "/" stays part of the text ("P/L").
+final _fieldSeparator = RegExp(r'\s+/\s+|\s*\|\s*|\t');
+
+/// Maps "de", "German", "Deutsch" … to the ISO code, or null if unknown.
+String? acronymLanguageCode(String input) {
+  final s = input.trim().toLowerCase();
+  if (s.isEmpty) return null;
+  for (final e in acronymLanguages.entries) {
+    if (s == e.key || s == e.value.toLowerCase()) return e.key;
+  }
+  return const {
+    'deutsch': 'de', 'englisch': 'en', 'français': 'fr', 'francais': 'fr', 'französisch': 'fr',
+    'español': 'es', 'espanol': 'es', 'spanisch': 'es', 'italiano': 'it', 'italienisch': 'it',
+  }[s];
+}
+
+/// Splits the field into entries, one per line:
+///   Acronym / Meaning / Language / Context
+/// Only the acronym is needed. Lines without "/", "|" or tabs keep the short
+/// form: several acronyms separated by commas or semicolons, each with an
+/// optional meaning after "=" or ":", e.g. "KW = Kalenderwoche, GTM".
+List<ParsedAcronym> parseAcronymInput(String text) {
+  final out = <ParsedAcronym>[];
+  for (final line in text.split('\n')) {
+    if (line.trim().isEmpty) continue;
+    if (_fieldSeparator.hasMatch(line.trim())) {
+      final f = line.trim().split(_fieldSeparator).map((e) => e.trim()).toList();
+      if (f.first.isEmpty) continue;
+      final lang = f.length > 2 && f[2].isNotEmpty ? f[2] : null;
+      final code = lang == null ? null : acronymLanguageCode(lang);
+      final ctx = f.length > 3 ? f.sublist(3).where((e) => e.isNotEmpty).join(' / ') : '';
+      out.add((
+        acronym: f[0],
+        meaning: f.length > 1 ? f[1] : '',
+        language: code,
+        context: ctx.isEmpty ? null : ctx,
+        unknownLanguage: lang != null && code == null ? lang : null,
+      ));
+      continue;
+    }
+    for (final part in line.split(RegExp(r'[,;]'))) {
+      if (part.trim().isEmpty) continue;
+      final m = RegExp(r'^\s*([^=:]+?)\s*(?:[=:]\s*(.*))?$').firstMatch(part)!;
+      out.add((acronym: m.group(1)!.trim(), meaning: (m.group(2) ?? '').trim(), language: null, context: null, unknownLanguage: null));
+    }
+  }
+  return out;
+}
 
 Future<AddAcronymsResult?> showAddAcronymsDialog(BuildContext context, {required List<Acronym> existing, String? prefill}) =>
     showDaDialog<AddAcronymsResult>(context, (_) => _AddAcronymsDialog(existing: existing, prefill: prefill));
@@ -371,11 +412,27 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
 
   List<ParsedAcronym> get _parsed => parseAcronymInput(_input.text);
 
-  bool _exists(ParsedAcronym p) => widget.existing.any((e) =>
-      e.clusterKey == Acronym.normalize(p.acronym) && e.language == _language && e.meaning.toLowerCase() == p.meaning.toLowerCase());
+  String _languageOf(ParsedAcronym p) => p.language ?? _language;
+  String _contextOf(ParsedAcronym p) => p.context ?? _context.text.trim();
 
-  String? get _inputError => _submitted && _parsed.isEmpty ? 'Enter at least one acronym.' : null;
-  String? get _contextError => _submitted && _context.text.trim().isEmpty ? 'Say where these acronyms are used, so K can tell meanings apart.' : null;
+  bool _exists(ParsedAcronym p) => widget.existing.any((e) =>
+      e.clusterKey == Acronym.normalize(p.acronym) && e.language == _languageOf(p) && e.meaning.toLowerCase() == p.meaning.toLowerCase());
+
+  String? get _inputError {
+    final parsed = _parsed;
+    final unknown = parsed.where((p) => p.unknownLanguage != null).map((p) => '“${p.unknownLanguage}”').toSet();
+    if (unknown.isNotEmpty) {
+      return 'Unknown language ${unknown.join(', ')}. Use ${acronymLanguages.values.join(', ')} or its code, e.g. “de”.';
+    }
+    return _submitted && parsed.isEmpty ? 'Enter at least one acronym.' : null;
+  }
+
+  /// The default context is only needed for lines that don't give their own.
+  bool get _needsDefaultContext => _parsed.any((p) => p.context == null);
+
+  String? get _contextError => _submitted && _needsDefaultContext && _context.text.trim().isEmpty
+      ? 'Say where these acronyms are used, so K can tell meanings apart.'
+      : null;
 
   void _save() {
     setState(() => _submitted = true);
@@ -385,7 +442,7 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
     final added = <Acronym>[];
     var skipped = 0;
     for (final (i, p) in _parsed.indexed) {
-      final key = '${Acronym.normalize(p.acronym)}|${p.meaning.toLowerCase()}';
+      final key = '${Acronym.normalize(p.acronym)}|${p.meaning.toLowerCase()}|${_languageOf(p)}';
       if (_exists(p) || !seen.add(key)) {
         skipped++;
         continue;
@@ -394,8 +451,8 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
         id: '${now.microsecondsSinceEpoch}-$i',
         acronym: p.acronym,
         meaning: p.meaning,
-        language: _language,
-        context: _context.text.trim(),
+        language: _languageOf(p),
+        context: _contextOf(p),
         createdAt: now,
       ));
     }
@@ -409,33 +466,35 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
     void changed(_) => setState(() {});
     return DaDialog(
       title: 'Add acronyms',
-      subtitle: 'Add one or many at once. Language and context apply to all of them.',
+      wide: true,
+      subtitle: 'One per line, with its meaning, language and context. What a line leaves out comes from the fields below.',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         DaField(
           label: 'Acronyms',
           controller: _input,
           autofocus: true,
-          minLines: 4,
-          maxLines: 8,
+          minLines: 5,
+          maxLines: 10,
           onChanged: changed,
-          hint: 'KW = Kalenderwoche\nARR = Annual recurring revenue\nGTM, OKR, QBR',
-          helper: 'One per line or separated by commas. Add the meaning after “=”, if you like.',
+          hint: 'KW / Kalenderwoche / German / Project planning\nARR / Annual recurring revenue / English / Finance reports\nGTM, OKR, QBR',
+          helper: 'Acronym / Meaning / Language / Context. Only the acronym is needed. “|” or tabs work too, e.g. pasted from a spreadsheet.',
           errorText: _inputError,
         ),
         if (parsed.isNotEmpty) ...[
           const SizedBox(height: DaSpace.s3),
           Text('${parsed.length} ${parsed.length == 1 ? 'acronym' : 'acronyms'} to add', style: DaType.caption.copyWith(color: c.textMuted)),
           const SizedBox(height: DaSpace.s2),
-          Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, children: [
-            for (final p in parsed)
-              _exists(p)
-                  ? FTooltip(tipBuilder: (_, _) => const Text('Already saved'), child: DaChip(p.acronym, tone: DaChipTone.dashed))
-                  : FTooltip(tipBuilder: (_, _) => Text(p.meaning.isEmpty ? 'No meaning given' : p.meaning), child: DaChip(p.acronym)),
-          ]),
+          Container(
+            decoration: BoxDecoration(border: Border.all(color: c.borderSubtle), borderRadius: DaRadius.mdAll),
+            child: Column(children: [
+              for (final (i, p) in parsed.indexed) _previewRow(c, p, first: i == 0),
+            ]),
+          ),
         ],
         const SizedBox(height: DaSpace.s4),
         FSelect<String>(
           label: const Text('Language'),
+          description: const Text('For lines without a language.'),
           items: {for (final e in acronymLanguages.entries) e.value: e.key},
           control: .managed(initial: _language, onChange: (v) => setState(() => _language = v ?? _language)),
         ),
@@ -444,6 +503,8 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
           label: 'Context',
           controller: _context,
           hint: 'Where they’re used, e.g. “Project planning and status meetings”',
+          helper: 'For lines without a context.',
+          optional: !_needsDefaultContext,
           errorText: _contextError,
           maxLines: 3,
           onChanged: changed,
@@ -453,6 +514,42 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
         FButton(variant: .ghost, mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         FButton(mainAxisSize: .min, onPress: _save, child: Text(parsed.length > 1 ? 'Add ${parsed.length} acronyms' : 'Add acronym')),
       ],
+    );
+  }
+
+  /// One parsed entry: acronym, meaning, language and context as they'll be saved.
+  Widget _previewRow(DaColors c, ParsedAcronym p, {required bool first}) {
+    final exists = _exists(p);
+    final ctx = _contextOf(p);
+    final muted = DaType.caption.copyWith(color: c.textMuted);
+    final chip = exists
+        ? const DaChip('Already saved', tone: DaChipTone.dashed)
+        : p.unknownLanguage != null
+            ? DaChip(p.unknownLanguage!, tone: DaChipTone.error, icon: Icons.error_outline_rounded)
+            : DaChip(acronymLanguages[_languageOf(p)] ?? _languageOf(p));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: DaSpace.s3, vertical: DaSpace.s2),
+      decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: c.borderSubtle))),
+      // Narrow (phone): the chip goes under the meaning, so long words don't break.
+      child: LayoutBuilder(builder: (context, box) {
+        final narrow = box.maxWidth < 440;
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: narrow ? 64 : 72,
+            child: Text(p.acronym, style: DaType.bodyStrong.copyWith(color: exists ? c.textMuted : c.textPrimary), overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(width: DaSpace.s2),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.meaning.isEmpty ? 'No meaning given' : p.meaning,
+                  style: DaType.caption.copyWith(fontSize: 14, color: p.meaning.isEmpty || exists ? c.textMuted : c.textPrimary)),
+              Text(ctx.isEmpty ? 'No context yet' : ctx, style: muted, maxLines: 2, overflow: TextOverflow.ellipsis),
+              if (narrow) ...[const SizedBox(height: 4), chip],
+            ]),
+          ),
+          if (!narrow) ...[const SizedBox(width: DaSpace.s2), chip],
+        ]);
+      }),
     );
   }
 }

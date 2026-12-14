@@ -84,10 +84,25 @@ class DaNowLine extends StatelessWidget {
   }
 }
 
+/// Meeting type badge: "Secret" in red with a lock, any other type in amber.
+/// The word always says the type, so it never relies on colour alone.
+class DaMeetingTypeChip extends StatelessWidget {
+  const DaMeetingTypeChip(this.type, {super.key});
+  final CaptureType type;
+
+  @override
+  Widget build(BuildContext context) => switch (type) {
+        CaptureType.secret => DaChip(type.label, tone: DaChipTone.danger, icon: Icons.lock_outline_rounded),
+        CaptureType.gmeet => DaChip(type.label, tone: DaChipTone.warning, icon: Icons.videocam_outlined),
+        CaptureType.general => DaChip(type.label, tone: DaChipTone.warning, icon: Icons.link_rounded),
+      };
+}
+
 /// A meeting in the calendar or past-meetings list.  (HTML: .ev)
 /// - [past]: greyed time and title
 /// - [selected]: sunken background (the recap that's open)
-/// - [trailing]: status chip, or a "Send K" button for meetings K isn't joining yet
+/// - status chip, or a "Send K" button for meetings K isn't joining yet, plus
+///   the meeting type badge (Secret in red, others in amber)
 class DaMeetingTile extends StatelessWidget {
   const DaMeetingTile({
     super.key,
@@ -129,7 +144,7 @@ class DaMeetingTile extends StatelessWidget {
               Text(meeting.people > 0 ? '${meeting.where} · ${meeting.people} people' : meeting.where,
                   style: DaType.caption.copyWith(color: c.textMuted)),
             const SizedBox(height: 4),
-            status,
+            Wrap(spacing: 6, runSpacing: 4, children: [status, DaMeetingTypeChip(meeting.type)]),
           ]),
         ),
       ]),

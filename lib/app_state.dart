@@ -1,5 +1,6 @@
-// App-wide UI state: appearance, sidebar collapse, live capture.
-// Appearance and sidebar state are persisted (shared_preferences).
+// App-wide UI state: appearance, sidebar collapse, acronyms, meeting tags,
+// live capture.
+// Appearance, sidebar, acronyms and meeting tags are persisted (shared_preferences).
 
 import 'dart:convert';
 
@@ -9,7 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/acronym.dart';
 import 'data/sample_data.dart';
 
-enum Destination { chat, meetings, acronyms, customization, insights, settings }
+export 'data/sample_data.dart' show CaptureType;
+
+enum Destination { chat, meetings, search, acronyms, customization, insights, settings }
 
 class CaptureSession {
   CaptureSession(this.title, this.type, {required this.link, this.password});
@@ -21,18 +24,18 @@ class CaptureSession {
   final String? password;
 }
 
-/// Google Meet, any other video meeting, or a password-protected meeting.
-enum CaptureType { gmeet, general, secret }
 
 class AppState extends ChangeNotifier {
   AppState(this._prefs)
       : _themeMode = ThemeMode.values.byName(_prefs.getString(_kTheme) ?? ThemeMode.system.name),
         _collapsed = _prefs.getBool(_kCollapsed) ?? false,
-        _acronyms = _loadAcronyms(_prefs);
+        _acronyms = _loadAcronyms(_prefs),
+        _tags = _loadTags(_prefs);
 
   static const _kTheme = 'da.themeMode';
   static const _kCollapsed = 'da.sidebarCollapsed';
   static const _kAcronyms = 'da.acronyms';
+  static const _kTags = 'da.meetingTags';
 
   final SharedPreferences _prefs;
 
@@ -99,12 +102,68 @@ class AppState extends ChangeNotifier {
     _saveAcronyms();
   }
 
+  // Meeting tags the user set, by meeting id. Persisted locally; meetings
+  // without an entry show their sample tags. Replace with your API.
+  final Map<String, List<String>> _tags;
+
+  static Map<String, List<String>> _loadTags(SharedPreferences prefs) {
+    final raw = prefs.getString(_kTags);
+    if (raw == null) return {};
+    try {
+      return {for (final e in (jsonDecode(raw) as Map<String, dynamic>).entries) e.key: [...(e.value as List).cast<String>()]};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  List<String> tagsFor(Meeting m) => List.unmodifiable(_tags[m.id] ?? m.tags);
+
+  /// Every tag in use, for suggestions. Sorted, case-insensitive unique.
+  List<String> get allTags {
+    final seen = <String, String>{};
+    for (final m in [...pastMeetings, ...upcomingMeetings]) {
+      for (final t in tagsFor(m)) {
+        seen.putIfAbsent(t.toLowerCase(), () => t);
+      }
+    }
+    return seen.values.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }
+
+  /// Adds [tag] unless the meeting already has it (case-insensitive). Returns
+  /// false if nothing was added.
+  bool addTag(Meeting m, String tag) {
+    final t = tag.trim();
+    final tags = [...tagsFor(m)];
+    if (t.isEmpty || tags.any((e) => e.toLowerCase() == t.toLowerCase())) return false;
+    _setTags(m, tags..add(t));
+    return true;
+  }
+
+  void removeTag(Meeting m, String tag) => _setTags(m, [...tagsFor(m)]..remove(tag));
+
+  void _setTags(Meeting m, List<String> tags) {
+    _tags[m.id] = tags;
+    _prefs.setString(_kTags, jsonEncode(_tags));
+    notifyListeners();
+  }
+
   // Current screen
   Destination _destination = Destination.chat;
   Destination get destination => _destination;
   void goTo(Destination d) {
     _destination = d;
     notifyListeners();
+  }
+
+  /// The meeting the Meetings page shows. Set by search results (and by
+  /// selecting a meeting on Meetings, so it's still selected when you return).
+  /// Setting it doesn't rebuild: Meetings tracks its own selection.
+  String? meetingId;
+
+  /// Opens a meeting's details on the Meetings page.
+  void openMeeting(String id) {
+    meetingId = id;
+    goTo(Destination.meetings);
   }
 
   // Signed in (fake for the prototype)

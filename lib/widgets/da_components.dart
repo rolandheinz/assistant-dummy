@@ -87,9 +87,15 @@ enum DaChipTone {
 
   /// Dashed outline, muted ("Not recorded").
   dashed,
+
+  /// Red tint, error colour. The "Secret" meeting badge.
+  danger,
+
+  /// Amber tint. Meeting-type badge of meetings that aren't secret.
+  warning,
 }
 
-/// Status chip: 24 px pill.  (HTML: .chip + .filled/.muted/.error/.active/.dashed)
+/// Status chip: 24 px pill.  (HTML: .chip + .filled/.muted/.error/.active/.dashed/.danger/.warning)
 class DaChip extends StatelessWidget {
   const DaChip(this.label, {super.key, this.tone = DaChipTone.neutral, this.icon, this.liveDot = false});
 
@@ -110,6 +116,8 @@ class DaChip extends StatelessWidget {
       DaChipTone.error => (Colors.transparent, c.error, c.error),
       DaChipTone.active => (c.primary, c.primary, c.onPrimary),
       DaChipTone.dashed => (Colors.transparent, c.borderControl, c.textMuted),
+      DaChipTone.danger => (c.error.withValues(alpha: 0.12), c.error.withValues(alpha: 0.5), c.error),
+      DaChipTone.warning => (c.warning.withValues(alpha: 0.12), c.warning.withValues(alpha: 0.5), c.warning),
     };
     final content = Row(mainAxisSize: MainAxisSize.min, children: [
       if (liveDot) ...[const _LiveDot(), const SizedBox(width: 6)],

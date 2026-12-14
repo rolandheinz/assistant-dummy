@@ -1,7 +1,7 @@
 {
   "name": "Digital Assistant · Neutral",
   "version": "2.1.0",
-  "note": "Black, white and greys. The only fixed hue is error. Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus), neutral for now. Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
+  "note": "Black, white and greys. The only fixed hues are error and warning (amber, meeting-type badges). Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus), neutral for now. Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
   "color": {
     "neutral": {
       "bgPage": {
@@ -67,7 +67,12 @@
       "error": {
         "light": "#B3261E",
         "dark": "#F2948C",
-        "usage": "Errors, validation, Failed, Blocked, destructive actions, recording dot"
+        "usage": "Errors, validation, Failed, Blocked, destructive actions, recording dot, Secret meeting badge"
+      },
+      "warning": {
+        "light": "#8F5500",
+        "dark": "#F2C46D",
+        "usage": "Amber meeting-type badge (Google Meet, General). Badge fill: 12% of this colour"
       }
     },
     "scrim": {

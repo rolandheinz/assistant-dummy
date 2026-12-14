@@ -2,7 +2,7 @@
 
 The neutral web UI for the Digital Assistant ("K"). It covers the design system, all screens and their behaviour, and a Flutter starting point.
 
-**Version:** 2.6 · 14 Dec 2026 (Ask K chat window)
+**Version:** 2.8 · 14 Dec 2026 (advanced meeting search)
 
 ---
 
@@ -62,7 +62,7 @@ web/, macos/            platform folders
 test/                   smoke tests (flutter test); flutter_test_config.dart loads Inter so layout checks are realistic
 lib/
   main.dart             app, theme mode, simple navigation
-  app_state.dart        appearance, sidebar, destination, live capture, acronyms (persisted)
+  app_state.dart        appearance, sidebar, destination, live capture, acronyms and meeting tags (persisted)
   theme/
     da_tokens.dart      DaColors (light/dark + accent slot), DaType, DaSpace, DaRadius, DaShadow, DaMotion, DaLayout
     da_forui_theme.dart DaForuiTheme: maps the tokens onto Forui (FThemeData). Styles every control
@@ -79,9 +79,11 @@ lib/
     chat_screen.dart       Chat + calendar panel
     meetings_screen.dart   recap + past meetings panel
     other_screens.dart     Your K (customization), Data Insights, Settings, Sign in
+    search_screen.dart     Search page: advanced meeting search (text + filters), opens results on Meetings
     acronyms_screen.dart   Acronyms page: add many at once, grouped / table view, edit / delete
   data/
-    sample_data.dart       sample meetings + example acronyms (replace with your API)
+    sample_data.dart       meeting model (type, attendees, quality) + sample meetings + example acronyms (replace with your API)
+    meeting_search.dart    searchMeetings: text + filters over meetings (pure Dart; replace with a server search)
     acronym.dart           acronym model + cluster key
 reference/
   digital-assistant-clickdummy.html
@@ -99,7 +101,7 @@ reference/
 
 ## 4. Design system in one minute
 
-- **Neutral UI:** black, white and greys. The only fixed colour is **red for errors**.
+- **Neutral UI:** black, white and greys. The only fixed colours are **red** (errors, the "Secret" meeting badge) and **amber** (`warning`, the type badge of other meetings).
 - **Accent slot:** all interactive colour comes from three tokens: `primary`, `onPrimary` and `focus`. They're black/white today. When a brand colour is decided, change only those, for example `DaTheme.light(DaColors.light.withAccent(brand, onBrand))`. The Forui theme follows automatically. Never hard-code a hex value in a widget. In the component sheet, "Accent preview" shows what this looks like.
 - **One font:** Inter, including the wordmark "Digital Assistant" (Inter Bold, tight letter spacing, always the text colour, never the accent).
 - **Shape:** 8 px radius for controls, 12 px for cards, 16 px for dialogs, and pills for chips. Borders are 1 px. Shadows are soft.
@@ -134,10 +136,12 @@ Every gap is marked `TODO` in the code.
 
 - **Chat API.** `ChatScreen._scriptedReply` returns canned answers. The **Ask K** window on Meetings (`MeetingAskK` in `da_meeting_chat.dart`) uses `meetingReply`, built from the recap and transcript; the real API needs a meeting-scoped mode that answers only from that meeting. Keep the action line for every action K performs.
 - **Capture.** The dialog returns a `CaptureSession` (Google Meet, General or Secret meeting, with title, link and, for Secret, a password). Still needed: actually joining and recording, and stopping a recording.
-- **Calendar and meetings data.** `sample_data.dart` holds sample data. Past meetings need paging ("Show older meetings").
+- **Calendar and meetings data.** `sample_data.dart` holds sample data. Past meetings need paging ("Show older meetings"). Attendees and meeting type come from the calendar; the quality facts (`MeetingFacts`: agenda, late start, overrun, speakers, action item owners) from the calendar plus transcript analysis.
+- **Search.** `searchMeetings` runs on the device over the sample meetings. A real backend needs a search API with the same inputs (`MeetingQuery`), ideally full-text over transcripts, and paging.
+- **Meeting tags.** Stored on the device only (`AppState.tagsFor`). Needs an API, and probably tag filters on Meetings.
 - **Acronyms.** Stored on the device only (`AppState.acronyms`). Needs an API to sync them, and server-side clustering (today: grouped by `Acronym.clusterKey`).
 - **Send K / auto-join, vocabulary suggestions, settings saving, sign-in / SSO, support link.**
-- **Navigation.** It's state-based for now. Use `go_router` if you need deep links, and keep the six destinations.
+- **Navigation.** It's state-based for now. Use `go_router` if you need deep links, and keep the seven destinations.
 - **Localisation.** All copy is English and lives in the widgets. Move it to ARB files when German is added.
 
 ## 6. Questions

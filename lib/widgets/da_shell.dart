@@ -26,6 +26,7 @@ class _NavDef {
 const _nav = [
   _NavDef(Destination.chat, Icons.chat_bubble_outline_rounded, 'Chat'),
   _NavDef(Destination.meetings, Icons.videocam_outlined, 'Meetings', count: 2),
+  _NavDef(Destination.search, Icons.manage_search_rounded, 'Search'),
   _NavDef(Destination.acronyms, Icons.translate_rounded, 'Acronyms'),
   _NavDef(Destination.insights, Icons.bar_chart_rounded, 'Data Insights'),
   _NavDef(Destination.customization, Icons.tune_rounded, 'Your K'),
@@ -91,7 +92,7 @@ class _DaShellState extends State<DaShell> {
       return Scaffold(
         key: _scaffold,
         appBar: AppBar(
-          title: Text('Digital Assistant', style: DaType.wordmark.copyWith(fontSize: 17, color: c.textPrimary)),
+          title: _Wordmark(style: DaType.wordmark.copyWith(fontSize: 17, color: c.textPrimary), onPress: () => AppStateScope.of(context).goTo(Destination.chat)),
           centerTitle: true,
           actions: [
             if (widget.panel != null)
@@ -151,7 +152,13 @@ class _Sidebar extends StatelessWidget {
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.only(left: DaSpace.s2),
-                    child: Text('Digital Assistant', overflow: TextOverflow.clip, softWrap: false, style: DaType.wordmark.copyWith(color: c.textPrimary)),
+                    child: _Wordmark(
+                      style: DaType.wordmark.copyWith(color: c.textPrimary),
+                      onPress: () {
+                        app.goTo(Destination.chat);
+                        if (inDrawer) Navigator.of(context).pop();
+                      },
+                    ),
                   ),
                 ),
               if (!inDrawer)
@@ -390,4 +397,27 @@ class AppearancePicker extends StatelessWidget {
       onChanged: (m) => app.themeMode = m,
     );
   }
+}
+
+/// The "Digital Assistant" wordmark. Tapping it goes to Chat, the start
+/// screen (like a logo linking home).  (HTML: a.wordmark href="#chat")
+class _Wordmark extends StatelessWidget {
+  const _Wordmark({required this.style, required this.onPress});
+  final TextStyle style;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => FTappable(
+        semanticsLabel: 'Digital Assistant, go to Chat',
+        onPress: onPress,
+        builder: (context, variants, _) => Text(
+          'Digital Assistant',
+          overflow: TextOverflow.clip,
+          softWrap: false,
+          style: style.copyWith(
+            decoration: variants.contains(FTappableVariant.hovered) ? TextDecoration.underline : null,
+            decorationColor: style.color,
+          ),
+        ),
+      );
 }

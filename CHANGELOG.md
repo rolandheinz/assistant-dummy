@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.8 · 14 Dec 2026: Advanced meeting search
+- **Search in the sidebar** (after Meetings): a page to find past meetings. One field searches titles, recaps, decisions, open questions, transcripts, people and tags (every word has to match). Filters: When, Type, Status, Participant, Tag, Quality. Results show status, type badge, quality and tags, plus where the words were found with a highlighted snippet. A result opens the meeting on Meetings.
+- Code: `lib/screens/search_screen.dart` (`SearchScreen`, `MeetingSearch`), `lib/data/meeting_search.dart` (`MeetingQuery`, `searchMeetings`, pure Dart). New `Destination.search`. `AppState.openMeeting(id)` / `meetingId`: Meetings opens on that meeting and keeps the last selected one.
+- Clicking the **"Digital Assistant" wordmark** (sidebar, phone top bar, phone drawer) goes back to Chat, like a logo linking home. The click dummy already did this.
+- Sample data: two more past meetings, "Client kickoff: Lindqvist" and "Team standup", both transcribed.
+- Click dummy: same page (`#search`).
+- Tests: search by words and filters, where it matched, the Search page opening a result, the empty state, sidebar order.
+
+## 2.7 · 14 Dec 2026: Meeting quality, participants, tags and type badges
+- **Meeting quality.** Transcribed meetings get a chip in the header ("Good · 5/6") and a **Quality** tab: six criteria with Yes/No and a reason: agenda shared, started on time, ended on time (5 min allowed), decisions made, clear next steps (owners and due dates), everyone took part. Rating: Good 5–6, Fair 3–4, Needs work 0–2. Derived from `MeetingFacts` (`Meeting.quality`, `qualityScore`, `qualityRating`).
+- **Participants.** Every recap lists who was invited: initials, name, role, "External", and Declined / Didn't join / Invited (muted). New `Attendee` model; `Meeting.people` is now the attendee count.
+- **Tags.** Users add tags to any meeting ("Add tag", Enter adds, Esc cancels, tags used on other meetings are suggested) and remove them with × (toast with Undo). Saved on the device (`AppState.tagsFor`, `addTag`, `removeTag`). Duplicates are ignored, whatever the case.
+- **Meeting type badge.** Every meeting shows its type next to the status, in the calendar, the past-meetings list and the recap: **Secret** in red with a lock, **Google Meet** and **General** in amber. `CaptureType` moved to `sample_data.dart` (still exported by `app_state.dart`) and has a `label`.
+- **New colour token `warning` (amber)**: light #8F5500, dark #F2C46D. New chip tones `danger` and `warning` (12% tint, 50% border). Error and warning are the only hues.
+- **Add acronyms: one entry per line with all fields.** `Acronym / Meaning / Language / Context`, separated by " / ", "|" or tabs (paste from a spreadsheet). Only the acronym is needed; language and context fields in the dialog are the defaults for lines that leave them out, and the default context is only required when a line has none. Languages by name, code or native name ("German", "de", "Deutsch"); unknown ones are flagged. The preview lists each entry with meaning, context and language. The short form (`KW = Kalenderwoche, GTM`) still works. "Add another meaning" pre-fills `PM / `.
+- Click dummy: same features.
+- Tests: recap badges, quality, participants and tags; tags add/remove/persist; quality rating; per-line acronym parsing and saving.
+
 ## 2.6 · 14 Dec 2026: Ask K as a small chat window
 - **Ask K is now a floating button in the bottom-right corner** of the meeting details (transcribed meetings only). It opens a **small chat window** right there, about that meeting only, instead of switching to the Chat page. Close with ×, the button (now "Close") or Esc; reopening keeps the conversation, another meeting starts a new one. On phones the window takes the screen width.
 - Removed: the Ask K button in the recap header, and the "About …" bar and meeting mode on the Chat page (`AppState.chatMeetingId`, `askAboutMeeting`, `clearChatMeeting`).

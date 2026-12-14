@@ -3,6 +3,7 @@
 
 import 'package:digital_assistant/app_state.dart';
 import 'package:digital_assistant/data/acronym.dart';
+import 'package:digital_assistant/data/meeting_search.dart';
 import 'package:digital_assistant/data/sample_data.dart';
 import 'package:digital_assistant/main.dart';
 import 'package:digital_assistant/screens/acronyms_screen.dart';
@@ -79,10 +80,22 @@ void main() {
     }
   });
 
-  testWidgets('sidebar order: Your K is last', (tester) async {
+  for (final (name, size) in const [('desktop', Size(1440, 900)), ('phone', Size(390, 844))]) {
+    testWidgets('the Digital Assistant wordmark goes to Chat ($name)', (tester) async {
+      final state = await _freshState()
+        ..signIn()
+        ..goTo(Destination.acronyms);
+      await _pumpApp(tester, state, size: size);
+      await tester.tap(find.text('Digital Assistant').first); // sidebar, or the app bar on phones
+      await tester.pumpAndSettle();
+      expect(state.destination, Destination.chat);
+    });
+  }
+
+  testWidgets('sidebar order: Search after Meetings, Your K is last', (tester) async {
     final state = await _freshState()..signIn();
     await _pumpApp(tester, state);
-    final labels = ['Chat', 'Meetings', 'Acronyms', 'Data Insights', 'Your K'];
+    final labels = ['Chat', 'Meetings', 'Search', 'Acronyms', 'Data Insights', 'Your K'];
     final ys = [for (final l in labels) tester.getTopLeft(find.text(l).first).dy];
     expect(ys, orderedEquals([...ys]..sort()), reason: 'expected order: ${labels.join(', ')}');
   });
@@ -153,7 +166,116 @@ void main() {
     expect(meetingReply(m, 'What about the weather?'), contains("couldn't find that"));
   });
 
+  testWidgets('recap shows type badge, quality, participants and tags', (tester) async {
+    final state = await _freshState()
+      ..signIn()
+      ..goTo(Destination.meetings);
+    await _pumpApp(tester, state);
+    final recap = find.byType(FCard);
+    // Weekly sync: Google Meet (amber), 5 of 6 criteria, 5 people, 2 tags.
+    expect(find.descendant(of: recap, matching: find.text('Google Meet')), findsOneWidget);
+    expect(find.descendant(of: recap, matching: find.text('Good · 5/6')), findsOneWidget);
+    expect(find.text('PARTICIPANTS (5)'), findsOneWidget);
+    expect(find.descendant(of: recap, matching: find.text('Pricing')), findsOneWidget);
 
+    await tester.tap(find.descendant(of: find.byType(FTabs), matching: find.text('Quality')));
+    await tester.pumpAndSettle();
+    expect(find.text('Agenda shared'), findsOneWidget);
+    expect(find.text('3 of 4 attendees spoke.'), findsOneWidget);
+
+    // Secret meetings get the red badge, in the list and in the recap.
+    expect(find.text('Secret'), findsNWidgets(2)); // 1:1 with Jonas, Hiring sync (panel)
+    await tester.tap(find.text('Hiring sync'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: recap, matching: find.text('Secret')), findsOneWidget);
+    expect(find.descendant(of: find.byType(FTabs), matching: find.text('Quality')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tags can be added and removed, and are saved', (tester) async {
+    final state = await _freshState()
+      ..signIn()
+      ..goTo(Destination.meetings);
+    await _pumpApp(tester, state);
+    final m = pastMeetings.first;
+    await tester.tap(find.widgetWithText(FButton, 'Add tag'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.descendant(of: find.byType(FCard), matching: find.byType(TextField)), 'Q1');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(state.tagsFor(m), ['Pricing', 'Launch', 'Q1']);
+    expect(state.addTag(m, 'q1'), isFalse); // no duplicates, any case
+
+    await tester.tap(find.bySemanticsLabel('Remove tag Pricing'));
+    await tester.pumpAndSettle();
+    expect(state.tagsFor(m), ['Launch', 'Q1']);
+    final again = AppState(await SharedPreferences.getInstance());
+    expect(again.tagsFor(m), ['Launch', 'Q1']);
+  });
+
+  test('meeting search: words, filters and where it matched', () {
+    List<String> ids(MeetingQuery q) => [for (final h in searchMeetings(pastMeetings, q, tagsFor: (m) => m.tags)) h.meeting.id];
+    expect(ids(const MeetingQuery()), hasLength(pastMeetings.length));
+    // Every word has to match, in any field, any case.
+    expect(ids(const MeetingQuery(text: 'FREE plan')), ['m1']);
+    expect(ids(const MeetingQuery(text: 'pricing')), containsAll(['m1', 'm6', 'm7']));
+    expect(ids(const MeetingQuery(text: 'pricing', type: CaptureType.gmeet)), unorderedEquals(['m1', 'm7']));
+    expect(ids(const MeetingQuery(person: 'Erik Lindqvist')), ['m6']);
+    expect(ids(const MeetingQuery(tag: 'hiring')), ['m3']);
+    expect(ids(const MeetingQuery(type: CaptureType.secret)), unorderedEquals(['m2', 'm3']));
+    expect(ids(const MeetingQuery(rating: 'Needs work')), ['m5']);
+    expect(ids(const MeetingQuery(when: SearchWhen.today)), unorderedEquals(['m1', 'm2']));
+    expect(ids(const MeetingQuery(text: 'nothing like this')), isEmpty);
+    // Shows where it matched.
+    final hit = searchMeetings(pastMeetings, const MeetingQuery(text: 'single sign-on'), tagsFor: (m) => m.tags).single;
+    expect(hit.field, 'Transcript · Sofia Berg, 02:30');
+    expect(hit.snippet, contains('Single sign-on'));
+    expect(searchMeetings(pastMeetings, const MeetingQuery(text: 'weekly'), tagsFor: (m) => m.tags).single.field, isNull); // title
+  });
+
+  testWidgets('Search page: find a meeting and open it on Meetings', (tester) async {
+    final state = await _freshState()..signIn();
+    await _pumpApp(tester, state);
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    expect(state.destination, Destination.search);
+    expect(find.text('All past meetings · ${pastMeetings.length} meetings'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'single sign-on');
+    await tester.pumpAndSettle();
+    expect(find.text('1 meeting'), findsOneWidget);
+    expect(find.text('Transcript · Sofia Berg, 02:30'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Open Client kickoff')));
+    await tester.pumpAndSettle();
+    expect(state.destination, Destination.meetings);
+    expect(find.descendant(of: find.byType(FCard), matching: find.text('Client kickoff: Lindqvist')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Search page: no results offers to clear', (tester) async {
+    final state = await _freshState()
+      ..signIn()
+      ..goTo(Destination.search);
+    await _pumpApp(tester, state, size: const Size(390, 844));
+    await tester.enterText(find.byType(TextField).first, 'zebra');
+    await tester.pumpAndSettle();
+    expect(find.text('No meetings found'), findsOneWidget);
+    final clear = find.widgetWithText(FButton, 'Clear search and filters').last;
+    await tester.ensureVisible(clear);
+    await tester.pumpAndSettle();
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(find.text('All past meetings · ${pastMeetings.length} meetings'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('meeting quality: criteria and rating', () {
+    final good = pastMeetings.firstWhere((m) => m.id == 'm1');
+    final poor = pastMeetings.firstWhere((m) => m.id == 'm5');
+    expect(good.quality.map((q) => q.label), ['Agenda shared', 'Started on time', 'Ended on time', 'Decisions made', 'Clear next steps', 'Everyone took part']);
+    expect((good.qualityScore, good.qualityRating), (5, 'Good'));
+    expect((poor.qualityScore, poor.qualityRating), (1, 'Needs work'));
+    expect(pastMeetings.firstWhere((m) => m.id == 'm3').qualityRating, isNull); // failed: no facts
+  });
 
   testWidgets('Settings no longer has an Acronyms tab', (tester) async {
     final state = await _freshState()
@@ -235,6 +357,42 @@ void main() {
     final p = parseAcronymInput('KW = Kalenderwoche\nARR: Annual recurring revenue, GTM;  OKR  \n\n');
     expect(p.map((e) => e.acronym), ['KW', 'ARR', 'GTM', 'OKR']);
     expect(p.map((e) => e.meaning), ['Kalenderwoche', 'Annual recurring revenue', '', '']);
+  });
+
+  test('parses Acronym / Meaning / Language / Context per line', () {
+    final p = parseAcronymInput('KW / Kalenderwoche / German / Planning, e.g. KW 48\n'
+        'P/L | Profit and loss | en\n'
+        'CA\tChiffre d’affaires\tFrançais\tFinance\n'
+        'XY / Something / Klingon');
+    expect(p.map((e) => e.acronym), ['KW', 'P/L', 'CA', 'XY']);
+    expect(p.map((e) => e.meaning), ['Kalenderwoche', 'Profit and loss', 'Chiffre d’affaires', 'Something']);
+    expect(p.map((e) => e.language), ['de', 'en', 'fr', null]);
+    expect(p.map((e) => e.context), ['Planning, e.g. KW 48', null, 'Finance', null]);
+    expect(p.last.unknownLanguage, 'Klingon');
+  });
+
+  testWidgets('add dialog takes language and context per line', (tester) async {
+    final state = await _freshState()
+      ..signIn()
+      ..goTo(Destination.acronyms);
+    await _pumpApp(tester, state);
+    final context = tester.element(find.text('Your acronyms'));
+    final result = showAddAcronymsDialog(context, existing: state.acronyms);
+    await tester.pumpAndSettle();
+    final field = find.descendant(of: find.byType(FDialog), matching: find.byType(TextField)).first;
+    await tester.enterText(field, 'SLA / Service level agreement / English / Support contracts\nBAföG / Bundesausbildungsförderungsgesetz / de');
+    await tester.pumpAndSettle();
+    expect(find.text('2 acronyms to add'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FButton, 'Add 2 acronyms'));
+    await tester.pumpAndSettle();
+    // The second line has no context and the default is empty.
+    expect(find.text('Say where these acronyms are used, so K can tell meanings apart.'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byType(FDialog), matching: find.byType(TextField)).last, 'Student finance');
+    await tester.tap(find.widgetWithText(FButton, 'Add 2 acronyms'));
+    await tester.pumpAndSettle();
+    final added = (await result)!.added;
+    expect([for (final a in added) (a.acronym, a.language, a.context)],
+        [('SLA', 'en', 'Support contracts'), ('BAföG', 'de', 'Student finance')]);
   });
 
   test('cluster key ignores case, spaces and dots', () {

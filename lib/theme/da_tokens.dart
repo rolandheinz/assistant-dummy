@@ -2,7 +2,8 @@
 // Source of truth for colours, type, spacing, radius, elevation and motion.
 // Mirrors design-tokens.json and the CSS variables in reference/overview.html.
 //
-// Rule of thumb: the UI is black, white and greys. The only hue is `error`.
+// Rule of thumb: the UI is black, white and greys. The only hues are `error`
+// (also the "Secret" meeting badge) and `warning` (amber meeting-type badge).
 // Status is never shown by colour alone: always an icon and/or a word.
 //
 // ACCENT SLOT
@@ -30,6 +31,7 @@ class DaColors extends ThemeExtension<DaColors> {
     required this.primary,
     required this.onPrimary,
     required this.error,
+    required this.warning,
     required this.focus,
     required this.scrim,
   });
@@ -65,8 +67,11 @@ class DaColors extends ThemeExtension<DaColors> {
   /// Text and icons on `primary`.
   final Color onPrimary;
 
-  /// Errors, validation, "Blocked". The only colour with a hue.
+  /// Errors, validation, "Blocked", the "Secret" meeting badge.
   final Color error;
+
+  /// Amber. Meeting-type badge for meetings that aren't secret.
+  final Color warning;
 
   /// ACCENT SLOT. Keyboard focus ring (2 px).
   final Color focus;
@@ -86,6 +91,7 @@ class DaColors extends ThemeExtension<DaColors> {
     primary: Color(0xFF171717),
     onPrimary: Color(0xFFFFFFFF),
     error: Color(0xFFB3261E),
+    warning: Color(0xFF8F5500),
     focus: Color(0xFF171717),
     scrim: Color(0x66141414),
   );
@@ -104,6 +110,7 @@ class DaColors extends ThemeExtension<DaColors> {
     primary: Color(0xFFE4E4E7),
     onPrimary: Color(0xFF1E1E20),
     error: Color(0xFFF2948C),
+    warning: Color(0xFFF2C46D),
     focus: Color(0xFFE4E4E7),
     scrim: Color(0x8C000000),
   );
@@ -130,6 +137,7 @@ class DaColors extends ThemeExtension<DaColors> {
     Color? primary,
     Color? onPrimary,
     Color? error,
+    Color? warning,
     Color? focus,
     Color? scrim,
   }) {
@@ -145,6 +153,7 @@ class DaColors extends ThemeExtension<DaColors> {
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
       error: error ?? this.error,
+      warning: warning ?? this.warning,
       focus: focus ?? this.focus,
       scrim: scrim ?? this.scrim,
     );
@@ -165,6 +174,7 @@ class DaColors extends ThemeExtension<DaColors> {
       primary: Color.lerp(primary, other.primary, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       error: Color.lerp(error, other.error, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
       focus: Color.lerp(focus, other.focus, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
     );
