@@ -24,6 +24,7 @@ class _NavDef {
 const _nav = [
   _NavDef(Destination.chat, Icons.chat_bubble_outline_rounded, 'Chat with K'),
   _NavDef(Destination.meetings, Icons.videocam_outlined, 'Meetings', count: 2),
+  _NavDef(Destination.acronyms, Icons.translate_rounded, 'Acronyms'),
   _NavDef(Destination.customization, Icons.tune_rounded, 'Customization'),
   _NavDef(Destination.insights, Icons.bar_chart_rounded, 'Data Insights'),
 ];
@@ -110,6 +111,14 @@ class _DaShellState extends State<DaShell> {
   }
 }
 
+/// Icon buttons in the sidebar: 44 px (the touch-target rule) without the
+/// extra 48 px tap padding, so they fit the 72 px collapsed sidebar.
+final _sidebarIconStyle = IconButton.styleFrom(
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  minimumSize: const Size.square(44),
+  fixedSize: const Size.square(44),
+);
+
 class _Sidebar extends StatelessWidget {
   const _Sidebar({required this.collapsed, this.inDrawer = false});
   final bool collapsed;
@@ -137,6 +146,7 @@ class _Sidebar extends StatelessWidget {
                 ),
               if (!inDrawer)
                 IconButton(
+                  style: _sidebarIconStyle,
                   tooltip: collapsed ? 'Expand sidebar' : 'Collapse sidebar',
                   onPressed: app.toggleSidebar,
                   icon: const Icon(Icons.view_sidebar_outlined, size: 18),
@@ -144,6 +154,10 @@ class _Sidebar extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: DaSpace.s5),
+          // Capture meeting: always one click away, on every screen.
+          _CaptureButton(collapsed: collapsed, inDrawer: inDrawer),
+          // Divider: the button is an action, not a destination.
+          Divider(height: DaSpace.s8, thickness: 1, color: c.borderSubtle),
           for (final n in _nav)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -162,6 +176,48 @@ class _Sidebar extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// Neutral "Capture meeting" button at the top of the sidebar. Icon only
+/// (with tooltip) when the sidebar is collapsed.
+class _CaptureButton extends StatelessWidget {
+  const _CaptureButton({required this.collapsed, required this.inDrawer});
+  final bool collapsed;
+  final bool inDrawer;
+
+  void _capture(BuildContext context) {
+    // Use the navigator's context: the drawer (and this widget) goes away
+    // when it closes, but the dialog and toast still need a context.
+    final stable = Navigator.of(context).context;
+    if (inDrawer) Navigator.of(context).pop();
+    captureMeeting(stable);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    const icon = Icon(Icons.radio_button_checked_rounded, size: 18);
+    // Neutral secondary style (outlined, same colours as the navigation), so
+    // it reads as an action that's always there, not as a destination.
+    if (collapsed) {
+      return Tooltip(
+        message: 'Capture meeting',
+        waitDuration: const Duration(milliseconds: 300),
+        child: Center(
+          child: IconButton.outlined(
+            style: _sidebarIconStyle.merge(IconButton.styleFrom(
+              backgroundColor: c.bgRaised,
+              foregroundColor: c.textPrimary,
+              side: BorderSide(color: c.borderControl),
+            )),
+            onPressed: () => _capture(context),
+            icon: icon,
+          ),
+        ),
+      );
+    }
+    return OutlinedButton.icon(onPressed: () => _capture(context), icon: icon, label: const Text('Capture meeting'));
   }
 }
 

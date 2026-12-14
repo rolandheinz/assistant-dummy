@@ -97,6 +97,9 @@ a{color:inherit}
 .nav-item:hover{background:var(--bg-sunken);color:var(--text-primary)}
 .nav-item[aria-current="page"]{background:var(--bg-sunken);color:var(--text-primary);font-weight:600}
 .nav-item .count{margin-left:auto}
+.side-capture{width:100%}
+.side-sep{border:0;border-top:1px solid var(--border-subtle);margin:-4px 0}
+.app.collapsed .side-capture{padding:0}
 .profile{margin-top:auto;position:relative}
 .profile-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--border-subtle);border-radius:var(--r-lg);background:none;cursor:pointer;text-align:left}
 .profile-btn:hover{background:var(--bg-sunken)}
@@ -410,6 +413,7 @@ dialog::backdrop{background:var(--scrim)}
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 2h12v-4M9 8h6M9 12h4"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -426,9 +430,15 @@ dialog::backdrop{background:var(--scrim)}
       <a class="wordmark" href="#chat">Digital Assistant</a>
       <button class="btn btn-icon btn-quiet btn-sm collapse-btn" id="collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" data-tip="Collapse sidebar"><svg class="icon"><use href="#i-panel"/></svg></button>
     </div>
+    <!-- Capture meeting: on every screen. Neutral secondary button plus a
+         divider, so it reads as an action, not a navigation item. Icon only
+         when collapsed. -->
+    <button class="btn side-capture" data-open="dlg-capture" data-tip="Capture meeting" aria-label="Capture meeting"><svg class="icon"><use href="#i-rec"/></svg><span class="lbl">Capture meeting</span></button>
+    <hr class="side-sep">
     <nav class="nav">
       <a class="nav-item" href="#chat" data-nav="chat" data-tip="Chat with K"><svg class="icon"><use href="#i-chat"/></svg><span class="lbl">Chat with K</span></a>
       <a class="nav-item" href="#meetings" data-nav="meetings" data-tip="Meetings"><svg class="icon"><use href="#i-video"/></svg><span class="lbl">Meetings</span><span class="count">2</span><i class="dot" aria-hidden="true"></i></a>
+      <a class="nav-item" href="#acronyms" data-nav="acronyms" data-tip="Acronyms"><svg class="icon"><use href="#i-book"/></svg><span class="lbl">Acronyms</span></a>
       <a class="nav-item" href="#customization" data-nav="customization" data-tip="Customization"><svg class="icon"><use href="#i-sliders"/></svg><span class="lbl">Customization</span></a>
       <a class="nav-item" href="#insights" data-nav="insights" data-tip="Data Insights"><svg class="icon"><use href="#i-chart"/></svg><span class="lbl">Data Insights</span></a>
       <!-- ADD NAV ITEM:
@@ -736,7 +746,7 @@ dialog::backdrop{background:var(--scrim)}
 <section class="screen" id="preferences" data-title="Settings">
   <div class="page">
     <header class="head"><h1 class="t-title">Settings</h1></header>
-    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="st-profile">Profile</button><button role="tab" aria-selected="false" data-panel="st-notify">Notifications</button><button role="tab" aria-selected="false" data-panel="st-appearance">Appearance</button><button role="tab" aria-selected="false" data-panel="st-acronyms">Acronyms</button></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="st-profile">Profile</button><button role="tab" aria-selected="false" data-panel="st-notify">Notifications</button><button role="tab" aria-selected="false" data-panel="st-appearance">Appearance</button></div>
 
     <div class="tab-panel" id="st-profile">
       <section class="card" style="display:grid;gap:20px">
@@ -770,24 +780,30 @@ dialog::backdrop{background:var(--scrim)}
         </div>
       </section>
     </div>
+  </div>
+</section>
 
-    <!-- Acronyms: the user's own acronyms, grouped by acronym (one group = one
-         cluster) or as a table. Rendered by the script from localStorage
-         ("da-acronyms"); 12 examples on first visit. -->
-    <div class="tab-panel" id="st-acronyms" hidden>
-      <section class="card" style="display:grid;gap:16px">
-        <div class="card-head" style="margin:0;flex-wrap:wrap">
-          <div><h2 class="t-heading">Your acronyms</h2><p class="t-caption" id="acr-sub"></p></div>
-          <div class="actions"><button class="btn btn-quiet btn-sm" id="acr-examples">Load examples</button><button class="btn btn-primary btn-sm" data-acr-add=""><svg class="icon"><use href="#i-plus"/></svg>Add acronyms</button></div>
-        </div>
-        <div class="acr-tools" id="acr-tools">
-          <label class="search"><span class="sr">Search acronyms</span><svg class="icon"><use href="#i-search"/></svg><input type="search" id="acr-q" placeholder="Search acronyms"></label>
-          <label><span class="sr">Language</span><select id="acr-lang"></select></label>
-          <div class="seg" role="group" aria-label="View"><button aria-pressed="true" data-acr-view="grouped"><svg class="icon"><use href="#i-list"/></svg>Grouped</button><button aria-pressed="false" data-acr-view="table"><svg class="icon"><use href="#i-grid"/></svg>Table</button></div>
-        </div>
-        <div id="acr-body"></div>
-      </section>
-    </div>
+<!-- ======================================================
+     SCREEN: ACRONYMS (own page in the sidebar)
+     The user's own acronyms, grouped by acronym (one group = one cluster)
+     or as a table. Rendered by the script from localStorage ("da-acronyms");
+     12 examples on first visit.
+     ====================================================== -->
+<section class="screen" id="acronyms" data-title="Acronyms">
+  <div class="page">
+    <header class="head"><div><h1 class="t-title">Acronyms</h1><p class="t-caption" style="margin-top:4px">Teach K what your acronyms mean, so transcripts and recaps get them right</p></div></header>
+    <section class="card" style="display:grid;gap:16px">
+      <div class="card-head" style="margin:0;flex-wrap:wrap">
+        <div><h2 class="t-heading">Your acronyms</h2><p class="t-caption" id="acr-sub"></p></div>
+        <div class="actions"><button class="btn btn-quiet btn-sm" id="acr-examples">Load examples</button><button class="btn btn-primary btn-sm" data-acr-add=""><svg class="icon"><use href="#i-plus"/></svg>Add acronyms</button></div>
+      </div>
+      <div class="acr-tools" id="acr-tools">
+        <label class="search"><span class="sr">Search acronyms</span><svg class="icon"><use href="#i-search"/></svg><input type="search" id="acr-q" placeholder="Search acronyms"></label>
+        <label><span class="sr">Language</span><select id="acr-lang"></select></label>
+        <div class="seg" role="group" aria-label="View"><button aria-pressed="true" data-acr-view="grouped"><svg class="icon"><use href="#i-list"/></svg>Grouped</button><button aria-pressed="false" data-acr-view="table"><svg class="icon"><use href="#i-grid"/></svg>Table</button></div>
+      </div>
+      <div id="acr-body"></div>
+    </section>
   </div>
 </section>
 
@@ -1136,7 +1152,7 @@ dialog::backdrop{background:var(--scrim)}
 
   document.getElementById('stop-capture').onclick = () => { document.getElementById('live-meeting').hidden = true; showToast('Stopped. The recap will be ready in about 5 minutes'); };
 
-  /* ---------- Settings › Acronyms ----------
+  /* ---------- Acronyms page ----------
      Entries: { id, acronym, meaning, language, context, createdAt }.
      One acronym can have many entries; entries with the same key (case,
      spaces and dots ignored) form one group = one cluster. */
@@ -1293,7 +1309,7 @@ dialog::backdrop{background:var(--scrim)}
   document.getElementById('acr-q').addEventListener('input', e => { acrQ = e.target.value.trim(); renderAcr(); });
   document.getElementById('acr-lang').addEventListener('change', e => { acrLang = e.target.value; renderAcr(); });
   document.getElementById('acr-examples').onclick = () => { acr = acr.concat(SAMPLE_ACR.filter(s => !acr.some(a => a.id === s.id))); saveAcr(); showToast('Examples loaded'); };
-  document.getElementById('st-acronyms').addEventListener('click', e => {
+  document.getElementById('acronyms').addEventListener('click', e => {
     const add = e.target.closest('[data-acr-add]'); if(add){ openAcrAdd(add.dataset.acrAdd); return; }
     const ed = e.target.closest('[data-acr-edit]'); if(ed){ openAcrEdit(ed.dataset.acrEdit); return; }
     const del = e.target.closest('[data-acr-del]');

@@ -1,4 +1,4 @@
-// Settings → Acronyms: the user adds acronyms (several at once in one field)
+// Acronyms page (sidebar): the user adds acronyms (several at once in one field)
 // with a language and context, and browses everything they've provided,
 // either grouped by acronym (one group = one cluster) or as a table.
 
@@ -135,9 +135,10 @@ class _AcronymsSectionState extends State<AcronymsSection> {
         ),
       ),
       SizedBox(
-        width: 170,
+        width: 190,
         child: DropdownButtonFormField<String>(
           isExpanded: true,
+          style: DaType.body.copyWith(color: c.textPrimary),
           key: ValueKey(_language),
           initialValue: _language,
           items: [

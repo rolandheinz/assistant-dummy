@@ -8,7 +8,8 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 
 **Sidebar** (`DaShell`)
 - **Top:** the wordmark "Digital Assistant" with a collapse button to its right (tooltip "Collapse sidebar" / "Expand sidebar").
-- **Destinations:** Chat with K · Meetings (count badge) · Customization · Data Insights. The selected item has a sunken background and 600 weight.
+- **Capture meeting** directly below the wordmark, on every screen, so a meeting can always be captured. It's an action, not a destination: a neutral secondary (outlined) button, full width, with a divider between it and the destinations. Collapsed: icon only, with the tooltip "Capture meeting". In the phone drawer, the drawer closes and the dialog opens.
+- **Destinations:** Chat with K · Meetings (count badge) · Acronyms · Customization · Data Insights. The selected item has a sunken background and 600 weight.
 - **Collapsed (72 px):**
   - Icons only, each with a tooltip.
   - The count badge becomes a dot.
@@ -70,7 +71,8 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - Empty link: "Paste the meeting link to continue." Not a link: "This doesn't look like a link. Check it and try again."
   - Google Meet with another host: "Google Meet links start with meet.google.com."
   - Secret without password: "Enter the meeting password."
-- **On start:** the dialog closes, a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
+- **On start:** the dialog closes, the app goes to Chat with K (from any screen), a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
+- **Opened from:** the sidebar (every screen), the Chat header and the Meetings header.
 - In-person recording and uploading a recording were removed in 2.2.
 
 ## 3. Meetings · `#meetings` · `07-meetings.png`, `08-meetings-failed.png`
@@ -93,7 +95,15 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 
 **Delete recording** always opens a confirm dialog that says what's lost and that it can't be undone. Action items stay.
 
-## 4. Customization · `#customization` · `09-customization.png`
+## 4. Acronyms · `#acronyms` (sidebar)
+**Header:** "Acronyms", "Teach K what your acronyms mean, so transcripts and recaps get them right". The user's own acronyms, so K understands them in transcripts.
+- Each entry: acronym, meaning (optional), language (English, German, French, Spanish, Italian, Other), context (required), date added. One acronym can have many entries.
+- **Add acronyms** dialog: one text field for many at once, one per line or separated by commas/semicolons, meaning after "=" or ":" (e.g. `KW = Kalenderwoche, GTM`). Language and context apply to the whole batch. A preview shows a chip per acronym; ones already saved (same acronym, meaning and language) are dashed and skipped. Toast: "3 acronyms added · 1 already existed".
+- Browse: search (acronym, meaning, context), language filter (languages in use), and **Grouped** / **Table** view. Grouped = one group per acronym (case, spaces and dots ignored), with a count and "Add another meaning". This grouping is the cluster key for later server-side clustering.
+- Per entry: Edit (dialog for one entry) and Delete (immediate, toast with **Undo**).
+- 12 example entries on first visit; "Load examples" adds them back. Empty state when the list is empty.
+
+## 5. Customization · `#customization` · `09-customization.png`
 Tabs (no swipe):
 - **Assistant:**
   - Tone: Formal / Neutral / Friendly.
@@ -109,25 +119,21 @@ Tabs (no swipe):
   - Search, plus "Suggest a term".
   - Each entry shows term, meaning + context, language chip (EN/DE) and status (Approved / Waiting for review).
 
-## 5. Data Insights · `#insights` · `10-data-insights.png`
+## 6. Data Insights · `#insights` · `10-data-insights.png`
 - Range: Month / Quarter / Year. Export button.
 - Four stat cards: Meetings captured, Hours transcribed, Action items done, Time to recap.
 - Bar chart: meetings captured per week (accent colour, each bar labelled).
 - Two cards with horizontal bars: action items by status, and transcription status.
 
-## 6. Settings · `#preferences` (from the profile menu) · `11-settings.png`
+## 7. Settings · `#preferences` (from the profile menu) · `11-settings.png`
 Tabs:
 - **Profile:** avatar, display name, role, team, app language, "What you're working on" (helper: only K uses it). Save / Cancel.
 - **Notifications:** Recap ready, Action item reminders, Email digest. These are switches and apply immediately.
 - **Appearance:** System / Light / Dark. System is the default and follows the OS. (The profile menu shows only Light / Dark.)
-- **Acronyms:** the user's own acronyms, so K understands them in transcripts.
-  - Each entry: acronym, meaning (optional), language (English, German, French, Spanish, Italian, Other), context (required), date added. One acronym can have many entries.
-  - **Add acronyms** dialog: one text field for many at once, one per line or separated by commas/semicolons, meaning after "=" or ":" (e.g. `KW = Kalenderwoche, GTM`). Language and context apply to the whole batch. A preview shows a chip per acronym; ones already saved (same acronym, meaning and language) are dashed and skipped. Toast: "3 acronyms added · 1 already existed".
-  - Browse: search (acronym, meaning, context), language filter (languages in use), and **Grouped** / **Table** view. Grouped = one group per acronym (case, spaces and dots ignored), with a count and "Add another meaning". This grouping is the cluster key for later server-side clustering.
-  - Per entry: Edit (dialog for one entry) and Delete (immediate, toast with **Undo**).
-  - 12 example entries on first visit; "Load examples" adds them back. Empty state when the list is empty.
 
-## 7. Dialogs from the profile menu
+Acronyms used to be a tab here; since 2.3 they have their own page (section 4).
+
+## 8. Dialogs from the profile menu
 - **Golden meeting rules** (`05-golden-rules.png`), five numbered rules:
   1. Come prepared
   2. Start and end on time

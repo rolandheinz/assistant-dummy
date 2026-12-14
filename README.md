@@ -2,7 +2,7 @@
 
 The neutral web UI for the Digital Assistant ("K"). It covers the design system, all screens and their behaviour, and a Flutter starting point.
 
-**Version:** 2.2 · 7 Dec 2026 (runnable app, acronyms, capture types)
+**Version:** 2.3 · 14 Dec 2026 (Acronyms page, Capture meeting in the sidebar)
 
 ---
 
@@ -29,7 +29,7 @@ Sign in with any button: sign-in is simulated, there's no backend. Everything el
 | `The current Dart SDK version is …` / `material_ui` not found | Your Flutter is older than 3.50: `flutter upgrade` |
 | `No supported devices connected` | Use Chrome (`-d chrome`), or run `flutter devices` to see what's available |
 | `-d macos` fails | Needs Xcode (`xcode-select --install` + Xcode from the App Store). Chrome works without it |
-| Old acronyms or theme after an update | Data is stored per device and browser. Clear the site data, or use Settings → Acronyms → Delete |
+| Old acronyms or theme after an update | Data is stored per device and browser. Clear the site data, or delete entries on the Acronyms page |
 | Strange build errors after pulling | `flutter clean && flutter pub get` |
 
 Platforms in this repo: **web** (any OS) and **macOS**. For Windows, Linux, iOS or Android run `flutter create . --platforms=windows` (or `linux`, `ios`, `android`) once; the Dart code works unchanged.
@@ -74,8 +74,8 @@ lib/
   screens/
     chat_screen.dart       Chat with K + calendar panel
     meetings_screen.dart   recap + past meetings panel
-    other_screens.dart     Customization, Data Insights, Settings, Sign in
-    acronyms_section.dart  Settings → Acronyms: add many at once, grouped / table view
+    other_screens.dart     Acronyms, Customization, Data Insights, Settings, Sign in
+    acronyms_section.dart  Acronyms page content: add many at once, grouped / table view
   data/
     sample_data.dart       sample meetings + example acronyms (replace with your API)
     acronym.dart           acronym model + cluster key
@@ -116,7 +116,7 @@ reference/
 | `.msg-k`, `.msg-me`, `.msg-act`, `.composer` | `DaKMessage`, `DaUserMessage`, `DaActionLine`, `DaComposer` |
 | `.clock`, `.day`, `.ev`, `.now` | `DaClockHeader`, `DaDayLabel`, `DaMeetingTile`, `DaNowLine` |
 | Sidebar, profile menu | `DaShell` (private `_Sidebar`, `_ProfileMenu`), `AppearancePicker` |
-| Dialogs | `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `confirmDestructive` |
+| Dialogs | `captureMeeting` (dialog + start + go to Chat), `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `confirmDestructive` |
 | Toast | `showDaToast` |
 
 ## 5. What's not built yet (backend / product)
@@ -128,7 +128,7 @@ Every gap is marked `TODO` in the code.
 - **Calendar and meetings data.** `sample_data.dart` holds sample data. Past meetings need paging ("Show older meetings").
 - **Acronyms.** Stored on the device only (`AppState.acronyms`). Needs an API to sync them, and server-side clustering (today: grouped by `Acronym.clusterKey`).
 - **Send K / auto-join, vocabulary suggestions, settings saving, sign-in / SSO, support link.**
-- **Navigation.** It's state-based for now. Use `go_router` if you need deep links, and keep the five destinations.
+- **Navigation.** It's state-based for now. Use `go_router` if you need deep links, and keep the six destinations.
 - **Localisation.** All copy is English and lives in the widgets. Move it to ARB files when German is added.
 
 ## 6. Questions

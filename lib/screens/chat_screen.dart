@@ -104,7 +104,6 @@ class _ChatBodyState extends State<_ChatBody> {
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
-    final app = AppStateScope.of(context);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: DaLayout.chatMaxWidth),
@@ -135,12 +134,7 @@ class _ChatBodyState extends State<_ChatBody> {
                     if (!DaShell.panelDocked(context) && !compact)
                       OutlinedButton.icon(onPressed: () => DaShell.openPanel(context), icon: const Icon(Icons.calendar_today_outlined), label: const Text('Calendar')),
                     FilledButton.icon(
-                      onPressed: () async {
-                        final s = await showCaptureDialog(context);
-                        if (s == null || !context.mounted) return;
-                        app.startCapture(s);
-                        showDaToast(context, 'K is joining the meeting');
-                      },
+                      onPressed: () => captureMeeting(context),
                       icon: const Icon(Icons.radio_button_checked_rounded),
                       label: const Text('Capture meeting'),
                     ),

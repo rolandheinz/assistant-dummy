@@ -56,6 +56,18 @@ class DaDialog extends StatelessWidget {
 // Capture meeting
 // ---------------------------------------------------------------------------
 
+/// Opens the capture dialog and, if the user starts capturing, starts the
+/// live capture and goes to Chat, where the Now tile shows in the calendar.
+/// Used by the sidebar, Chat and Meetings.
+Future<void> captureMeeting(BuildContext context) async {
+  final app = AppStateScope.of(context);
+  final s = await showCaptureDialog(context);
+  if (s == null || !context.mounted) return;
+  app.startCapture(s);
+  app.goTo(Destination.chat);
+  showDaToast(context, 'K is joining the meeting');
+}
+
 /// Returns a [CaptureSession] when the user starts capturing, else null.
 Future<CaptureSession?> showCaptureDialog(BuildContext context) =>
     showDialog<CaptureSession>(context: context, builder: (_) => const _CaptureDialog());

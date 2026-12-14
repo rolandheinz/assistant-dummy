@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/acronym.dart';
 import 'data/sample_data.dart';
 
-enum Destination { chat, meetings, customization, insights, settings }
+enum Destination { chat, meetings, acronyms, customization, insights, settings }
 
 class CaptureSession {
   CaptureSession(this.title, this.type, {required this.link, this.password});

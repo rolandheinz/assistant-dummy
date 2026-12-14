@@ -390,10 +390,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: _Page(maxWidth: 960, children: [
         const DaPageHeader(title: 'Settings'),
         const SizedBox(height: DaSpace.s6),
-        _Tabs(labels: const ['Profile', 'Notifications', 'Appearance', 'Acronyms'], pages: [profile, notify, appearance, const AcronymsSection()]),
+        _Tabs(labels: const ['Profile', 'Notifications', 'Appearance'], pages: [profile, notify, appearance]),
       ]),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Acronyms (own page in the sidebar)
+// ---------------------------------------------------------------------------
+
+class AcronymsScreen extends StatelessWidget {
+  const AcronymsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const DaShell(
+        body: _Page(maxWidth: 960, children: [
+          DaPageHeader(title: 'Acronyms', caption: 'Teach K what your acronyms mean, so transcripts and recaps get them right'),
+          SizedBox(height: DaSpace.s6),
+          AcronymsSection(),
+        ]),
+      );
 }
 
 // ---------------------------------------------------------------------------

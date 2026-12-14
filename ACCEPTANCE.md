@@ -19,6 +19,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 
 ## Shell
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
+- [ ] **Capture meeting** is in the sidebar on every screen (icon + tooltip when collapsed, also in the phone drawer); starting a capture from any screen goes to Chat and shows the Now tile.
 - [ ] The profile menu contains Settings, Golden meeting rules, Help, Appearance (Light / Dark only) and Sign out.
 - [ ] Appearance defaults to **System**, follows OS changes live, and the choice survives a reload.
 - [ ] 760–1179 px: the right panel opens as a drawer from a header button. Below 760 px: top bar with left and right drawers.
@@ -37,6 +38,12 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Action items: checking one shows a toast, the row is struck through, and the chip changes to Done.
 - [ ] Delete recording asks for confirmation first.
 
+## Acronyms
+- [ ] Acronyms is its own page in the sidebar (between Meetings and Customization); Settings has no Acronyms tab.
+- [ ] Several acronyms can be added in one field (lines or commas, optional "= meaning"); language and context are required and apply to all; duplicates are skipped and counted in the toast.
+- [ ] Grouped view shows one group per acronym with all its meanings; Table view lists every entry; search and language filter work in both.
+- [ ] Edit and delete (with Undo) work, and the list survives a reload.
+
 ## Customization
 - [ ] "Announce recording" is on, disabled, and explains why.
 - [ ] Recap sections are checkboxes with a Save button. Switches are used only where changes apply immediately.
@@ -46,6 +53,3 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 
 ## Settings
 - [ ] Notification switches apply immediately. Profile changes save with the button and confirm with a toast.
-- [ ] Acronyms: several acronyms can be added in one field (lines or commas, optional "= meaning"); language and context are required and apply to all; duplicates are skipped and counted in the toast.
-- [ ] Acronyms: Grouped view shows one group per acronym with all its meanings; Table view lists every entry; search and language filter work in both.
-- [ ] Acronyms: edit and delete (with Undo) work, and the list survives a reload.

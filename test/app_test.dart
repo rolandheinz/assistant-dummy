@@ -55,16 +55,53 @@ void main() {
     });
   }
 
-  testWidgets('Settings → Acronyms shows the examples', (tester) async {
+  testWidgets('Acronyms page opens from the sidebar and shows the examples', (tester) async {
+    final state = await _freshState()..signIn();
+    await _pumpApp(tester, state);
+    await tester.tap(find.text('Acronyms'));
+    await tester.pumpAndSettle();
+    expect(state.destination, Destination.acronyms);
+    expect(find.text('Your acronyms'), findsOneWidget);
+    expect(find.text('Pressemitteilung'), findsOneWidget);
+  });
+
+  testWidgets('Settings no longer has an Acronyms tab', (tester) async {
     final state = await _freshState()
       ..signIn()
       ..goTo(Destination.settings);
     await _pumpApp(tester, state);
-    await tester.tap(find.text('Acronyms'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your acronyms'), findsOneWidget);
-    expect(find.text('Pressemitteilung'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'Acronyms'), findsNothing);
   });
+
+  for (final (name, size, collapse) in const [('desktop', Size(1440, 900), false), ('collapsed sidebar', Size(1440, 900), true), ('phone drawer', Size(390, 844), false)]) {
+    testWidgets('sidebar Capture meeting works ($name)', (tester) async {
+      final state = await _freshState()
+        ..signIn()
+        ..goTo(Destination.insights);
+      if (collapse) state.toggleSidebar();
+      await _pumpApp(tester, state, size: size);
+      if (name == 'phone drawer') {
+        await tester.tap(find.byTooltip('Open navigation menu'));
+        await tester.pumpAndSettle();
+      }
+      final button = collapse ? find.byIcon(Icons.radio_button_checked_rounded) : find.widgetWithText(OutlinedButton, 'Capture meeting');
+      await tester.tap(button.first);
+      await tester.pumpAndSettle();
+      expect(find.text('Capture a meeting'), findsOneWidget);
+
+      final dialog = find.byType(Dialog);
+      final fields = find.descendant(of: dialog, matching: find.byType(TextField));
+      await tester.enterText(fields.at(0), 'Client call');
+      await tester.enterText(fields.at(1), 'meet.google.com/abc-defg-hij');
+      await tester.tap(find.text('Start capturing'));
+      // Not pumpAndSettle: the live "Recording" dot pulses forever.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(state.liveCapture?.title, 'Client call');
+      expect(state.destination, Destination.chat);
+      expect(find.text('K is joining the meeting'), findsOneWidget);
+    });
+  }
 
   testWidgets('dialogs fit on a phone', (tester) async {
     final state = await _freshState()..signIn();

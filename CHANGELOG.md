@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3 · 14 Dec 2026: Acronyms page, Capture meeting in the sidebar
+- **Capture meeting in the sidebar** on every screen (icon with tooltip when collapsed, also in the phone drawer). Neutral outlined button with a divider below, so it reads as an action, not a navigation item. Starting a capture from any screen goes to Chat, where the Now tile shows. Flutter: one shared `captureMeeting()` for sidebar, Chat and Meetings.
+- **Acronyms is its own page** in the sidebar (between Meetings and Customization) instead of a tab in Settings. Same features: add many at once, grouped / table view, search, language filter, edit, delete with Undo.
+- Fixed: on touch devices (e.g. iPad) the collapse button overflowed the collapsed sidebar by 1 px. Sidebar icon buttons are now 44 px.
+- Fixed: the language filter on the Acronyms page showed only "All" in a larger font.
+- Tests: Acronyms page, no Acronyms tab in Settings, sidebar capture on desktop, collapsed and in the phone drawer.
+
 ## 2.2 · 7 Dec 2026: runnable Flutter app, acronyms, capture types
 **Runs out of the box.** Clone, `flutter pub get`, `flutter run -d chrome`. See *Quick start* in the README.
 - Real Flutter project (web + macOS), Flutter 3.50+. Imports use `package:material_ui` (Material moved out of the SDK in 3.47).

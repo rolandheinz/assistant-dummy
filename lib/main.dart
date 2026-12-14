@@ -35,10 +35,11 @@ class DigitalAssistantApp extends StatelessWidget {
   }
 
   // Simple state-based navigation for the prototype. Swap for go_router if you
-  // need deep links; keep the same five destinations.
+  // need deep links; keep the same six destinations.
   Widget _screenFor(Destination d) => switch (d) {
         Destination.chat => const ChatScreen(),
         Destination.meetings => const MeetingsScreen(),
+        Destination.acronyms => const AcronymsScreen(),
         Destination.customization => const CustomizationScreen(),
         Destination.insights => const InsightsScreen(),
         Destination.settings => const SettingsScreen(),

@@ -3,7 +3,6 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app_state.dart';
 import '../data/sample_data.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_calendar.dart';
@@ -41,7 +40,6 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       ),
       body: Builder(builder: (context) {
         final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
-        final app = AppStateScope.of(context);
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(compact ? DaSpace.s4 : DaSpace.s10, DaSpace.s8, compact ? DaSpace.s4 : DaSpace.s10, DaSpace.s12),
           child: Center(
@@ -55,12 +53,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                     if (!DaShell.panelDocked(context) && !compact)
                       OutlinedButton.icon(onPressed: () => DaShell.openPanel(context), icon: const Icon(Icons.calendar_today_outlined), label: const Text('Past meetings')),
                     OutlinedButton.icon(
-                      onPressed: () async {
-                        final s = await showCaptureDialog(context);
-                        if (s == null || !context.mounted) return;
-                        app.startCapture(s);
-                        showDaToast(context, 'K is joining the meeting');
-                      },
+                      onPressed: () => captureMeeting(context),
                       icon: const Icon(Icons.radio_button_checked_rounded),
                       label: const Text('Capture meeting'),
                     ),
