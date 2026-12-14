@@ -58,8 +58,11 @@ DateTime _t(int dayOffset, int h, int m) {
   return DateTime(now.year, now.month, now.day + dayOffset, h, m);
 }
 
-/// Today's and tomorrow's calendar (right panel on Chat with K).
-final List<Meeting> upcomingMeetings = [
+// The sample lists are getters, not top-level finals: hot reload doesn't
+// re-run top-level initialisers, so edits here would need a full restart.
+
+/// Today's and tomorrow's calendar (right panel on Chat).
+List<Meeting> get upcomingMeetings => [
   Meeting(id: 'm1', title: 'Weekly sync', start: _t(0, 9, 30), end: _t(0, 10, 15), where: 'Video call', people: 5, status: MeetingStatus.transcribed),
   Meeting(id: 'm2', title: '1:1 with Jonas', start: _t(0, 11, 0), end: _t(0, 11, 30), where: 'In person', people: 2, status: MeetingStatus.processing),
   Meeting(id: 'u1', title: 'Design review', start: _t(0, 14, 0), end: _t(0, 15, 0), where: 'Video call', people: 4, status: MeetingStatus.kJoins),
@@ -70,7 +73,7 @@ final List<Meeting> upcomingMeetings = [
 ];
 
 /// Past meetings (right panel on Meetings).
-final List<Meeting> pastMeetings = [
+List<Meeting> get pastMeetings => [
   Meeting(
     id: 'm1', title: 'Weekly sync', start: _t(0, 9, 30), end: _t(0, 10, 15), where: 'Video call', people: 5,
     status: MeetingStatus.transcribed,
@@ -93,6 +96,9 @@ final List<Meeting> pastMeetings = [
   Meeting(id: 'm4', title: 'Coffee chat', start: _t(-4, 10, 0), end: _t(-4, 10, 20), where: 'In person', status: MeetingStatus.notRecorded, dayLabel: 'Thu 3 Dec'),
 ];
 
+/// Shared, mutable prototype state: ticking an item in Meetings changes K's
+/// answers in Chat. So this stays a final list; edits to it need a full
+/// restart (Shift+R), not just a hot reload.
 final List<ActionItem> actionItems = [
   ActionItem('Send the revised pricing deck', 'MK', 'Today, 17:00', label: 'Due today', dueToday: true),
   ActionItem('Share the Q4 roadmap draft', 'MK', 'Fri 11 Dec'),
@@ -105,7 +111,7 @@ final List<ActionItem> actionItems = [
 // "Load examples". Note the clusters: PM, KW and ARR have several meanings.
 // ---------------------------------------------------------------------------
 
-final sampleAcronyms = [
+List<Acronym> get sampleAcronyms => [
   for (final (i, (acronym, meaning, lang, ctx)) in const <(String, String, String, String)>[
     ('ARR', 'Annual recurring revenue', 'en', 'Finance and sales reporting'),
     ('ARR', 'Accounts receivable reconciliation', 'en', 'Accounting, month-end close'),

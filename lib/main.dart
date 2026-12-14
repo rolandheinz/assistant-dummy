@@ -1,9 +1,12 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'screens/acronyms_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/meetings_screen.dart';
 import 'screens/other_screens.dart';
+import 'theme/da_forui_theme.dart';
 import 'theme/da_theme.dart';
 
 Future<void> main() async {
@@ -28,6 +31,16 @@ class DigitalAssistantApp extends StatelessWidget {
           theme: DaTheme.light(),
           darkTheme: DaTheme.dark(),
           themeMode: state.themeMode, // System (default) / Light / Dark
+          localizationsDelegates: FLocalizations.localizationsDelegates,
+          // The UI copy is English only, so Forui's own strings (e.g. "Password",
+          // "Show password") stay English too, whatever the device language.
+          supportedLocales: const [Locale('en')],
+          // Forui widgets read FTheme, built from the same tokens as the
+          // Material theme above. FToaster hosts toasts, FTooltipGroup lets
+          // neighbouring tooltips open instantly after the first one.
+          builder: (context, child) => DaForuiScope(
+            child: FToaster(child: FTooltipGroup(child: child!)),
+          ),
           home: state.signedIn ? _screenFor(state.destination) : const SignInScreen(),
         ),
       ),

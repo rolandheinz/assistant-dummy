@@ -6,6 +6,7 @@
 //   760–1179   : sidebar | content; right panel opens as an end drawer
 //   <  760     : app bar (menu · wordmark · calendar) + drawers; one column
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -21,12 +22,13 @@ class _NavDef {
   final int? count;
 }
 
+// Sidebar order. Add new destinations above Your K, which stays last.
 const _nav = [
-  _NavDef(Destination.chat, Icons.chat_bubble_outline_rounded, 'Chat with K'),
+  _NavDef(Destination.chat, Icons.chat_bubble_outline_rounded, 'Chat'),
   _NavDef(Destination.meetings, Icons.videocam_outlined, 'Meetings', count: 2),
   _NavDef(Destination.acronyms, Icons.translate_rounded, 'Acronyms'),
-  _NavDef(Destination.customization, Icons.tune_rounded, 'Customization'),
   _NavDef(Destination.insights, Icons.bar_chart_rounded, 'Data Insights'),
+  _NavDef(Destination.customization, Icons.tune_rounded, 'Your K'),
 ];
 
 /// Wraps a screen with the sidebar and (optionally) a right panel.
@@ -47,6 +49,21 @@ class DaShell extends StatefulWidget {
   /// True when the panel is docked (no need for a "Calendar" button).
   static bool panelDocked(BuildContext context) => MediaQuery.sizeOf(context).width >= DaLayout.breakpointPanel;
 
+  /// Header button that opens the right panel ("Calendar" / "Past meetings")
+  /// on tablets. Null when the panel is docked (desktop) or on phones, where
+  /// the top bar has its own button.
+  static Widget? panelButton(BuildContext context) {
+    final shell = context.findAncestorWidgetOfExactType<DaShell>();
+    if (shell?.panel == null || panelDocked(context) || DaLayout.isCompact(context)) return null;
+    return FButton(
+      variant: .outline,
+      mainAxisSize: .min,
+      onPress: () => openPanel(context),
+      prefix: const Icon(Icons.calendar_today_outlined),
+      child: Text(shell!.panelLabel),
+    );
+  }
+
   @override
   State<DaShell> createState() => _DaShellState();
 }
@@ -57,7 +74,7 @@ class _DaShellState extends State<DaShell> {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final compact = w < DaLayout.breakpointCompact;
+    final compact = DaLayout.isCompact(context);
     final docked = w >= DaLayout.breakpointPanel;
     final c = DaColors.of(context);
     final app = AppStateScope.of(context);
@@ -78,11 +95,12 @@ class _DaShellState extends State<DaShell> {
           centerTitle: true,
           actions: [
             if (widget.panel != null)
-              IconButton(
+              DaIconButton(
+                icon: Icons.calendar_today_outlined,
                 tooltip: 'Show ${widget.panelLabel.toLowerCase()}',
-                icon: const Icon(Icons.calendar_today_outlined),
-                onPressed: () => _scaffold.currentState?.openEndDrawer(),
+                onPress: () => _scaffold.currentState?.openEndDrawer(),
               ),
+            const SizedBox(width: DaSpace.s2),
           ],
           shape: Border(bottom: BorderSide(color: c.borderSubtle)),
         ),
@@ -111,14 +129,6 @@ class _DaShellState extends State<DaShell> {
   }
 }
 
-/// Icon buttons in the sidebar: 44 px (the touch-target rule) without the
-/// extra 48 px tap padding, so they fit the 72 px collapsed sidebar.
-final _sidebarIconStyle = IconButton.styleFrom(
-  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-  minimumSize: const Size.square(44),
-  fixedSize: const Size.square(44),
-);
-
 class _Sidebar extends StatelessWidget {
   const _Sidebar({required this.collapsed, this.inDrawer = false});
   final bool collapsed;
@@ -145,11 +155,10 @@ class _Sidebar extends StatelessWidget {
                   ),
                 ),
               if (!inDrawer)
-                IconButton(
-                  style: _sidebarIconStyle,
+                DaIconButton(
+                  icon: Icons.view_sidebar_outlined,
                   tooltip: collapsed ? 'Expand sidebar' : 'Collapse sidebar',
-                  onPressed: app.toggleSidebar,
-                  icon: const Icon(Icons.view_sidebar_outlined, size: 18),
+                  onPress: app.toggleSidebar,
                 ),
             ]),
           ),
@@ -157,7 +166,7 @@ class _Sidebar extends StatelessWidget {
           // Capture meeting: always one click away, on every screen.
           _CaptureButton(collapsed: collapsed, inDrawer: inDrawer),
           // Divider: the button is an action, not a destination.
-          Divider(height: DaSpace.s8, thickness: 1, color: c.borderSubtle),
+          const FDivider(style: .delta(padding: .value(EdgeInsets.symmetric(vertical: DaSpace.s4)))),
           for (final n in _nav)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -196,31 +205,26 @@ class _CaptureButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = DaColors.of(context);
-    const icon = Icon(Icons.radio_button_checked_rounded, size: 18);
-    // Neutral secondary style (outlined, same colours as the navigation), so
-    // it reads as an action that's always there, not as a destination.
+    const icon = Icons.radio_button_checked_rounded;
+    // Neutral outline button, so it reads as an action that's always there,
+    // not as a destination.
     if (collapsed) {
-      return Tooltip(
-        message: 'Capture meeting',
-        waitDuration: const Duration(milliseconds: 300),
-        child: Center(
-          child: IconButton.outlined(
-            style: _sidebarIconStyle.merge(IconButton.styleFrom(
-              backgroundColor: c.bgRaised,
-              foregroundColor: c.textPrimary,
-              side: BorderSide(color: c.borderControl),
-            )),
-            onPressed: () => _capture(context),
-            icon: icon,
-          ),
-        ),
+      return Center(
+        child: DaIconButton(icon: icon, tooltip: 'Capture meeting', variant: .outline, onPress: () => _capture(context)),
       );
     }
-    return OutlinedButton.icon(onPressed: () => _capture(context), icon: icon, label: const Text('Capture meeting'));
+    return FButton(
+      variant: .outline,
+      onPress: () => _capture(context),
+      prefix: const Icon(icon),
+      // Flexible: Forui lays the label out in a plain Row, so let it ellipsize.
+      child: const Flexible(child: Text('Capture meeting', overflow: TextOverflow.ellipsis)),
+    );
   }
 }
 
+/// Navigation entry. Expanded: Forui [FSidebarItem] with an optional count.
+/// Collapsed: icon button with a tooltip and a dot for new items.
 class _NavItem extends StatelessWidget {
   const _NavItem({required this.def, required this.collapsed, required this.selected, required this.onTap});
   final _NavDef def;
@@ -231,58 +235,42 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    final fg = selected ? c.textPrimary : c.textMuted;
-    final item = Material(
-      color: selected ? c.bgSunken : Colors.transparent,
-      borderRadius: DaRadius.mdAll,
-      child: InkWell(
-        borderRadius: DaRadius.mdAll,
-        hoverColor: c.bgSunken,
-        onTap: onTap,
-        child: SizedBox(
-          height: DaLayout.navItemHeight,
-          child: collapsed
-              ? Stack(alignment: Alignment.center, children: [
-                  Icon(def.icon, size: 18, color: fg),
-                  if (def.count != null)
-                    Positioned(
-                      top: 8,
-                      right: 12,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle, border: Border.all(color: c.bgRaised, width: 2)),
-                      ),
-                    ),
-                ])
-              : Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: DaSpace.s3),
-                  child: Row(children: [
-                    Icon(def.icon, size: 18, color: fg),
-                    const SizedBox(width: DaSpace.s3),
-                    Expanded(
-                      child: Text(def.label,
-                          overflow: TextOverflow.ellipsis,
-                          style: DaType.bodyStrong.copyWith(color: fg, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
-                    ),
-                    if (def.count != null) DaCount(def.count!),
-                  ]),
-                ),
-        ),
-      ),
-    );
-    final labelled = Semantics(
-      selected: selected,
-      button: true,
-      label: def.count != null ? '${def.label}, ${def.count} new' : def.label,
-      excludeSemantics: true,
-      child: item,
-    );
-    return collapsed ? Tooltip(message: def.label, waitDuration: const Duration(milliseconds: 300), child: labelled) : labelled;
+    final label = def.count != null ? '${def.label}, ${def.count} new' : def.label;
+    final Widget item;
+    if (collapsed) {
+      item = Stack(alignment: Alignment.center, children: [
+        DaIconButton(icon: def.icon, tooltip: def.label, selected: selected, onPress: onTap),
+        if (def.count != null)
+          Positioned(
+            top: 6,
+            right: 6,
+            child: IgnorePointer(
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle, border: Border.all(color: c.bgRaised, width: 2)),
+              ),
+            ),
+          ),
+      ]);
+    } else {
+      item = FSidebarItem(
+        icon: Icon(def.icon),
+        label: Row(children: [
+          Expanded(child: Text(def.label, overflow: TextOverflow.ellipsis)),
+          if (def.count != null) DaCount(def.count!),
+        ]),
+        selected: selected,
+        onPress: onTap,
+      );
+    }
+    return Semantics(selected: selected, button: true, label: label, excludeSemantics: true, child: item);
   }
 }
 
 /// Profile menu: Settings · Golden meeting rules · Help · Appearance · Sign out.
+/// Forui [FPopover] with [FItem] rows (it also holds the appearance picker,
+/// which a plain menu can't).
 class _ProfileMenu extends StatelessWidget {
   const _ProfileMenu({required this.collapsed});
   final bool collapsed;
@@ -291,69 +279,86 @@ class _ProfileMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppStateScope.of(context);
     final c = DaColors.of(context);
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 6),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(c.bgRaised),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: DaRadius.mdAll, side: BorderSide(color: c.borderSubtle))),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
-      ),
-      menuChildren: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-          child: Row(children: [
-            const DaInitials('MK'),
-            const SizedBox(width: DaSpace.s3),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Mara Köhler', style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary)),
-              Text('mara@company.com', style: DaType.caption.copyWith(color: c.textMuted)),
-            ]),
-          ]),
-        ),
-        const Divider(),
-        MenuItemButton(leadingIcon: const Icon(Icons.settings_outlined, size: 18), onPressed: () => app.goTo(Destination.settings), child: const Text('Settings')),
-        MenuItemButton(leadingIcon: const Icon(Icons.star_outline_rounded, size: 18), onPressed: () => showGoldenRulesDialog(context), child: const Text('Golden meeting rules')),
-        MenuItemButton(leadingIcon: const Icon(Icons.help_outline_rounded, size: 18), onPressed: () => showHelpDialog(context), child: const Text('Help')),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const DaLabel('Appearance'),
-            const SizedBox(height: DaSpace.s2),
-            const SizedBox(width: 256, child: AppearancePicker(includeSystem: false)),
-          ]),
-        ),
-        const Divider(),
-        MenuItemButton(leadingIcon: const Icon(Icons.logout_rounded, size: 18), onPressed: app.signOut, child: const Text('Sign out')),
-      ],
-      builder: (context, controller, _) {
-        void toggle() => controller.isOpen ? controller.close() : controller.open();
-        if (collapsed) {
-          return Tooltip(
-            message: 'Mara Köhler',
-            child: Center(child: InkWell(customBorder: const CircleBorder(), onTap: toggle, child: const DaInitials('MK'))),
-          );
+    final name = Text('Mara Köhler', overflow: TextOverflow.ellipsis, style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary));
+    return FPopover(
+      popoverAnchor: Alignment.bottomLeft,
+      childAnchor: Alignment.topLeft,
+      semanticsLabel: 'Profile menu',
+      popoverBuilder: (context, controller) {
+        void run(VoidCallback action) {
+          controller.hide();
+          action();
         }
-        return Material(
-          color: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: DaRadius.lgAll, side: BorderSide(color: c.borderSubtle)),
-          child: InkWell(
-            borderRadius: DaRadius.lgAll,
-            onTap: toggle,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
+
+        return SizedBox(
+          width: 280,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DaSpace.s4, DaSpace.s3, DaSpace.s4, DaSpace.s3),
               child: Row(children: [
                 const DaInitials('MK'),
                 const SizedBox(width: DaSpace.s3),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Mara Köhler', overflow: TextOverflow.ellipsis, style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary)),
-                    Text('Product manager', overflow: TextOverflow.ellipsis, style: DaType.caption.copyWith(color: c.textMuted)),
+                    name,
+                    Text('mara@company.com', overflow: TextOverflow.ellipsis, style: DaType.caption.copyWith(color: c.textMuted)),
                   ]),
                 ),
-                Icon(Icons.more_horiz_rounded, size: 18, color: c.textMuted),
               ]),
             ),
+            const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
+            FItemGroup(children: [
+              FItem(prefix: const Icon(Icons.settings_outlined), title: const Text('Settings'), onPress: () => run(() => app.goTo(Destination.settings))),
+              FItem(prefix: const Icon(Icons.star_outline_rounded), title: const Text('Golden meeting rules'), onPress: () => run(() => showGoldenRulesDialog(context))),
+              FItem(prefix: const Icon(Icons.help_outline_rounded), title: const Text('Help'), onPress: () => run(() => showHelpDialog(context))),
+            ]),
+            const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(DaSpace.s4, DaSpace.s3, DaSpace.s4, DaSpace.s3),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                DaLabel('Appearance'),
+                SizedBox(height: DaSpace.s2),
+                AppearancePicker(includeSystem: false),
+              ]),
+            ),
+            const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
+            FItemGroup(children: [
+              FItem(prefix: const Icon(Icons.logout_rounded), title: const Text('Sign out'), onPress: () => run(app.signOut)),
+            ]),
+          ]),
+        );
+      },
+      builder: (context, controller, _) {
+        if (collapsed) {
+          return Center(
+            child: FTooltip(
+              tipBuilder: (_, _) => const Text('Mara Köhler'),
+              child: FButton.raw(
+                variant: .ghost,
+                semanticsLabel: 'Mara Köhler, profile menu',
+                onPress: controller.toggle,
+                child: const Padding(padding: EdgeInsets.all(6), child: DaInitials('MK')),
+              ),
+            ),
+          );
+        }
+        return FButton.raw(
+          variant: .outline,
+          semanticsLabel: 'Mara Köhler, profile menu',
+          onPress: controller.toggle,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(children: [
+              const DaInitials('MK'),
+              const SizedBox(width: DaSpace.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  name,
+                  Text('Product manager', overflow: TextOverflow.ellipsis, style: DaType.caption.copyWith(color: c.textMuted)),
+                ]),
+              ),
+              Icon(Icons.more_horiz_rounded, size: 18, color: c.textMuted),
+            ]),
           ),
         );
       },
@@ -375,18 +380,14 @@ class AppearancePicker extends StatelessWidget {
     if (!includeSystem && selected == ThemeMode.system) {
       selected = Theme.of(context).brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
     }
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<ThemeMode>(
-        showSelectedIcon: false,
-        segments: [
-          if (includeSystem) const ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.desktop_windows_outlined, size: 16), label: Text('System')),
-          const ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined, size: 16), label: Text('Light')),
-          const ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined, size: 16), label: Text('Dark')),
-        ],
-        selected: {selected},
-        onSelectionChanged: (s) => app.themeMode = s.first,
-      ),
+    return DaSegmented<ThemeMode>(
+      options: [
+        if (includeSystem) (ThemeMode.system, 'System', Icons.desktop_windows_outlined),
+        (ThemeMode.light, 'Light', Icons.light_mode_outlined),
+        (ThemeMode.dark, 'Dark', Icons.dark_mode_outlined),
+      ],
+      value: selected,
+      onChanged: (m) => app.themeMode = m,
     );
   }
 }

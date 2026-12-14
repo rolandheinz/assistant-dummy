@@ -1,6 +1,9 @@
-// Chat with K pieces: message bubbles, typing indicator, action line, composer.
+// Chat pieces: message bubbles, typing indicator, action line, composer.
 // HTML reference: "Chat with K" in the component sheet.
 
+import 'dart:async';
+
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -137,8 +140,19 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
 
 /// Composer: Enter sends, Shift+Enter adds a line.  (HTML: .composer)
 class DaComposer extends StatefulWidget {
-  const DaComposer({super.key, required this.onSend});
+  const DaComposer({
+    super.key,
+    required this.onSend,
+    this.hint = 'Message K…',
+    this.note = 'K only uses your meetings and action items. Answers can be wrong, so check important details.',
+    this.autofocus = false,
+  });
   final ValueChanged<String> onSend;
+  final String hint;
+
+  /// Small print below the field. Null hides it.
+  final String? note;
+  final bool autofocus;
 
   @override
   State<DaComposer> createState() => _DaComposerState();
@@ -167,57 +181,28 @@ class _DaComposerState extends State<DaComposer> {
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ListenableBuilder(
-        listenable: _focus,
-        builder: (context, child) => Container(
-          padding: const EdgeInsets.all(DaSpace.s2),
-          decoration: BoxDecoration(
-            color: c.bgRaised,
-            borderRadius: DaRadius.lgAll,
-            border: Border.all(color: _focus.hasFocus ? c.focus : c.borderControl, width: _focus.hasFocus ? 2 : 1),
-            boxShadow: DaShadow.level1(Theme.of(context).brightness),
+      // Enter sends, Shift+Enter adds a line.
+      CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.enter): _send},
+        child: FTextField(
+          control: .managed(controller: _controller),
+          focusNode: _focus,
+          hint: widget.hint,
+          autofocus: widget.autofocus,
+          minLines: 1,
+          maxLines: 6,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          suffixBuilder: (context, style, variants) => Padding(
+            padding: const EdgeInsets.all(DaSpace.s1),
+            child: DaIconButton(icon: Icons.send_rounded, tooltip: 'Send', variant: .primary, onPress: _send),
           ),
-          child: child,
         ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(
-            child: CallbackShortcuts(
-              bindings: {const SingleActivator(LogicalKeyboardKey.enter): _send},
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                minLines: 1,
-                maxLines: 6,
-                textInputAction: TextInputAction.newline,
-                style: DaType.body.copyWith(color: c.textPrimary),
-                decoration: const InputDecoration(
-                  hintText: 'Message K…',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: DaSpace.s2),
-          IconButton.filled(
-            onPressed: _send,
-            tooltip: 'Send',
-            icon: const Icon(Icons.send_rounded, size: 18),
-            style: IconButton.styleFrom(
-              backgroundColor: c.primary,
-              foregroundColor: c.onPrimary,
-              shape: RoundedRectangleBorder(borderRadius: DaRadius.mdAll),
-              minimumSize: const Size(40, 40),
-            ),
-          ),
-        ]),
       ),
-      const SizedBox(height: 6),
-      Text('K only uses your meetings and action items. Answers can be wrong, so check important details.',
-          textAlign: TextAlign.center, style: DaType.caption.copyWith(color: c.textMuted)),
+      if (widget.note case final note?) ...[
+        const SizedBox(height: 6),
+        Text(note, textAlign: TextAlign.center, style: DaType.caption.copyWith(color: c.textMuted)),
+      ],
     ]);
   }
 }
@@ -229,5 +214,128 @@ class DaSuggestionChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ActionChip(label: Text(label), onPressed: onTap);
+  Widget build(BuildContext context) =>
+      FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onTap, child: Text(label));
+}
+
+/// K's reply to a question: the answer, and optionally an action K took
+/// (shown as a [DaActionLine], so nothing happens silently).
+typedef DaReply = (String text, String? action);
+
+/// A conversation with K: messages, typing indicator, suggestion chips and
+/// the composer. Used by the Chat page and the meeting chat window; the
+/// caller supplies the greeting, suggestions and how K replies.
+/// TODO(backend): [reply] becomes the chat API call.
+class DaConversation extends StatefulWidget {
+  const DaConversation({
+    super.key,
+    required this.greeting,
+    required this.suggestions,
+    required this.reply,
+    this.composerHint = 'Message K…',
+    this.composerNote = 'K only uses your meetings and action items. Answers can be wrong, so check important details.',
+    this.padding = const EdgeInsets.symmetric(vertical: DaSpace.s6, horizontal: 4),
+    this.autofocus = false,
+  });
+
+  final String greeting;
+  final List<String> suggestions;
+  final DaReply Function(String question) reply;
+  final String composerHint;
+  final String? composerNote;
+  final EdgeInsets padding;
+  final bool autofocus;
+
+  @override
+  State<DaConversation> createState() => _DaConversationState();
+}
+
+sealed class _Msg {}
+
+class _KMsg extends _Msg {
+  _KMsg(this.text);
+  String? text; // null = typing
+}
+
+class _MeMsg extends _Msg {
+  _MeMsg(this.text);
+  final String text;
+}
+
+class _ActMsg extends _Msg {
+  _ActMsg(this.text);
+  final String text;
+}
+
+class _DaConversationState extends State<DaConversation> {
+  final _scroll = ScrollController();
+  late final List<_Msg> _msgs = [_KMsg(widget.greeting)];
+  bool _showSuggestions = true;
+  Timer? _typing;
+
+  @override
+  void dispose() {
+    _typing?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _send(String q) {
+    final k = _KMsg(null);
+    setState(() {
+      _showSuggestions = false;
+      _msgs..add(_MeMsg(q))..add(k);
+    });
+    _toBottom();
+    _typing = Timer(const Duration(milliseconds: 700), () {
+      if (!mounted) return;
+      final (text, action) = widget.reply(q);
+      setState(() {
+        k.text = text;
+        if (action != null) _msgs.add(_ActMsg(action));
+      });
+      _toBottom();
+    });
+  }
+
+  void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients) {
+          _scroll.animateTo(_scroll.position.maxScrollExtent, duration: DaMotion.enter, curve: DaMotion.curve);
+        }
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = DaLayout.isCompact(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(
+        child: Semantics(
+          liveRegion: true,
+          child: ListView(
+            controller: _scroll,
+            padding: widget.padding,
+            children: [
+              for (final m in _msgs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: DaSpace.s4),
+                  child: switch (m) {
+                    _KMsg(:final text) => DaKMessage(text: text, typing: text == null),
+                    _MeMsg(:final text) => DaUserMessage(text),
+                    _ActMsg(:final text) => DaActionLine(text),
+                  },
+                ),
+              if (_showSuggestions)
+                Padding(
+                  padding: EdgeInsets.only(left: narrow ? 0 : 44),
+                  child: Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, children: [
+                    for (final s in widget.suggestions) DaSuggestionChip(s, onTap: () => _send(s)),
+                  ]),
+                ),
+            ],
+          ),
+        ),
+      ),
+      DaComposer(onSend: _send, hint: widget.composerHint, note: widget.composerNote, autofocus: widget.autofocus),
+    ]);
+  }
 }

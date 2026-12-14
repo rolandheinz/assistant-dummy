@@ -1,7 +1,9 @@
 // Acronyms page (sidebar): the user adds acronyms (several at once in one field)
 // with a language and context, and browses everything they've provided,
 // either grouped by acronym (one group = one cluster) or as a table.
+// HTML: #acronyms in the click dummy.
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -10,8 +12,24 @@ import '../data/sample_data.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_dialogs.dart';
+import '../widgets/da_shell.dart';
 
 enum _View { grouped, table }
+
+class AcronymsScreen extends StatelessWidget {
+  const AcronymsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const DaShell(
+        body: DaPage(maxWidth: 960, children: [
+          DaPageHeader(title: 'Acronyms', caption: 'Teach K what your acronyms mean, so transcripts and recaps get them right'),
+          SizedBox(height: DaSpace.s6),
+          AcronymsSection(),
+        ]),
+      );
+}
+
+/// The list and its tools, inside one card.
 
 class AcronymsSection extends StatefulWidget {
   const AcronymsSection({super.key});
@@ -78,19 +96,16 @@ class _AcronymsSectionState extends State<AcronymsSection> {
     final clusterCount = {for (final a in all) a.clusterKey}.length;
 
     final header = Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: DaSpace.s3, runSpacing: DaSpace.s3, children: [
-      Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('Your acronyms', style: DaType.heading.copyWith(color: c.textPrimary)),
-        Text(
-          all.isEmpty
-              ? 'Teach K what your acronyms mean. One acronym can have several meanings.'
-              : '${all.length} ${all.length == 1 ? 'entry' : 'entries'} for $clusterCount ${clusterCount == 1 ? 'acronym' : 'acronyms'}',
-          style: DaType.caption.copyWith(color: c.textMuted),
-        ),
-      ]),
+      DaHeading(
+        'Your acronyms',
+        caption: all.isEmpty
+            ? 'One acronym can have several meanings. Add each with its language and context.'
+            : '${all.length} ${all.length == 1 ? 'entry' : 'entries'} for $clusterCount ${clusterCount == 1 ? 'acronym' : 'acronyms'}',
+      ),
       Wrap(spacing: DaSpace.s2, children: [
         if (all.isNotEmpty && !sampleAcronyms.every((s) => all.any((a) => a.id == s.id)))
-          TextButton(onPressed: state.loadExampleAcronyms, child: const Text('Load examples')),
-        FilledButton.icon(onPressed: () => _add(), icon: const Icon(Icons.add_rounded), label: const Text('Add acronyms')),
+          FButton(variant: .ghost, mainAxisSize: .min, onPress: state.loadExampleAcronyms, child: const Text('Load examples')),
+        FButton(mainAxisSize: .min, onPress: () => _add(), prefix: const Icon(Icons.add_rounded), child: const Text('Add acronyms')),
       ]),
     ]);
 
@@ -104,8 +119,8 @@ class _AcronymsSectionState extends State<AcronymsSection> {
             title: 'No acronyms yet',
             body: 'Add acronyms with their language and where they’re used. K uses them in transcripts and recaps.',
             action: Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, alignment: WrapAlignment.center, children: [
-              OutlinedButton.icon(onPressed: () => _add(), icon: const Icon(Icons.add_rounded), label: const Text('Add acronyms')),
-              TextButton(onPressed: state.loadExampleAcronyms, child: const Text('Load examples')),
+              FButton(variant: .outline, mainAxisSize: .min, onPress: () => _add(), prefix: const Icon(Icons.add_rounded), child: const Text('Add acronyms')),
+              FButton(variant: .ghost, mainAxisSize: .min, onPress: state.loadExampleAcronyms, child: const Text('Load examples')),
             ]),
           ),
         ]),
@@ -115,48 +130,35 @@ class _AcronymsSectionState extends State<AcronymsSection> {
     final filters = Wrap(spacing: DaSpace.s3, runSpacing: DaSpace.s3, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SizedBox(
         width: 300,
-        child: TextField(
-          controller: _search,
-          onChanged: (v) => setState(() => _query = v.trim()),
-          decoration: InputDecoration(
-            hintText: 'Search acronym, meaning or context',
-            prefixIcon: const Icon(Icons.search_rounded, size: 18),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear search',
-                    icon: const Icon(Icons.close_rounded, size: 16),
-                    onPressed: () => setState(() {
-                      _search.clear();
-                      _query = '';
-                    }),
-                  ),
+        child: FTextField(
+          control: .managed(controller: _search, onChange: (v) => setState(() => _query = v.text.trim())),
+          hint: 'Search acronym, meaning or context',
+          prefixBuilder: (context, style, variants) => const Padding(
+            padding: EdgeInsets.only(left: DaSpace.s3),
+            child: Icon(Icons.search_rounded, size: 18),
           ),
+          clearable: (v) => v.text.isNotEmpty,
         ),
       ),
       SizedBox(
         width: 190,
-        child: DropdownButtonFormField<String>(
-          isExpanded: true,
-          style: DaType.body.copyWith(color: c.textPrimary),
-          key: ValueKey(_language),
-          initialValue: _language,
-          items: [
-            const DropdownMenuItem(value: 'all', child: Text('All languages')),
+        child: FSelect<String>(
+          key: ValueKey(usedLanguages.join()),
+          items: {
+            'All languages': 'all',
             for (final e in acronymLanguages.entries)
-              if (usedLanguages.contains(e.key)) DropdownMenuItem(value: e.key, child: Text(e.value)),
-          ],
-          onChanged: (v) => setState(() => _language = v ?? 'all'),
+              if (usedLanguages.contains(e.key)) e.value: e.key,
+          },
+          control: .managed(initial: _language, onChange: (v) => setState(() => _language = v ?? 'all')),
         ),
       ),
-      SegmentedButton<_View>(
-        showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: _View.grouped, icon: Icon(Icons.view_agenda_outlined, size: 16), label: Text('Grouped')),
-          ButtonSegment(value: _View.table, icon: Icon(Icons.table_rows_outlined, size: 16), label: Text('Table')),
-        ],
-        selected: {_view},
-        onSelectionChanged: (s) => setState(() => _view = s.first),
+      SizedBox(
+        width: 240,
+        child: DaSegmented<_View>(
+          options: const [(_View.grouped, 'Grouped', Icons.view_agenda_outlined), (_View.table, 'Table', Icons.table_rows_outlined)],
+          value: _view,
+          onChanged: (v) => setState(() => _view = v),
+        ),
       ),
     ]);
 
@@ -193,15 +195,19 @@ class _AcronymsSectionState extends State<AcronymsSection> {
 
 String _languageCode(Acronym a) => a.language == 'other' ? 'Other' : a.language.toUpperCase();
 
-Widget _entryMenu(Acronym a, ValueChanged<Acronym> onEdit, ValueChanged<Acronym> onDelete) => PopupMenuButton<String>(
-      tooltip: 'More',
-      icon: const Icon(Icons.more_horiz_rounded, size: 18),
-      onSelected: (v) => v == 'edit' ? onEdit(a) : onDelete(a),
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'edit', child: Text('Edit')),
-        PopupMenuItem(value: 'delete', child: Text('Delete')),
+Widget _entryMenu(Acronym a, ValueChanged<Acronym> onEdit, ValueChanged<Acronym> onDelete) => DaMoreMenu(
+      tooltip: 'More actions for ${a.acronym}',
+      groups: [
+        [
+          (icon: Icons.edit_outlined, label: 'Edit', onPress: () => onEdit(a), destructive: false),
+          (icon: Icons.delete_outline_rounded, label: 'Delete', onPress: () => onDelete(a), destructive: true),
+        ],
       ],
     );
+
+/// Language code chip with the full language name as tooltip.
+Widget _languageChip(Acronym a) =>
+    FTooltip(tipBuilder: (_, _) => Text(a.languageLabel), child: DaChip(_languageCode(a)));
 
 /// One acronym and all its meanings.
 class _Cluster extends StatelessWidget {
@@ -214,7 +220,7 @@ class _Cluster extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
+    final compact = DaLayout.isCompact(context);
     final title = Row(mainAxisSize: MainAxisSize.min, children: [
       Flexible(child: Text(entries.first.acronym, style: DaType.heading.copyWith(color: c.textPrimary))),
       if (entries.length > 1) ...[const SizedBox(width: DaSpace.s2), DaCount(entries.length)],
@@ -233,13 +239,13 @@ class _Cluster extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: DaSpace.s2),
-            Tooltip(message: a.languageLabel, child: DaChip(_languageCode(a))),
+            _languageChip(a),
             _entryMenu(a, onEdit, onDelete),
           ]),
         ),
       Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_rounded, size: 16), label: const Text('Add another meaning')),
+        child: FButton(variant: .ghost, size: .sm, mainAxisSize: .min, onPress: onAdd, prefix: const Icon(Icons.add_rounded), child: const Text('Add another meaning')),
       ),
     ]);
     return Container(
@@ -301,7 +307,7 @@ class _AcronymTable extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 220),
                     child: a.meaning.isEmpty ? Text('—', style: body.copyWith(color: c.textMuted)) : Text(a.meaning),
                   )),
-                  DataCell(Tooltip(message: a.languageLabel, child: DaChip(_languageCode(a)))),
+                  DataCell(_languageChip(a)),
                   DataCell(ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 280),
                     child: Text(a.context, maxLines: 2, overflow: TextOverflow.ellipsis, style: DaType.caption.copyWith(color: c.textMuted)),
@@ -340,7 +346,7 @@ List<ParsedAcronym> parseAcronymInput(String text) => [
     ];
 
 Future<AddAcronymsResult?> showAddAcronymsDialog(BuildContext context, {required List<Acronym> existing, String? prefill}) =>
-    showDialog<AddAcronymsResult>(context: context, builder: (_) => _AddAcronymsDialog(existing: existing, prefill: prefill));
+    showDaDialog<AddAcronymsResult>(context, (_) => _AddAcronymsDialog(existing: existing, prefill: prefill));
 
 class _AddAcronymsDialog extends StatefulWidget {
   const _AddAcronymsDialog({required this.existing, this.prefill});
@@ -405,21 +411,16 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
       title: 'Add acronyms',
       subtitle: 'Add one or many at once. Language and context apply to all of them.',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Acronyms', style: DaType.fieldLabel),
-        const SizedBox(height: 6),
-        TextField(
+        DaField(
+          label: 'Acronyms',
           controller: _input,
           autofocus: true,
           minLines: 4,
           maxLines: 8,
           onChanged: changed,
-          style: DaType.body.copyWith(color: c.textPrimary),
-          decoration: InputDecoration(
-            hintText: 'KW = Kalenderwoche\nARR = Annual recurring revenue\nGTM, OKR, QBR',
-            helperText: 'One per line or separated by commas. Add the meaning after “=”, if you like.',
-            helperMaxLines: 2,
-            errorText: _inputError,
-          ),
+          hint: 'KW = Kalenderwoche\nARR = Annual recurring revenue\nGTM, OKR, QBR',
+          helper: 'One per line or separated by commas. Add the meaning after “=”, if you like.',
+          errorText: _inputError,
         ),
         if (parsed.isNotEmpty) ...[
           const SizedBox(height: DaSpace.s3),
@@ -428,18 +429,15 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
           Wrap(spacing: DaSpace.s2, runSpacing: DaSpace.s2, children: [
             for (final p in parsed)
               _exists(p)
-                  ? Tooltip(message: 'Already saved', child: DaChip(p.acronym, tone: DaChipTone.dashed))
-                  : Tooltip(message: p.meaning.isEmpty ? 'No meaning given' : p.meaning, child: DaChip(p.acronym)),
+                  ? FTooltip(tipBuilder: (_, _) => const Text('Already saved'), child: DaChip(p.acronym, tone: DaChipTone.dashed))
+                  : FTooltip(tipBuilder: (_, _) => Text(p.meaning.isEmpty ? 'No meaning given' : p.meaning), child: DaChip(p.acronym)),
           ]),
         ],
         const SizedBox(height: DaSpace.s4),
-        const Text('Language', style: DaType.fieldLabel),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          initialValue: _language,
-          items: [for (final e in acronymLanguages.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-          onChanged: (v) => setState(() => _language = v ?? _language),
+        FSelect<String>(
+          label: const Text('Language'),
+          items: {for (final e in acronymLanguages.entries) e.value: e.key},
+          control: .managed(initial: _language, onChange: (v) => setState(() => _language = v ?? _language)),
         ),
         const SizedBox(height: DaSpace.s4),
         DaField(
@@ -452,11 +450,8 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
         ),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        FilledButton(
-          onPressed: _save,
-          child: Text(parsed.length > 1 ? 'Add ${parsed.length} acronyms' : 'Add acronym'),
-        ),
+        FButton(variant: .ghost, mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FButton(mainAxisSize: .min, onPress: _save, child: Text(parsed.length > 1 ? 'Add ${parsed.length} acronyms' : 'Add acronym')),
       ],
     );
   }
@@ -467,7 +462,7 @@ class _AddAcronymsDialogState extends State<_AddAcronymsDialog> {
 // ---------------------------------------------------------------------------
 
 Future<Acronym?> showEditAcronymDialog(BuildContext context, {required Acronym entry, required List<Acronym> existing}) =>
-    showDialog<Acronym>(context: context, builder: (_) => _EditAcronymDialog(entry: entry, existing: existing));
+    showDaDialog<Acronym>(context, (_) => _EditAcronymDialog(entry: entry, existing: existing));
 
 class _EditAcronymDialog extends StatefulWidget {
   const _EditAcronymDialog({required this.entry, required this.existing});
@@ -520,7 +515,6 @@ class _EditAcronymDialogState extends State<_EditAcronymDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = DaColors.of(context);
     void changed(_) => setState(() {});
     return DaDialog(
       title: 'Edit acronym',
@@ -529,20 +523,17 @@ class _EditAcronymDialogState extends State<_EditAcronymDialog> {
         const SizedBox(height: DaSpace.s4),
         DaField(label: 'Meaning', controller: _meaning, hint: 'What it stands for', optional: true, onChanged: changed),
         const SizedBox(height: DaSpace.s4),
-        Text('Language', style: DaType.fieldLabel.copyWith(color: c.textPrimary)),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          initialValue: _language,
-          items: [for (final e in acronymLanguages.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-          onChanged: (v) => setState(() => _language = v ?? _language),
+        FSelect<String>(
+          label: const Text('Language'),
+          items: {for (final e in acronymLanguages.entries) e.value: e.key},
+          control: .managed(initial: _language, onChange: (v) => setState(() => _language = v ?? _language)),
         ),
         const SizedBox(height: DaSpace.s4),
         DaField(label: 'Context', controller: _context, errorText: _contextError, maxLines: 3, onChanged: changed),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        FilledButton(onPressed: _save, child: const Text('Save changes')),
+        FButton(variant: .ghost, mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FButton(mainAxisSize: .min, onPress: _save, child: const Text('Save changes')),
       ],
     );
   }

@@ -1,55 +1,28 @@
-// Customization, Data Insights, Settings, Sign in. HTML: #customization,
+// Your K (customization), Data Insights, Settings, Sign in. HTML: #customization,
 // #insights, #preferences and #login in the click dummy.
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_shell.dart';
-import 'acronyms_section.dart';
 
-/// Scrollable page frame used by the simple screens.
-class _Page extends StatelessWidget {
-  const _Page({required this.children, this.maxWidth = DaLayout.contentMaxWidth});
-  final List<Widget> children;
-  final double maxWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(compact ? DaSpace.s4 : DaSpace.s10, DaSpace.s8, compact ? DaSpace.s4 : DaSpace.s10, DaSpace.s12),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-        ),
-      ),
-    );
-  }
-}
-
-/// Tabs that switch content below (no swipe), like the click dummy.
-class _Tabs extends StatefulWidget {
+/// Page tabs that switch the content below (Forui [FTabs]), like the click dummy.
+class _Tabs extends StatelessWidget {
   const _Tabs({required this.labels, required this.pages});
   final List<String> labels;
   final List<Widget> pages;
-  @override
-  State<_Tabs> createState() => _TabsState();
-}
 
-class _TabsState extends State<_Tabs> {
-  int _i = 0;
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        DefaultTabController(
-          length: widget.labels.length,
-          child: TabBar(isScrollable: true, onTap: (i) => setState(() => _i = i), tabs: [for (final l in widget.labels) Tab(text: l)]),
-        ),
-        const SizedBox(height: DaSpace.s6),
-        widget.pages[_i],
-      ]);
+  Widget build(BuildContext context) => FTabs(
+        scrollable: true,
+        children: [
+          for (final (i, l) in labels.indexed)
+            FTabEntry(label: Text(l), child: Padding(padding: const EdgeInsets.only(top: DaSpace.s2), child: pages[i])),
+        ],
+      );
 }
 
 // ---------------------------------------------------------------------------
@@ -73,11 +46,13 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    Widget seg(List<String> opts, String v, ValueChanged<String> on) => SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: [for (final o in opts) ButtonSegment(value: o, label: Text(o))],
-          selected: {v},
-          onSelectionChanged: (s) => setState(() => on(s.first)),
+    Widget seg(List<String> opts, String v, ValueChanged<String> on) => SizedBox(
+          width: 100.0 * opts.length,
+          child: DaSegmented<String>(
+            options: [for (final o in opts) (o, o, null)],
+            value: v,
+            onChanged: (o) => setState(() => on(o)),
+          ),
         );
 
     final assistant = DaCard(
@@ -89,15 +64,9 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
           description: 'K detects it automatically. Set a default for mixed meetings.',
           control: SizedBox(
             width: 200,
-            child: DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _language,
-              items: const [
-                DropdownMenuItem(value: 'Detect automatically', child: Text('Detect automatically')),
-                DropdownMenuItem(value: 'English', child: Text('English')),
-                DropdownMenuItem(value: 'German', child: Text('German')),
-              ],
-              onChanged: (v) => setState(() => _language = v ?? _language),
+            child: FSelect<String>(
+              items: const {'Detect automatically': 'Detect automatically', 'English': 'English', 'German': 'German'},
+              control: .managed(initial: _language, onChange: (v) => setState(() => _language = v ?? _language)),
             ),
           ),
         ),
@@ -108,43 +77,47 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
 
     final recaps = DaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('What goes into a recap', style: DaType.heading.copyWith(color: c.textPrimary)),
-        Text('K puts these sections in every recap, in this order.', style: DaType.caption.copyWith(color: c.textMuted)),
+        DaHeading('What goes into a recap', caption: 'K puts these sections in every recap, in this order.'),
         const SizedBox(height: DaSpace.s3),
         for (final e in _sections.entries)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: e.value,
-            title: Text(e.key),
-            onChanged: (v) => setState(() => _sections[e.key] = v ?? false),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: DaSpace.s2),
+            child: FCheckbox(
+              label: Text(e.key),
+              value: e.value,
+              onChange: (v) => setState(() => _sections[e.key] = v),
+            ),
           ),
-        const Divider(height: DaSpace.s8),
+        const FDivider(style: .delta(padding: .value(EdgeInsets.symmetric(vertical: DaSpace.s4)))),
         Text('Send the recap to', style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary)),
-        RadioGroup<String>(
-          groupValue: _sendTo,
-          onChanged: (v) => setState(() => _sendTo = v ?? _sendTo),
-          child: const Column(children: [
-            RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'All attendees', title: Text('All attendees')),
-            RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'Only me', title: Text('Only me')),
-          ]),
-        ),
+        const SizedBox(height: DaSpace.s2),
+        for (final o in const ['All attendees', 'Only me'])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: DaSpace.s2),
+            child: FRadio(label: Text(o), value: _sendTo == o, onChange: (_) => setState(() => _sendTo = o)),
+          ),
         const SizedBox(height: DaSpace.s3),
-        Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: () => showDaToast(context, 'Recap settings saved'), child: const Text('Save'))),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FButton(mainAxisSize: .min, onPress: () => showDaToast(context, 'Recap settings saved'), child: const Text('Save')),
+        ),
       ]),
     );
 
     final vocab = DaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Wrap(alignment: WrapAlignment.spaceBetween, spacing: DaSpace.s3, runSpacing: DaSpace.s3, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('Company vocabulary', style: DaType.heading.copyWith(color: c.textPrimary)),
-            Text('Acronyms and terms K uses in every transcript. Admins approve new entries.', style: DaType.caption.copyWith(color: c.textMuted)),
-          ]),
-          OutlinedButton.icon(onPressed: () {}, icon: const Icon(Icons.add_rounded), label: const Text('Suggest a term')), // TODO: dialog
+          DaHeading('Company vocabulary', caption: 'Acronyms and terms K uses in every transcript. Admins approve new entries.'),
+          FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.add_rounded), child: const Text('Suggest a term')), // TODO: dialog
         ]),
         const SizedBox(height: DaSpace.s4),
-        const TextField(decoration: InputDecoration(hintText: 'Search terms', prefixIcon: Icon(Icons.search_rounded, size: 18))),
+        FTextField(
+          hint: 'Search terms',
+          prefixBuilder: (context, style, variants) => const Padding(
+            padding: EdgeInsets.only(left: DaSpace.s3),
+            child: Icon(Icons.search_rounded, size: 18),
+          ),
+        ),
         const SizedBox(height: DaSpace.s3),
         for (final (term, meaning, ctx, lang, approved) in const [
           ('ARR', 'Annual recurring revenue', 'Finance and sales', 'EN', true),
@@ -173,8 +146,8 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
     );
 
     return DaShell(
-      body: _Page(maxWidth: 960, children: [
-        const DaPageHeader(title: 'Customization', caption: 'How K works for you'),
+      body: DaPage(maxWidth: 960, children: [
+        const DaPageHeader(title: 'Your K', caption: 'How K works for you'),
         const SizedBox(height: DaSpace.s6),
         _Tabs(labels: const ['Assistant', 'Recaps', 'Vocabulary'], pages: [assistant, recaps, vocab]),
       ]),
@@ -198,7 +171,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
+    final compact = DaLayout.isCompact(context);
     Widget stat(String label, String value, String note) => DaCard(
           padding: const EdgeInsets.all(DaSpace.s5),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -215,21 +188,23 @@ class _InsightsScreenState extends State<InsightsScreen> {
             // Label and bar share the width, so narrow cards don't overflow.
             Expanded(flex: 2, child: Text(label, overflow: TextOverflow.ellipsis, style: DaType.body.copyWith(color: c.textPrimary))),
             const SizedBox(width: DaSpace.s2),
-            Expanded(flex: 3, child: DaProgress(v, height: 8, semanticLabel: '$label $n')),
+            Expanded(flex: 3, child: DaProgress(v, semanticLabel: '$label $n')),
             SizedBox(width: 48, child: Text(n, textAlign: TextAlign.right, style: DaType.body.copyWith(color: c.textPrimary))),
           ]),
         );
 
     return DaShell(
-      body: _Page(maxWidth: 1240, children: [
+      body: DaPage(maxWidth: 1240, children: [
         DaPageHeader(title: 'Data Insights', caption: 'Sample data · last 12 weeks', actions: [
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: const [ButtonSegment(value: 'Month', label: Text('Month')), ButtonSegment(value: 'Quarter', label: Text('Quarter')), ButtonSegment(value: 'Year', label: Text('Year'))],
-            selected: {_range},
-            onSelectionChanged: (s) => setState(() => _range = s.first),
+          SizedBox(
+            width: 280,
+            child: DaSegmented<String>(
+              options: const [('Month', 'Month', null), ('Quarter', 'Quarter', null), ('Year', 'Year', null)],
+              value: _range,
+              onChanged: (v) => setState(() => _range = v),
+            ),
           ),
-          OutlinedButton.icon(onPressed: () {}, icon: const Icon(Icons.download_rounded), label: const Text('Export')),
+          FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.download_rounded), child: const Text('Export')),
         ]),
         const SizedBox(height: DaSpace.s6),
         LayoutBuilder(builder: (context, box) {
@@ -248,7 +223,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         const SizedBox(height: DaSpace.s6),
         DaCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Meetings captured per week', style: DaType.heading.copyWith(color: c.textPrimary)),
+            DaHeading('Meetings captured per week'),
             const SizedBox(height: DaSpace.s4),
             Semantics(
               label: 'Meetings captured per week, 12 weeks, between 2 and 6',
@@ -287,11 +262,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
         const SizedBox(height: DaSpace.s6),
         Builder(builder: (context) {
           final actions = DaCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Action items by status', style: DaType.heading.copyWith(color: c.textPrimary)),
+            DaHeading('Action items by status'),
             hbar('Done', .81, '97'), hbar('Open', .14, '17'), hbar('Overdue', .05, '6'),
           ]));
           final transcription = DaCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Transcription status', style: DaType.heading.copyWith(color: c.textPrimary)),
+            DaHeading('Transcription status'),
             hbar('Transcribed', .91, '42'), hbar('Failed', .04, '2'), hbar('Not recorded', .04, '2'),
           ]));
           // Column on phones (no Flexible in an unbounded scroll direction), Row otherwise.
@@ -324,17 +299,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
-    Widget dropdown(String label, String value, List<String> options) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: DaType.fieldLabel.copyWith(color: c.textPrimary)),
-          const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: value,
-            items: [for (final o in options) DropdownMenuItem(value: o, child: Text(o))],
-            onChanged: (_) {}, // TODO: save
-          ),
-        ]);
+    final compact = DaLayout.isCompact(context);
+    Widget dropdown(String label, String value, List<String> options) => FSelect<String>(
+          label: Text(label),
+          items: {for (final o in options) o: o},
+          control: .managed(initial: value), // TODO: save
+        );
     final fields = [
       const DaField(label: 'Display name', initialValue: 'Mara Köhler'),
       dropdown('Role', 'Product manager', const ['Product manager', 'Designer', 'Engineer', 'Other']),
@@ -366,8 +336,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: DaSpace.s5),
         Wrap(alignment: WrapAlignment.end, spacing: DaSpace.s2, children: [
-          TextButton(onPressed: () {}, child: const Text('Cancel')),
-          FilledButton(onPressed: () => showDaToast(context, 'Changes saved'), child: const Text('Save changes')),
+          FButton(variant: .ghost, mainAxisSize: .min, onPress: () {}, child: const Text('Cancel')),
+          FButton(mainAxisSize: .min, onPress: () => showDaToast(context, 'Changes saved'), child: const Text('Save changes')),
         ]),
       ]),
     );
@@ -380,37 +350,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     final appearance = DaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Appearance', style: DaType.heading.copyWith(color: c.textPrimary)),
-        Text("System follows your computer's light or dark setting.", style: DaType.caption.copyWith(color: c.textMuted)),
+        DaHeading('Appearance', caption: "System follows your computer's light or dark setting."),
         const SizedBox(height: DaSpace.s3),
         ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: const AppearancePicker()),
       ]),
     );
     return DaShell(
-      body: _Page(maxWidth: 960, children: [
+      body: DaPage(maxWidth: 960, children: [
         const DaPageHeader(title: 'Settings'),
         const SizedBox(height: DaSpace.s6),
         _Tabs(labels: const ['Profile', 'Notifications', 'Appearance'], pages: [profile, notify, appearance]),
       ]),
     );
   }
-}
-
-// ---------------------------------------------------------------------------
-// Acronyms (own page in the sidebar)
-// ---------------------------------------------------------------------------
-
-class AcronymsScreen extends StatelessWidget {
-  const AcronymsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => const DaShell(
-        body: _Page(maxWidth: 960, children: [
-          DaPageHeader(title: 'Acronyms', caption: 'Teach K what your acronyms mean, so transcripts and recaps get them right'),
-          SizedBox(height: DaSpace.s6),
-          AcronymsSection(),
-        ]),
-      );
 }
 
 // ---------------------------------------------------------------------------
@@ -436,17 +388,15 @@ class SignInScreen extends StatelessWidget {
               DaCard(
                 padding: const EdgeInsets.all(28),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('Sign in', style: DaType.heading.copyWith(color: c.textPrimary)),
-                  Text('Use your work account.', style: DaType.caption.copyWith(color: c.textMuted)),
+                  DaHeading('Sign in', caption: 'Use your work account.'),
                   const SizedBox(height: DaSpace.s4),
                   const DaField(label: 'Work email', hint: 'name@company.com'),
                   const SizedBox(height: DaSpace.s4),
-                  // TODO(auth): real password field with obscureText, or SSO only.
-                  const DaField(label: 'Password'),
+                  const DaField(label: 'Password', password: true), // TODO(auth): or SSO only
                   const SizedBox(height: DaSpace.s4),
-                  FilledButton(onPressed: app.signIn, child: const Text('Sign in')),
+                  FButton(onPress: app.signIn, child: const Text('Sign in')),
                   const SizedBox(height: DaSpace.s2),
-                  OutlinedButton(onPressed: app.signIn, child: const Text('Sign in with SSO')),
+                  FButton(variant: .outline, onPress: app.signIn, child: const Text('Sign in with SSO')),
                 ]),
               ),
             ]),

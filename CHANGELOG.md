@@ -1,10 +1,35 @@
 # Changelog
 
+## 2.6 · 14 Dec 2026: Ask K as a small chat window
+- **Ask K is now a floating button in the bottom-right corner** of the meeting details (transcribed meetings only). It opens a **small chat window** right there, about that meeting only, instead of switching to the Chat page. Close with ×, the button (now "Close") or Esc; reopening keeps the conversation, another meeting starts a new one. On phones the window takes the screen width.
+- Removed: the Ask K button in the recap header, and the "About …" bar and meeting mode on the Chat page (`AppState.chatMeetingId`, `askAboutMeeting`, `clearChatMeeting`).
+- Code: the chat thread (messages, typing, suggestions, composer) is one shared widget, `DaConversation`, used by the Chat page and the Ask K window. New `lib/widgets/da_meeting_chat.dart` with `MeetingAskK` and `meetingReply`.
+- Click dummy: same behaviour (`#askk`).
+- Tests: Ask K opens the window in the bottom-right corner, stays on Meetings, answers from the meeting, keeps the conversation when closed and reopened.
+
+## 2.5 · 14 Dec 2026: UI built on Forui
+- **New UI framework: [Forui](https://forui.dev) 0.28** (shadcn-style Flutter widgets). Every control is now a Forui widget: buttons, text and password fields, selects, switches, checkboxes, radios, tabs and segmented controls, dialogs, toasts, tooltips, the profile popover, "…" menus, sidebar items, badges, avatars, notices and progress bars.
+- **One set of tokens for both.** New `lib/theme/da_forui_theme.dart` maps `DaColors`, `DaType` (Inter) and `DaRadius` onto Forui's theme, light and dark, desktop and touch. Controls keep the 3:1 `borderControl` outline; cards and dividers use the subtle border. A brand accent set via `withAccent` reaches Forui automatically.
+- **Same app vocabulary.** `DaCard`, `DaField`, `DaSwitchRow`, `DaNotice`, `DaProgress`, `showDaToast`, `DaDialog` keep their API and now wrap Forui. New small helpers: `DaIconButton` (icon button that always has a tooltip and label), `DaMoreMenu` ("…" menu), `DaSegmented` (segmented control), `showDaDialog`.
+- **Material is reduced to the app frame** (Scaffold, AppBar, drawers) and the acronym table. `da_theme.dart` lost ~200 lines of button, input, tab, chip, menu and snackbar theming that Forui now covers.
+- **Visible changes:** Forui look for tabs (segmented style), selects, menus and toasts (bottom right; bottom centre on phones). The password field has a built-in show/hide button. The sign-in password is now obscured. The capture-type tabs drop their icons on phones so the labels fit. Fixed: the "Not recorded" chip in the calendar stretched to full width.
+- Fixed: hot reload didn't pick up edits to the Forui theme mapping or the sample meetings and acronyms (they were cached in statics / top-level finals). The theme is now cached in `DaForuiScope` and rebuilt on reload; the sample lists are getters.
+- Tests: finders use Forui widgets. Tests now load the real Inter font (`test/flutter_test_config.dart`), so overflow checks measure real text widths.
+
+## 2.4 · 14 Dec 2026: Ask K about a meeting
+- **Ask K** in the top-right corner of a selected meeting's recap (transcribed meetings only; icon on phones). It opens Chat about that meeting: an "About Weekly sync · Today, 09:30–10:15" bar with ×, a meeting greeting, meeting suggestions, and answers only from that meeting (summary, decisions, open action items, open questions, quoted transcript lines).
+- × or the sidebar's Chat goes back to the general chat.
+- Click dummy: same feature; the answers are read from the recap on the Meetings screen, so they always match it.
+- Tests: Ask K flow, button only for transcribed meetings, meeting answers, sidebar returns to the general chat.
+
 ## 2.3 · 14 Dec 2026: Acronyms page, Capture meeting in the sidebar
 - **Capture meeting in the sidebar** on every screen (icon with tooltip when collapsed, also in the phone drawer). Neutral outlined button with a divider below, so it reads as an action, not a navigation item. Starting a capture from any screen goes to Chat, where the Now tile shows. Flutter: one shared `captureMeeting()` for sidebar, Chat and Meetings.
+- **Renamed:** "Chat with K" is now **Chat**, "Customization" is now **Your K**, the last item in the sidebar (sidebar, page headings, tab title). Code names and URLs (`Destination.customization`, `#customization`) stay the same.
 - **Acronyms is its own page** in the sidebar (between Meetings and Customization) instead of a tab in Settings. Same features: add many at once, grouped / table view, search, language filter, edit, delete with Undo.
 - Fixed: on touch devices (e.g. iPad) the collapse button overflowed the collapsed sidebar by 1 px. Sidebar icon buttons are now 44 px.
 - Fixed: the language filter on the Acronyms page showed only "All" in a larger font.
+- **Clean-up:** the Capture meeting button was shown twice on Chat and Meetings (header + sidebar). It's now only in the sidebar. The Help text no longer mentions in-person recording or uploads.
+- **Code clean-up (no visible change):** shared `DaPage` (page frame, was copied 3×), `DaHeading` (title + caption, was written out 11×), `DaShell.panelButton` (Calendar / Past meetings button, 2×) and `DaLayout.isCompact` (6×). The Acronyms page moved to its own file, `acronyms_screen.dart`.
 - Tests: Acronyms page, no Acronyms tab in Settings, sidebar capture on desktop, collapsed and in the phone drawer.
 
 ## 2.2 · 7 Dec 2026: runnable Flutter app, acronyms, capture types

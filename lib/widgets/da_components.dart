@@ -1,11 +1,19 @@
 // Basic building blocks. HTML reference: reference/digital-assistant-components.html
 // Every colour comes from DaColors; nothing is hard-coded.
+//
+// These Da* widgets are the app's vocabulary. Where Forui has a matching
+// primitive they are thin wrappers around it (FCard, FTextField, FSwitch,
+// FBadge, FAvatar, FAlert, FDeterminateProgress, toasts), styled through
+// lib/theme/da_forui_theme.dart. Status chips stay custom: the design needs
+// six tones (incl. dashed and a live dot) that Forui badges don't cover.
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/da_tokens.dart';
 
 /// Card: raised surface, 1 px subtle border, radius 12, shadow level 1.  (HTML: .card)
+/// Forui [FCard] (surface from the theme) with 24 px padding.
 class DaCard extends StatelessWidget {
   const DaCard({super.key, required this.child, this.padding = const EdgeInsets.all(DaSpace.s6)});
 
@@ -13,19 +21,7 @@ class DaCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) {
-    final c = DaColors.of(context);
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: c.bgRaised,
-        borderRadius: DaRadius.lgAll,
-        border: Border.all(color: c.borderSubtle),
-        boxShadow: DaShadow.level1(Theme.of(context).brightness),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => FCard(child: Padding(padding: padding, child: child));
 }
 
 /// Uppercase overline / table header / day label.  (HTML: .t-label)
@@ -124,7 +120,7 @@ class DaChip extends StatelessWidget {
     if (tone == DaChipTone.dashed) {
       return CustomPaint(
         painter: _DashedPillPainter(border),
-        child: Container(height: 24, padding: padding, alignment: Alignment.center, child: content),
+        child: Container(height: 24, padding: padding, child: Center(widthFactor: 1, child: content)),
       );
     }
     return Container(
@@ -232,18 +228,7 @@ class DaCount extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) {
-    final c = DaColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-      decoration: BoxDecoration(
-        color: c.bgSunken,
-        borderRadius: BorderRadius.circular(DaRadius.pill),
-        border: Border.all(color: c.borderSubtle),
-      ),
-      child: Text('$count', style: DaType.label.copyWith(letterSpacing: 0, color: c.textPrimary)),
-    );
-  }
+  Widget build(BuildContext context) => FBadge(variant: .secondary, child: Text('$count'));
 }
 
 // ---------------------------------------------------------------------------
@@ -257,16 +242,11 @@ class DaInitials extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final c = DaColors.of(context);
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.bgSunken, shape: BoxShape.circle, border: Border.all(color: c.borderSubtle)),
-      child: Text(initials, style: DaType.label.copyWith(fontSize: size * 0.36, letterSpacing: 0, color: c.textPrimary)),
-    );
-  }
+  Widget build(BuildContext context) => FAvatar.raw(
+        size: size,
+        child: Text(initials,
+            style: DaType.label.copyWith(fontSize: size * 0.36, letterSpacing: 0, color: DaColors.of(context).textPrimary)),
+      );
 }
 
 /// K's avatar. Uses the accent slot.  (HTML: .initials.k)
@@ -279,11 +259,9 @@ class DaKAvatar extends StatelessWidget {
     final c = DaColors.of(context);
     return Semantics(
       label: 'K',
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
+      child: FAvatar.raw(
+        size: size,
+        style: .delta(backgroundColor: c.primary, foregroundColor: c.onPrimary),
         child: Text('K', style: DaType.label.copyWith(fontSize: size * 0.38, letterSpacing: 0, color: c.onPrimary)),
       ),
     );
@@ -295,6 +273,7 @@ class DaKAvatar extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// Field with the label ABOVE the input. Optional fields say "(optional)".  (HTML: .field)
+/// Forui [FTextField] (or [FTextField.password] with a show/hide toggle).
 class DaField extends StatelessWidget {
   const DaField({
     super.key,
@@ -306,7 +285,10 @@ class DaField extends StatelessWidget {
     this.errorText,
     this.optional = false,
     this.maxLines = 1,
+    this.minLines,
     this.onChanged,
+    this.password = false,
+    this.autofocus = false,
   });
 
   final String label;
@@ -317,26 +299,82 @@ class DaField extends StatelessWidget {
   final String? errorText;
   final bool optional;
   final int? maxLines;
+
+  /// Defaults to 1 for single-line fields, 3 otherwise.
+  final int? minLines;
   final ValueChanged<String>? onChanged;
+
+  /// Obscured input with a show/hide button.
+  final bool password;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text.rich(TextSpan(text: label, style: DaType.fieldLabel.copyWith(color: c.textPrimary), children: [
-        if (optional) TextSpan(text: ' (optional)', style: DaType.caption.copyWith(color: c.textMuted)),
-      ])),
-      const SizedBox(height: 6),
-      TextFormField(
-        controller: controller,
-        initialValue: controller == null ? initialValue : null,
-        onChanged: onChanged,
-        maxLines: maxLines,
-        minLines: maxLines == 1 ? 1 : 3,
-        style: DaType.body.copyWith(color: c.textPrimary),
-        decoration: InputDecoration(hintText: hint, helperText: helper, errorText: errorText, errorMaxLines: 3),
-      ),
+    final labelWidget = Text.rich(TextSpan(text: label, style: DaType.fieldLabel.copyWith(color: c.textPrimary), children: [
+      if (optional) TextSpan(text: ' (optional)', style: DaType.caption.copyWith(color: c.textMuted)),
+    ]));
+    final control = FTextFieldControl.managed(
+      controller: controller,
+      initial: controller == null && initialValue != null ? TextEditingValue(text: initialValue!) : null,
+      onChange: onChanged == null ? null : (v) => onChanged!(v.text),
+    );
+    final description = helper == null ? null : Text(helper!);
+    final error = errorText == null ? null : Text(errorText!);
+    if (password) {
+      return FTextField.password(
+          control: control, label: labelWidget, hint: hint, description: description, error: error, autofocus: autofocus);
+    }
+    return FTextField(
+      control: control,
+      label: labelWidget,
+      hint: hint,
+      description: description,
+      error: error,
+      autofocus: autofocus,
+      maxLines: maxLines,
+      minLines: minLines ?? (maxLines == 1 ? 1 : 3),
+    );
+  }
+}
+
+/// Card or section heading (18 px semibold) with an optional muted caption.
+class DaHeading extends StatelessWidget {
+  const DaHeading(this.title, {super.key, this.caption});
+  final String title;
+  final String? caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    final heading = Text(title, style: DaType.heading.copyWith(color: c.textPrimary));
+    if (caption == null) return heading;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      heading,
+      Text(caption!, style: DaType.caption.copyWith(color: c.textMuted)),
     ]);
+  }
+}
+
+/// Scrollable page frame for screens: side padding (16 px on phones, 40 px
+/// otherwise), centred content up to [maxWidth].
+class DaPage extends StatelessWidget {
+  const DaPage({super.key, required this.children, this.maxWidth = DaLayout.contentMaxWidth});
+  final List<Widget> children;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = DaLayout.isCompact(context) ? DaSpace.s4 : DaSpace.s10;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(side, DaSpace.s8, side, DaSpace.s12),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
+      ),
+    );
   }
 }
 
@@ -403,14 +441,18 @@ class DaSwitchRow extends StatelessWidget {
         title: title,
         description: description,
         first: first,
-        control: Semantics(
-          label: title,
-          child: Switch(value: locked ? true : value, onChanged: locked ? null : onChanged),
+        control: FSwitch(
+          semanticsLabel: title,
+          value: locked ? true : value,
+          onChange: onChanged,
+          enabled: !locked && onChanged != null,
         ),
       );
 }
 
 /// Inline notice (info or error).  (HTML: .notice / .notice.error)
+/// Forui [FAlert]: primary for info, destructive for errors (announced to
+/// screen readers as a live region).
 class DaNotice extends StatelessWidget {
   const DaNotice({super.key, required this.title, this.body, this.error = false});
 
@@ -419,34 +461,13 @@ class DaNotice extends StatelessWidget {
   final bool error;
 
   @override
-  Widget build(BuildContext context) {
-    final c = DaColors.of(context);
-    final fg = error ? c.error : c.textPrimary;
-    return Semantics(
-      liveRegion: error,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: DaSpace.s4, vertical: DaSpace.s3),
-        decoration: BoxDecoration(
-          color: error ? Colors.transparent : c.bgSunken,
-          borderRadius: DaRadius.mdAll,
-          border: error ? Border.all(color: c.error) : null,
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(error ? Icons.error_outline_rounded : Icons.info_outline_rounded, size: 18, color: fg),
-          const SizedBox(width: DaSpace.s3),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: fg)),
-              if (body != null) ...[
-                const SizedBox(height: 2),
-                Text(body!, style: DaType.caption.copyWith(fontSize: 14, height: 20 / 14, color: error ? c.textPrimary : c.textMuted)),
-              ],
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FAlert(
+        variant: error ? .destructive : .primary,
+        liveRegion: error,
+        icon: Icon(error ? Icons.error_outline_rounded : Icons.info_outline_rounded),
+        title: Text(title),
+        subtitle: body == null ? null : Text(body!),
+      );
 }
 
 /// Empty state with icon, title, text and optional action.  (HTML: .empty)
@@ -484,32 +505,152 @@ class DaEmptyState extends StatelessWidget {
   }
 }
 
-/// Progress bar: 6 px, accent fill.  (HTML: .progress)
+/// Progress bar, accent fill.  (HTML: .progress)  Forui [FDeterminateProgress].
 class DaProgress extends StatelessWidget {
-  const DaProgress(this.value, {super.key, this.height = 6, this.semanticLabel});
+  const DaProgress(this.value, {super.key, this.semanticLabel});
   final double value;
-  final double height;
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(height / 2),
-        child: LinearProgressIndicator(value: value, minHeight: height, semanticsLabel: semanticLabel),
+  Widget build(BuildContext context) => FDeterminateProgress(value: value.clamp(0, 1), semanticsLabel: semanticLabel);
+}
+
+/// The toast each toaster is showing, so a new one replaces it instead of
+/// stacking. Keyed by the toaster, so nothing leaks when the app is rebuilt.
+final _currentToast = Expando<FToasterEntry>('currentToast');
+
+/// Shows a toast (Forui [showFToast], bottom right) with an optional action,
+/// e.g. Undo. Needs the FToaster that main.dart puts above every screen.
+void showDaToast(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction, bool error = false}) {
+  final c = DaColors.of(context);
+  final toaster = context.findAncestorStateOfType<FToasterState>()!;
+  _currentToast[toaster]?.dismiss();
+  _currentToast[toaster] = showFToast(
+    context: context,
+    alignment: DaLayout.isCompact(context) ? .bottomCenter : .bottomEnd,
+    icon: Icon(error ? Icons.error_outline_rounded : Icons.check_rounded, color: error ? c.error : c.textPrimary),
+    title: Text(message),
+    duration: const Duration(seconds: 4),
+    suffixBuilder: actionLabel == null
+        ? null
+        : (context, entry) => FButton(
+              variant: .outline,
+              size: .sm,
+              mainAxisSize: .min,
+              onPress: () {
+                entry.dismiss();
+                onAction?.call();
+              },
+              child: Text(actionLabel),
+            ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+//
+// Use Forui's FButton directly:
+//   primary (one per screen) FButton(onPress: …, mainAxisSize: .min, child: …)
+//   secondary                FButton(variant: .outline, …)
+//   quiet (Cancel, View all) FButton(variant: .ghost, …)
+//   destructive confirm      FButton(variant: .destructive, …)
+// Pass `mainAxisSize: .min` unless the button should fill its parent's width.
+
+/// Icon-only button. Always has a tooltip, which is also its screen-reader
+/// label: an icon alone isn't accessible. Forui [FButton.icon] + [FTooltip].
+class DaIconButton extends StatelessWidget {
+  const DaIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPress,
+    this.variant = .ghost,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPress;
+
+  /// `.ghost` (default) in toolbars, `.outline` when it stands alone.
+  final FButtonVariant variant;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => FTooltip(
+        tipBuilder: (context, _) => Text(tooltip),
+        child: FButton.icon(
+          variant: variant,
+          selected: selected,
+          semanticsLabel: tooltip,
+          onPress: onPress,
+          child: Icon(icon),
+        ),
       );
 }
 
-/// Shows a toast (floating snackbar, styled by the theme) with an optional action.
-void showDaToast(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction, bool error = false}) {
-  final c = DaColors.of(context);
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Row(children: [
-        Icon(error ? Icons.error_outline_rounded : Icons.check_rounded, size: 18, color: error ? c.error : c.textPrimary),
-        const SizedBox(width: DaSpace.s3),
-        Expanded(child: Text(message)),
-      ]),
-      action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
-      duration: const Duration(seconds: 4),
-    ));
+/// One entry of a [DaMoreMenu].
+typedef DaMenuEntry = ({IconData? icon, String label, VoidCallback onPress, bool destructive});
+
+/// "…" button that opens a menu of secondary actions (copy link, export,
+/// edit, delete). Forui [FPopoverMenu]. Pass groups; a divider separates them.
+class DaMoreMenu extends StatelessWidget {
+  const DaMoreMenu({super.key, required this.groups, this.tooltip = 'More actions', this.variant = .ghost});
+
+  final List<List<DaMenuEntry>> groups;
+  final String tooltip;
+  final FButtonVariant variant;
+
+  @override
+  Widget build(BuildContext context) => FPopoverMenu(
+        menuAnchor: Alignment.topRight,
+        childAnchor: Alignment.bottomRight,
+        menuBuilder: (context, controller, _) => [
+          for (final group in groups)
+            FItemGroup(children: [
+              for (final e in group)
+                FItem(
+                  variant: e.destructive ? .destructive : .primary,
+                  prefix: e.icon == null ? null : Icon(e.icon),
+                  title: Text(e.label),
+                  onPress: () {
+                    controller.hide();
+                    e.onPress();
+                  },
+                ),
+            ]),
+        ],
+        builder: (context, controller, _) =>
+            DaIconButton(icon: Icons.more_horiz_rounded, tooltip: tooltip, variant: variant, onPress: controller.toggle),
+      );
+}
+
+/// Segmented control: pick one of 2–4 options (sunken track, raised
+/// selection). Forui [FTabs] without content panels.
+class DaSegmented<T> extends StatelessWidget {
+  const DaSegmented({super.key, required this.options, required this.value, required this.onChanged});
+
+  /// Value, label and optional icon of each segment.
+  final List<(T, String, IconData?)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => FTabs(
+        control: .lifted(
+          index: options.indexWhere((o) => o.$1 == value).clamp(0, options.length - 1),
+          onChange: (i) => onChanged(options[i].$1),
+        ),
+        children: [
+          for (final (_, label, icon) in options)
+            FTabEntry(
+              label: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
+                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+              ]),
+              child: const SizedBox.shrink(),
+            ),
+        ],
+      );
 }

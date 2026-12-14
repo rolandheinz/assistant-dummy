@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_data.dart';
@@ -110,11 +111,7 @@ class DaMeetingTile extends StatelessWidget {
     final c = DaColors.of(context);
     final titleColor = past ? c.textMuted : c.textPrimary;
     final status = meeting.status == MeetingStatus.notRecorded && onSendK != null
-        ? OutlinedButton(
-            onPressed: onSendK,
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, DaLayout.controlHeightSm), padding: const EdgeInsets.symmetric(horizontal: 12)),
-            child: const Text('Send K'),
-          )
+        ? FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onSendK, child: const Text('Send K'))
         : DaMeetingStatusChip(meeting.status);
     final tile = Padding(
       padding: const EdgeInsets.symmetric(horizontal: DaSpace.s2, vertical: 10),
@@ -137,16 +134,17 @@ class DaMeetingTile extends StatelessWidget {
         ),
       ]),
     );
-    return Material(
-      color: selected ? c.bgSunken : Colors.transparent,
-      borderRadius: DaRadius.mdAll,
-      child: onTap == null
-          ? tile
-          : InkWell(
-              borderRadius: DaRadius.mdAll,
-              onTap: onTap,
-              child: Semantics(selected: selected, button: true, child: tile),
-            ),
+    Widget surface(bool highlighted) => AnimatedContainer(
+          duration: DaMotion.tap,
+          decoration: BoxDecoration(color: highlighted ? c.bgSunken : Colors.transparent, borderRadius: DaRadius.mdAll),
+          child: tile,
+        );
+    if (onTap == null) return surface(selected);
+    return FTappable(
+      selected: selected,
+      onPress: onTap,
+      builder: (context, variants, _) =>
+          surface(selected || variants.contains(FTappableVariant.hovered) || variants.contains(FTappableVariant.pressed)),
     );
   }
 }
@@ -172,12 +170,7 @@ class DaLiveCaptureTile extends StatelessWidget {
             const SizedBox(height: 4),
             const DaMeetingStatusChip(MeetingStatus.recording),
             const SizedBox(height: DaSpace.s2),
-            OutlinedButton.icon(
-              onPressed: onStop,
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, DaLayout.controlHeightSm), padding: const EdgeInsets.symmetric(horizontal: 12)),
-              icon: const Icon(Icons.stop_rounded),
-              label: const Text('Stop capturing'),
-            ),
+            FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onStop, prefix: const Icon(Icons.stop_rounded), child: const Text('Stop capturing')),
           ]),
         ),
       ]),

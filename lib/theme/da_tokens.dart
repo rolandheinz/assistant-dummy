@@ -298,4 +298,7 @@ abstract final class DaLayout {
 
   /// Below this width the sidebar becomes a drawer and layouts stack.
   static const double breakpointCompact = 760;
+
+  /// True below [breakpointCompact] (phones): sidebar in a drawer, one column.
+  static bool isCompact(BuildContext context) => MediaQuery.sizeOf(context).width < breakpointCompact;
 }

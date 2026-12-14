@@ -1,6 +1,7 @@
 // Meetings: recap of the selected meeting + past-meetings panel with
 // transcription status. HTML: #meetings in the click dummy.
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_data.dart';
@@ -8,6 +9,7 @@ import '../theme/da_tokens.dart';
 import '../widgets/da_calendar.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_dialogs.dart';
+import '../widgets/da_meeting_chat.dart';
 import '../widgets/da_shell.dart';
 
 class MeetingsScreen extends StatefulWidget {
@@ -38,34 +40,29 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
         onFilter: (v) => setState(() => _onlyIssues = v),
         onSelect: _select,
       ),
-      body: Builder(builder: (context) {
-        final compact = MediaQuery.sizeOf(context).width < DaLayout.breakpointCompact;
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(compact ? DaSpace.s4 : DaSpace.s10, DaSpace.s8, compact ? DaSpace.s4 : DaSpace.s10, DaSpace.s12),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: DaLayout.contentMaxWidth),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DaPageHeader(
-                  title: 'Meetings',
-                  caption: 'Recaps and transcripts of your past meetings',
-                  actions: [
-                    if (!DaShell.panelDocked(context) && !compact)
-                      OutlinedButton.icon(onPressed: () => DaShell.openPanel(context), icon: const Icon(Icons.calendar_today_outlined), label: const Text('Past meetings')),
-                    OutlinedButton.icon(
-                      onPressed: () => captureMeeting(context),
-                      icon: const Icon(Icons.radio_button_checked_rounded),
-                      label: const Text('Capture meeting'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: DaSpace.s6),
-                _Recap(meeting: _selected),
-              ]),
-            ),
-          ),
-        );
-      }),
+      body: Builder(
+        // Builder: the panel button looks up the DaShell above this context.
+        builder: (context) {
+          final m = _selected;
+          final canAsk = m.status == MeetingStatus.transcribed;
+          return Stack(children: [
+            DaPage(children: [
+              DaPageHeader(
+                title: 'Meetings',
+                caption: 'Recaps and transcripts of your past meetings',
+                actions: [?DaShell.panelButton(context)],
+              ),
+              const SizedBox(height: DaSpace.s6),
+              _Recap(meeting: m),
+              // Room for the floating Ask K button, so it never covers the end of the recap.
+              if (canAsk) const SizedBox(height: 72),
+            ]),
+            // Ask K: bottom-right corner, opens a small chat about this meeting.
+            // Key per meeting: another meeting starts a new conversation.
+            if (canAsk) Positioned.fill(child: MeetingAskK(key: ValueKey(m.id), meeting: m)),
+          ]);
+        },
+      ),
     );
   }
 }
@@ -82,7 +79,6 @@ class _PastMeetingsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = DaColors.of(context);
     final list = pastMeetings.where((m) => !onlyIssues || _isIssue(m)).toList();
     final children = <Widget>[];
     String? day;
@@ -96,16 +92,16 @@ class _PastMeetingsPanel extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(DaSpace.s6, 28, DaSpace.s6, DaSpace.s6),
       children: [
-        Text('Past meetings', style: DaType.heading.copyWith(color: c.textPrimary)),
-        Text('Transcription status of the last 7 days', style: DaType.caption.copyWith(color: c.textMuted)),
+        DaHeading('Past meetings', caption: 'Transcription status of the last 7 days'),
         const SizedBox(height: DaSpace.s3),
-        Wrap(spacing: DaSpace.s2, children: [
-          ChoiceChip(label: const Text('All'), selected: !onlyIssues, onSelected: (_) => onFilter(false)),
-          ChoiceChip(label: const Text('Needs attention'), selected: onlyIssues, onSelected: (_) => onFilter(true)),
-        ]),
+        DaSegmented<bool>(
+          options: const [(false, 'All', null), (true, 'Needs attention', null)],
+          value: onlyIssues,
+          onChanged: onFilter,
+        ),
         ...children,
         const SizedBox(height: DaSpace.s3),
-        TextButton(onPressed: () {}, child: const Text('Show older meetings')), // TODO(backend): paging
+        FButton(variant: .ghost, onPress: () {}, child: const Text('Show older meetings')), // TODO(backend): paging
       ],
     );
   }
@@ -150,8 +146,8 @@ class _Recap extends StatelessWidget {
             DaNotice(title: "K couldn't join this meeting", body: m.failReason, error: true),
             const SizedBox(height: DaSpace.s4),
             Wrap(spacing: DaSpace.s2, children: [
-              OutlinedButton.icon(onPressed: () {}, icon: const Icon(Icons.upload_file_outlined), label: const Text('Upload a recording')),
-              TextButton(onPressed: () => showHelpDialog(context), child: const Text('What can I do?')),
+              FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.upload_file_outlined), child: const Text('Upload a recording')),
+              FButton(variant: .ghost, mainAxisSize: .min, onPress: () => showHelpDialog(context), child: const Text('What can I do?')),
             ]),
           ]),
         _ => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -173,14 +169,13 @@ class _Transcribed extends StatefulWidget {
 }
 
 class _TranscribedState extends State<_Transcribed> {
-  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     final m = widget.meeting;
     final items = actionItems;
-    final content = switch (_tab) {
+    Widget body(int tab) => switch (tab) {
       0 => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (m.summary != null) Text(m.summary!, style: DaType.body.copyWith(color: c.textPrimary)),
           if (m.decisions.isNotEmpty) ...[
@@ -214,11 +209,11 @@ class _TranscribedState extends State<_Transcribed> {
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: c.borderSubtle))),
               child: Row(children: [
-                Checkbox(
+                FCheckbox(
                   value: items[i].done,
-                  semanticLabel: 'Mark done: ${items[i].title}',
-                  onChanged: (v) {
-                    setState(() => items[i].done = v ?? false);
+                  semanticsLabel: 'Mark done: ${items[i].title}',
+                  onChange: (v) {
+                    setState(() => items[i].done = v);
                     showDaToast(context, items[i].done ? 'Marked as done' : 'Reopened');
                   },
                 ),
@@ -264,45 +259,43 @@ class _TranscribedState extends State<_Transcribed> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [widget.header, const SizedBox(height: 4), widget.when])),
-        MenuAnchor(
-          menuChildren: [
-            MenuItemButton(leadingIcon: const Icon(Icons.copy_rounded, size: 18), onPressed: () => showDaToast(context, 'Recap link copied'), child: const Text('Copy recap link')),
-            MenuItemButton(leadingIcon: const Icon(Icons.download_rounded, size: 18), onPressed: () {}, child: const Text('Export transcript')),
-            const Divider(),
-            MenuItemButton(
-              leadingIcon: Icon(Icons.delete_outline_rounded, size: 18, color: c.error),
-              onPressed: () async {
-                final ok = await confirmDestructive(context,
-                    title: 'Delete this recording?',
-                    body: 'The recording, transcript and recap are removed for everyone who attended. Action items stay. This can\'t be undone.',
-                    confirmLabel: 'Delete recording');
-                if (ok && context.mounted) showDaToast(context, 'Recording deleted');
-              },
-              child: Text('Delete recording', style: TextStyle(color: c.error)),
-            ),
+        const SizedBox(width: DaSpace.s3),
+        DaMoreMenu(
+          tooltip: 'Meeting actions',
+          groups: [
+            [
+              (icon: Icons.copy_rounded, label: 'Copy recap link', onPress: () => showDaToast(context, 'Recap link copied'), destructive: false),
+              (icon: Icons.download_rounded, label: 'Export transcript', onPress: () {}, destructive: false),
+            ],
+            [
+              (
+                icon: Icons.delete_outline_rounded,
+                label: 'Delete recording',
+                destructive: true,
+                onPress: () async {
+                  final ok = await confirmDestructive(context,
+                      title: 'Delete this recording?',
+                      body: 'The recording, transcript and recap are removed for everyone who attended. Action items stay. This can\'t be undone.',
+                      confirmLabel: 'Delete recording');
+                  if (ok && context.mounted) showDaToast(context, 'Recording deleted');
+                },
+              ),
+            ],
           ],
-          builder: (context, controller, _) => IconButton(
-            tooltip: 'Meeting actions',
-            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-            icon: const Icon(Icons.more_horiz_rounded),
-          ),
         ),
       ]),
       const SizedBox(height: DaSpace.s3),
-      DefaultTabController(
-        length: 3,
-        child: TabBar(
-          isScrollable: true,
-          onTap: (i) => setState(() => _tab = i),
-          tabs: [
-            const Tab(text: 'Summary'),
-            Tab(child: Row(mainAxisSize: MainAxisSize.min, children: [const Text('Action items'), const SizedBox(width: 6), DaCount(items.length)])),
-            const Tab(text: 'Transcript'),
-          ],
-        ),
+      FTabs(
+        scrollable: true,
+        children: [
+          FTabEntry(label: const Text('Summary'), child: body(0)),
+          FTabEntry(
+            label: Row(mainAxisSize: MainAxisSize.min, children: [const Text('Action items'), const SizedBox(width: 6), DaCount(items.length)]),
+            child: body(1),
+          ),
+          FTabEntry(label: const Text('Transcript'), child: body(2)),
+        ],
       ),
-      const SizedBox(height: DaSpace.s4),
-      content,
     ]);
   }
 }

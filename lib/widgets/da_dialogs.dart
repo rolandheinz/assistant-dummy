@@ -1,13 +1,31 @@
 // Dialogs: capture meeting, golden meeting rules, help, confirm destructive.
 // HTML reference: dialogs at the end of reference/digital-assistant-clickdummy.html
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme/da_tokens.dart';
 import 'da_components.dart';
 
-/// Common dialog frame: title (+ subtitle), close button, body, actions bottom-right.
+/// Opens a dialog with Forui's route (fade + scale, blurred barrier). [builder]
+/// returns a [DaDialog].
+Future<T?> showDaDialog<T>(BuildContext context, WidgetBuilder builder) => showFDialog<T>(
+      context: context,
+      builder: (context, _, animation) => _DialogAnimation(animation: animation, child: builder(context)),
+    );
+
+/// Passes the route animation from [showDaDialog] down to [DaDialog].
+class _DialogAnimation extends InheritedWidget {
+  const _DialogAnimation({required this.animation, required super.child});
+  final Animation<double> animation;
+
+  @override
+  bool updateShouldNotify(_DialogAnimation old) => animation != old.animation;
+}
+
+/// Common dialog frame: title (+ subtitle), close button, body, actions
+/// bottom-right. Forui [FDialog]; open it with [showDaDialog].
 class DaDialog extends StatelessWidget {
   const DaDialog({super.key, required this.title, this.subtitle, required this.body, this.actions = const [], this.wide = false});
 
@@ -20,11 +38,11 @@ class DaDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    return Dialog(
-      insetPadding: const EdgeInsets.all(DaSpace.s4),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? DaLayout.dialogWideMaxWidth : DaLayout.dialogMaxWidth),
-        child: Padding(
+    return FDialog(
+      animation: context.dependOnInheritedWidgetOfExactType<_DialogAnimation>()?.animation,
+      semanticsLabel: title,
+      constraints: BoxConstraints(maxWidth: wide ? DaLayout.dialogWideMaxWidth : DaLayout.dialogMaxWidth),
+      builder: (context, _) => Padding(
           padding: const EdgeInsets.all(DaSpace.s6),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -37,7 +55,7 @@ class DaDialog extends StatelessWidget {
                   ],
                 ]),
               ),
-              IconButton(onPressed: () => Navigator.of(context).pop(), tooltip: 'Close', icon: const Icon(Icons.close_rounded, size: 18)),
+              DaIconButton(icon: Icons.close_rounded, tooltip: 'Close', onPress: () => Navigator.of(context).pop()),
             ]),
             const SizedBox(height: DaSpace.s4),
             Flexible(child: SingleChildScrollView(child: body)),
@@ -47,7 +65,6 @@ class DaDialog extends StatelessWidget {
             ],
           ]),
         ),
-      ),
     );
   }
 }
@@ -70,7 +87,7 @@ Future<void> captureMeeting(BuildContext context) async {
 
 /// Returns a [CaptureSession] when the user starts capturing, else null.
 Future<CaptureSession?> showCaptureDialog(BuildContext context) =>
-    showDialog<CaptureSession>(context: context, builder: (_) => const _CaptureDialog());
+    showDaDialog<CaptureSession>(context, (_) => const _CaptureDialog());
 
 class _CaptureDialog extends StatefulWidget {
   const _CaptureDialog();
@@ -84,7 +101,6 @@ class _CaptureDialogState extends State<_CaptureDialog> {
   final _link = TextEditingController();
   final _password = TextEditingController();
   bool _submitted = false;
-  bool _showPassword = false;
 
   @override
   void dispose() {
@@ -123,30 +139,31 @@ class _CaptureDialogState extends State<_CaptureDialog> {
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     void changed(_) => _submitted ? setState(() {}) : null;
+    final compact = DaLayout.isCompact(context);
     return DaDialog(
       title: 'Capture a meeting',
       subtitle: 'K joins, records and writes the recap.',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Meeting type', style: DaType.fieldLabel),
         const SizedBox(height: 6),
-        SegmentedButton<CaptureType>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: CaptureType.gmeet, icon: Icon(Icons.videocam_outlined), label: Text('Google Meet')),
-            ButtonSegment(value: CaptureType.general, icon: Icon(Icons.link_rounded), label: Text('General')),
-            ButtonSegment(value: CaptureType.secret, icon: Icon(Icons.lock_outline_rounded), label: Text('Secret')),
+        // Segmented control: Forui tabs, each with its one-line explanation.
+        FTabs(
+          control: .lifted(index: _type.index, onChange: (i) => setState(() => _type = CaptureType.values[i])),
+          children: [
+            for (final (type, icon, label, help) in const [
+              (CaptureType.gmeet, Icons.videocam_outlined, 'Google Meet', 'A Google Meet video call.'),
+              (CaptureType.general, Icons.link_rounded, 'General', 'Any other video meeting, e.g. Teams or Zoom.'),
+              (CaptureType.secret, Icons.lock_outline_rounded, 'Secret', 'A meeting that needs a password to join.'),
+            ])
+              FTabEntry(
+                // Phones: text only, so the three labels fit.
+                label: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (!compact) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
+                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                ]),
+                child: SizedBox(width: double.infinity, child: Text(help, key: ValueKey(type), style: DaType.caption.copyWith(color: c.textMuted))),
+              ),
           ],
-          selected: {_type},
-          onSelectionChanged: (s) => setState(() => _type = s.first),
-        ),
-        const SizedBox(height: DaSpace.s2),
-        Text(
-          switch (_type) {
-            CaptureType.gmeet => 'A Google Meet video call.',
-            CaptureType.general => 'Any other video meeting, e.g. Teams or Zoom.',
-            CaptureType.secret => 'A meeting that needs a password to join.',
-          },
-          style: DaType.caption.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: DaSpace.s4),
         DaField(label: 'Title', controller: _title, hint: 'e.g. Client call', errorText: _titleError, onChanged: changed),
@@ -160,28 +177,24 @@ class _CaptureDialogState extends State<_CaptureDialog> {
         ),
         if (_type == CaptureType.secret) ...[
           const SizedBox(height: DaSpace.s4),
-          const Text('Password', style: DaType.fieldLabel),
-          const SizedBox(height: 6),
-          TextField(
+          DaField(
+            label: 'Password',
+            password: true,
             controller: _password,
-            obscureText: !_showPassword,
+            hint: 'The password to join the meeting',
+            errorText: _passwordError,
             onChanged: changed,
-            style: DaType.body.copyWith(color: c.textPrimary),
-            decoration: InputDecoration(
-              hintText: 'The password to join the meeting',
-              errorText: _passwordError,
-              suffixIcon: IconButton(
-                tooltip: _showPassword ? 'Hide password' : 'Show password',
-                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
-                onPressed: () => setState(() => _showPassword = !_showPassword),
-              ),
-            ),
           ),
         ],
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        FilledButton.icon(onPressed: _start, icon: const Icon(Icons.radio_button_checked_rounded), label: const Text('Start capturing')),
+        FButton(variant: .ghost, mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FButton(
+          mainAxisSize: .min,
+          onPress: _start,
+          prefix: const Icon(Icons.radio_button_checked_rounded),
+          child: const Text('Start capturing'),
+        ),
       ],
     );
   }
@@ -199,9 +212,9 @@ const goldenRules = [
   ('Every task gets an owner and a date', '"Someone should…" isn\'t a task. Name a person and a deadline.'),
 ];
 
-Future<void> showGoldenRulesDialog(BuildContext context) => showDialog<void>(
-      context: context,
-      builder: (context) {
+Future<void> showGoldenRulesDialog(BuildContext context) => showDaDialog<void>(
+      context,
+      (context) {
         final c = DaColors.of(context);
         return DaDialog(
           title: '5 golden meeting rules',
@@ -230,7 +243,7 @@ Future<void> showGoldenRulesDialog(BuildContext context) => showDialog<void>(
                 ]),
               ),
           ]),
-          actions: [FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Got it'))],
+          actions: [FButton(mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Got it'))],
         );
       },
     );
@@ -240,7 +253,7 @@ Future<void> showGoldenRulesDialog(BuildContext context) => showDialog<void>(
 // ---------------------------------------------------------------------------
 
 Future<void> showHelpDialog(BuildContext context) =>
-    showDialog<void>(context: context, builder: (_) => const _HelpDialog());
+    showDaDialog<void>(context, (_) => const _HelpDialog());
 
 class _HelpDialog extends StatefulWidget {
   const _HelpDialog();
@@ -249,8 +262,6 @@ class _HelpDialog extends StatefulWidget {
 }
 
 class _HelpDialogState extends State<_HelpDialog> {
-  int _tab = 0;
-
   Widget _legend(Widget left, String text) {
     final c = DaColors.of(context);
     return Container(
@@ -274,8 +285,8 @@ class _HelpDialogState extends State<_HelpDialog> {
       ('The recap arrives about 5 minutes later.', 'Summary, decisions and action items, sent to everyone who attended.'),
       ('K follows up on action items', "the day before and on the due date, until they're done."),
     ];
-    final body = switch (_tab) {
-      0 => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final tabs = <(String, Widget)>[
+      ('How transcription works', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < steps.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: DaSpace.s2),
@@ -285,53 +296,44 @@ class _HelpDialogState extends State<_HelpDialog> {
                 TextSpan(text: steps[i].$2),
               ])),
             ),
-        ]),
-      1 => Column(children: [
+        ])),
+      ('Status', Column(children: [
           _legend(const DaMeetingStatusChip(MeetingStatus.kJoins), 'K is scheduled to join this meeting.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.recording), 'K is in the meeting now and recording.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.processing), 'The meeting has ended. K is writing the transcript and recap.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.transcribed), 'The transcript and recap are ready.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.failed), 'Something went wrong, e.g. an expired link. Open the meeting to see why and what to do.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.notRecorded), "K wasn't in this meeting."),
-        ]),
-      2 => Column(children: [
-          _legend(FilledButton.icon(onPressed: () {}, icon: const Icon(Icons.radio_button_checked_rounded), label: const Text('Capture meeting')),
-              'Start recording a meeting now: paste a link, record in person, or upload a file.'),
-          _legend(OutlinedButton(onPressed: () {}, child: const Text('Send K')), 'K joins this meeting from your calendar when it starts.'),
-          _legend(OutlinedButton.icon(onPressed: () {}, icon: const Icon(Icons.stop_rounded), label: const Text('Stop capturing')),
+        ])),
+      ('Buttons', Column(children: [
+          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.radio_button_checked_rounded), child: const Text('Capture meeting')),
+              'In the sidebar, on every screen. Start recording a meeting now: Google Meet, any other video meeting, or one with a password.'),
+          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, child: const Text('Send K')), 'K joins this meeting from your calendar when it starts.'),
+          _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(Icons.stop_rounded), child: const Text('Stop capturing')),
               'K leaves the meeting and starts writing the recap.'),
-          _legend(Checkbox(value: true, onChanged: (_) {}), 'Mark one of your action items as done. K stops reminding you.'),
+          _legend(const FCheckbox(value: true), 'Mark one of your action items as done. K stops reminding you.'),
           _legend(const Icon(Icons.view_sidebar_outlined), 'Collapse or expand the sidebar.'),
           _legend(const Icon(Icons.more_horiz_rounded), 'More actions, e.g. copy the recap link, export the transcript, delete a recording.'),
-        ]),
-      _ => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ])),
+      ('Privacy', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final t in [
             'Anyone in the meeting can remove K from the participant list. Recording stops immediately.',
             'Recordings and transcripts are only visible to people who attended.',
             "You can delete a recording at any time from the meeting's “…” menu.",
           ])
             Padding(padding: const EdgeInsets.only(bottom: DaSpace.s2), child: Text(t, style: DaType.caption.copyWith(fontSize: 14, height: 20 / 14, color: c.textPrimary))),
-        ]),
-    };
+        ])),
+    ];
     return DaDialog(
       title: 'Help',
       wide: true,
-      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        DefaultTabController(
-          length: 4,
-          initialIndex: _tab,
-          child: TabBar(
-            isScrollable: true,
-            onTap: (i) => setState(() => _tab = i),
-            tabs: const [Tab(text: 'How transcription works'), Tab(text: 'Status'), Tab(text: 'Buttons'), Tab(text: 'Privacy')],
-          ),
-        ),
-        const SizedBox(height: DaSpace.s4),
-        body,
-      ]),
+      body: FTabs(
+        scrollable: true,
+        children: [for (final (label, body) in tabs) FTabEntry(label: Text(label), child: body)],
+      ),
       actions: [
-        OutlinedButton(onPressed: () {}, child: const Text('Contact support')), // TODO: support link
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+        FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, child: const Text('Contact support')), // TODO: support link
+        FButton(mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Close')),
       ],
     );
   }
@@ -343,20 +345,16 @@ class _HelpDialogState extends State<_HelpDialog> {
 
 /// Returns true if the user confirms. Name what is lost and that it can't be undone.
 Future<bool> confirmDestructive(BuildContext context, {required String title, required String body, required String confirmLabel}) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) {
+  final ok = await showDaDialog<bool>(
+    context,
+    (context) {
       final c = DaColors.of(context);
       return DaDialog(
         title: title,
         body: Text(body, style: DaType.body.copyWith(color: c.textMuted)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: OutlinedButton.styleFrom(foregroundColor: c.error, side: BorderSide(color: c.error)),
-            child: Text(confirmLabel),
-          ),
+          FButton(variant: .ghost, mainAxisSize: .min, onPress: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          FButton(variant: .destructive, mainAxisSize: .min, onPress: () => Navigator.of(context).pop(true), child: Text(confirmLabel)),
         ],
       );
     },

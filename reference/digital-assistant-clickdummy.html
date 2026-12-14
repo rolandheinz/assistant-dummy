@@ -302,6 +302,23 @@ dialog::backdrop{background:var(--scrim)}
 .composer:focus-within{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
 .composer textarea{flex:1;border:0;background:transparent;resize:none;min-height:40px;max-height:160px;padding:9px 8px;outline:none;font:400 15px/22px var(--font)}
 .chat-foot{display:grid;gap:6px;padding-top:12px}
+/* Chat about one meeting ("Ask K" on a recap) */
+.askk{position:fixed;right:calc(340px + 24px);bottom:24px;display:grid;justify-items:end;gap:12px;z-index:25}
+@media (max-width:1180px){.askk{right:24px}}
+@media (max-width:760px){.askk{right:16px;bottom:16px}}
+.page:has(> .askk:not([hidden])){padding-bottom:96px}
+.askk[hidden]{display:none}
+.askk-fab{box-shadow:var(--shadow-float)}
+.askk-win{width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:var(--bg-page);border:1px solid var(--border-subtle);border-radius:var(--r-xl);box-shadow:var(--shadow-float);overflow:hidden;transform-origin:bottom right;animation:askk-in .18s cubic-bezier(.2,0,0,1)}
+.askk-win[hidden]{display:none}
+@keyframes askk-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.askk-win{animation:none}}
+.askk-head{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 16px;background:var(--bg-raised);border-bottom:1px solid var(--border-subtle)}
+.askk-head .txt{flex:1;min-width:0}.askk-head .txt p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.askk-log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:16px 12px}
+.askk-log .msg-k{max-width:100%}.askk-log .msg-me{max-width:85%}
+.askk-log .suggest{padding-left:44px}
+.askk-foot{padding:0 12px 12px}
 
 /* ---------- Calendar panel ---------- */
 .clock{padding-bottom:16px;border-bottom:1px solid var(--border-subtle);margin-bottom:8px}
@@ -436,13 +453,13 @@ dialog::backdrop{background:var(--scrim)}
     <button class="btn side-capture" data-open="dlg-capture" data-tip="Capture meeting" aria-label="Capture meeting"><svg class="icon"><use href="#i-rec"/></svg><span class="lbl">Capture meeting</span></button>
     <hr class="side-sep">
     <nav class="nav">
-      <a class="nav-item" href="#chat" data-nav="chat" data-tip="Chat with K"><svg class="icon"><use href="#i-chat"/></svg><span class="lbl">Chat with K</span></a>
+      <a class="nav-item" href="#chat" data-nav="chat" data-tip="Chat"><svg class="icon"><use href="#i-chat"/></svg><span class="lbl">Chat</span></a>
       <a class="nav-item" href="#meetings" data-nav="meetings" data-tip="Meetings"><svg class="icon"><use href="#i-video"/></svg><span class="lbl">Meetings</span><span class="count">2</span><i class="dot" aria-hidden="true"></i></a>
       <a class="nav-item" href="#acronyms" data-nav="acronyms" data-tip="Acronyms"><svg class="icon"><use href="#i-book"/></svg><span class="lbl">Acronyms</span></a>
-      <a class="nav-item" href="#customization" data-nav="customization" data-tip="Customization"><svg class="icon"><use href="#i-sliders"/></svg><span class="lbl">Customization</span></a>
       <a class="nav-item" href="#insights" data-nav="insights" data-tip="Data Insights"><svg class="icon"><use href="#i-chart"/></svg><span class="lbl">Data Insights</span></a>
-      <!-- ADD NAV ITEM:
+      <!-- ADD NAV ITEM (above Your K, which stays last):
       <a class="nav-item" href="#invoices" data-nav="invoices" data-tip="Invoices"><svg class="icon"><use href="#i-file"/></svg><span class="lbl">Invoices</span></a> -->
+      <a class="nav-item" href="#customization" data-nav="customization" data-tip="Your K"><svg class="icon"><use href="#i-sliders"/></svg><span class="lbl">Your K</span></a>
     </nav>
 
     <!-- User profile: Settings, Help, Golden rules, Appearance, Sign out -->
@@ -499,14 +516,13 @@ dialog::backdrop{background:var(--scrim)}
 <!-- ======================================================
      SCREEN: CHAT WITH K  (chat + calendar panel)
      ====================================================== -->
-<section class="screen" id="chat" data-title="Chat with K">
+<section class="screen" id="chat" data-title="Chat">
   <div class="with-panel">
     <div class="chat">
       <header class="chat-head">
-        <div style="display:flex;align-items:center;gap:12px"><span class="initials k">K</span><div><h1 class="t-heading">Chat with K</h1><p class="t-caption">Knows your meetings and action items</p></div></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="initials k">K</span><div><h1 class="t-heading">Chat</h1><p class="t-caption">Knows your meetings and action items</p></div></div>
         <div class="actions">
           <button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Calendar</button>
-          <button class="btn btn-primary" data-open="dlg-capture"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</button>
         </div>
       </header>
 
@@ -565,7 +581,7 @@ dialog::backdrop{background:var(--scrim)}
     <div class="page wide" style="width:100%">
       <header class="head">
         <div><h1 class="t-title">Meetings</h1><p class="t-caption" style="margin-top:4px">Recaps and transcripts of your past meetings</p></div>
-        <div class="actions"><button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Past meetings</button><button class="btn" data-open="dlg-capture"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</button></div>
+        <div class="actions"><button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Past meetings</button></div>
       </header>
 
       <!-- RECAP: Weekly sync (transcribed) -->
@@ -625,6 +641,21 @@ dialog::backdrop{background:var(--scrim)}
           <div class="empty"><span class="ic"><svg class="icon"><use href="#i-mic"/></svg></span><b>K wasn't in this meeting</b><p class="t-caption">Send K next time, or record in-person meetings with Capture meeting.</p></div>
         </div>
       </article>
+
+      <!-- Ask K: bottom-right corner of the meeting details. Opens a small chat
+           about the selected meeting. Only for meetings with a transcript. -->
+      <div class="askk" id="askk">
+        <section class="askk-win" id="askk-win" role="dialog" aria-label="Chat about this meeting" hidden>
+          <header class="askk-head">
+            <span class="initials k">K</span>
+            <div class="txt"><b>Ask K</b><p class="t-caption" id="askk-about"></p></div>
+            <button class="btn btn-icon btn-quiet" id="askk-close" aria-label="Close chat" data-tip="Close chat"><svg class="icon"><use href="#i-x"/></svg></button>
+          </header>
+          <div class="askk-log" id="askk-log" aria-live="polite"></div>
+          <form class="askk-foot" id="askk-form"><div class="composer"><textarea id="askk-input" rows="1" placeholder="Ask about this meeting…" aria-label="Ask about this meeting"></textarea><button class="btn btn-primary btn-icon" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div></form>
+        </section>
+        <button class="btn btn-primary askk-fab" id="askk-fab" aria-expanded="false" aria-controls="askk-win"><svg class="icon"><use href="#i-chat"/></svg><span>Ask K</span></button>
+      </div>
     </div>
 
     <!-- Past meetings panel with transcription status -->
@@ -652,9 +683,9 @@ dialog::backdrop{background:var(--scrim)}
 <!-- ======================================================
      SCREEN: CUSTOMIZATION
      ====================================================== -->
-<section class="screen" id="customization" data-title="Customization">
+<section class="screen" id="customization" data-title="Your K">
   <div class="page">
-    <header class="head"><div><h1 class="t-title">Customization</h1><p class="t-caption" style="margin-top:4px">How K works for you</p></div></header>
+    <header class="head"><div><h1 class="t-title">Your K</h1><p class="t-caption" style="margin-top:4px">How K works for you</p></div></header>
     <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="cu-assistant">Assistant</button><button role="tab" aria-selected="false" data-panel="cu-recaps">Recaps</button><button role="tab" aria-selected="false" data-panel="cu-vocab">Vocabulary</button></div>
 
     <div class="tab-panel" id="cu-assistant">
@@ -821,7 +852,7 @@ dialog::backdrop{background:var(--scrim)}
 </section>
 
 <section class="screen" id="not-found" data-title="Not built yet">
-  <div class="page"><div class="empty" style="margin-top:40px"><span class="ic"><svg class="icon"><use href="#i-info"/></svg></span><b>This screen isn't built yet</b><p class="t-caption" id="nf-name"></p><a class="btn btn-sm" href="#chat">Back to Chat with K</a></div></div>
+  <div class="page"><div class="empty" style="margin-top:40px"><span class="ic"><svg class="icon"><use href="#i-info"/></svg></span><b>This screen isn't built yet</b><p class="t-caption" id="nf-name"></p><a class="btn btn-sm" href="#chat">Back to Chat</a></div></div>
 </section>
 
     </main>
@@ -874,7 +905,7 @@ dialog::backdrop{background:var(--scrim)}
       <li><b>Send K or capture a meeting.</b> K joins the video call as a participant called “K (notetaker)”. In-person meetings are recorded on your device.</li>
       <li><b>K announces the recording.</b> A short notice appears in the meeting chat so everyone knows.</li>
       <li><b>K transcribes as people speak.</b> Each line gets the speaker's name and a timestamp. Your company vocabulary helps with acronyms.</li>
-      <li><b>The recap arrives about 5 minutes later.</b> Summary, decisions and action items, sent to everyone who attended (you can change this in Customization).</li>
+      <li><b>The recap arrives about 5 minutes later.</b> Summary, decisions and action items, sent to everyone who attended (you can change this in Your K).</li>
       <li><b>K follows up on action items</b> the day before and on the due date, until they're done.</li>
     </ol>
   </div>
@@ -892,7 +923,7 @@ dialog::backdrop{background:var(--scrim)}
 
   <div class="tab-panel" id="hp-buttons" hidden>
     <div class="legend-list">
-      <div><span class="btn btn-primary btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</span><p>Start recording a meeting now: paste a link, record in person, or upload a file.</p></div>
+      <div><span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</span><p>In the sidebar, on every screen. Start recording a meeting now: Google Meet, any other video meeting, or one with a password.</p></div>
       <div><span class="btn btn-sm" aria-hidden="true">Send K</span><p>K joins this meeting from your calendar when it starts.</p></div>
       <div><span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-stop"/></svg>Stop capturing</span><p>K leaves the meeting and starts writing the recap.</p></div>
       <div><span class="check" aria-hidden="true" style="background:var(--primary);border-color:var(--primary)"><svg class="icon" style="opacity:1"><use href="#i-check"/></svg></span><p>Mark one of your action items as done. K stops reminding you.</p></div>
@@ -1068,7 +1099,7 @@ dialog::backdrop{background:var(--scrim)}
   }
   tick(); setInterval(tick, 30000);
 
-  /* ---------- Chat with K (scripted answers for the prototype) ---------- */
+  /* ---------- Chat (scripted answers for the prototype) ---------- */
   const log = document.getElementById('chat-log');
   const input = document.getElementById('chat-input');
   function scrollChat(){ log.scrollTop = log.scrollHeight; }
@@ -1081,6 +1112,71 @@ dialog::backdrop{background:var(--scrim)}
     [/summar|weekly sync|recap/i, 'Weekly sync, today 09:30:\nThe pricing page goes live on 1 January and the free plan stays. Lindqvist want the revised deck before the kickoff. 4 action items, 1 already done.'],
     [/join|send k|16:00|q1/i, 'Done. I’ll join Q1 planning at 16:00 and post a recording notice in the meeting chat.', 'K will join Q1 planning'],
   ];
+  /* Meeting data for "Ask K" on Meetings, read from the meeting's recap, so
+     recap and answers can't disagree. */
+  function meetingData(id){
+    const r = document.querySelector(`.recap[data-meeting="${id}"]`);
+    const txt = el => el ? el.textContent.trim() : '';
+    return {
+      title: txt(r.querySelector('h2')),
+      when: txt(r.querySelector('h2').closest('div').nextElementSibling).split(' · ')[0],
+      summary: txt(r.querySelector(`#${id}-summary > p`)),
+      decisions: [...r.querySelectorAll('.decisions li')].map(li => li.lastChild.textContent.trim()),
+      open: [...r.querySelectorAll(`#${id}-summary .t-label + .t-caption`)].map(txt),
+      actions: [...r.querySelectorAll(`#${id}-actions .row:not(.done)`)].map(row => `${txt(row.querySelector('.title'))} (${[...row.querySelectorAll('.meta > *')].map(txt).join(', ')})`),
+      transcript: [...r.querySelectorAll('.line')].map(l => ({ ts: txt(l.querySelector('.ts')), who: txt(l.querySelector('.who')), text: txt(l.querySelector('.txt')) })),
+    };
+  }
+  function meetingReply(m, q){
+    const t = q.toLowerCase(), list = xs => xs.map((x, i) => `${i + 1}. ${x}`).join('\n');
+    if(/summar|recap|overview|happen/.test(t)) return m.summary || `There is no summary for ${m.title} yet.`;
+    if(/decid|decision|agree/.test(t)) return m.decisions.length ? `Decisions in ${m.title}:\n${list(m.decisions)}` : `No decisions were recorded in ${m.title}.`;
+    if(/action|task|todo|to-do|owner|follow/.test(t)) return m.actions.length ? `Open action items from ${m.title}:\n${list(m.actions)}` : `All action items from ${m.title} are done.`;
+    if(/question|open|unclear|unresolved/.test(t)) return m.open.length ? `Still open:\n${list(m.open)}` : 'No open questions were recorded.';
+    const stop = new Set(['what','when','where','which','about','there','this','that','with','does','said','meeting']);
+    const words = (t.match(/[a-zäöüß]{4,}/g) || []).filter(w => !stop.has(w));
+    const hits = m.transcript.filter(l => words.some(w => l.text.toLowerCase().includes(w) || l.who.toLowerCase().includes(w))).slice(0, 2);
+    if(hits.length) return 'From the transcript:\n' + hits.map(l => `${l.ts} ${l.who}: “${l.text}”`).join('\n');
+    return `I couldn't find that in ${m.title}. Try asking about the summary, decisions, action items or open questions.`;
+  }
+  /* Ask K window on Meetings: one conversation per meeting, kept while the
+     window is closed and reopened; another meeting starts a new one. */
+  const askk = document.getElementById('askk'), askkWin = document.getElementById('askk-win'), askkFab = document.getElementById('askk-fab');
+  const askkLog = document.getElementById('askk-log'), askkInput = document.getElementById('askk-input');
+  let askkMeeting = null, askkId = null;
+  function askkAdd(html, cls){ const el = document.createElement('div'); el.className = cls; el.innerHTML = html; askkLog.append(el); askkLog.scrollTop = askkLog.scrollHeight; return el; }
+  function askkSetOpen(open){
+    askkWin.hidden = !open; askkFab.setAttribute('aria-expanded', open);
+    askkFab.innerHTML = open ? '<svg class="icon"><use href="#i-x"/></svg><span>Close</span>' : '<svg class="icon"><use href="#i-chat"/></svg><span>Ask K</span>';
+    if(open) askkInput.focus(); else askkFab.focus();
+  }
+  /** Called whenever the selected recap changes. */
+  function askkSync(){
+    const r = document.querySelector('.recap:not([hidden])'), id = r?.dataset.meeting;
+    const can = !!r && !!r.querySelector('.decisions, .line');  // transcribed meetings only
+    askk.hidden = !can;
+    if(!can || id === askkId) return;
+    askkId = id; askkMeeting = meetingData(id); askkSetOpen(false); askkFab.blur();
+    const m = askkMeeting, ask = ['Summarise this meeting', 'What was decided?', 'What are the action items?', 'Any open questions?'];
+    document.getElementById('askk-about').textContent = `About ${m.title} · ${m.when}`;
+    askkLog.innerHTML = `<div class="msg-k"><span class="initials k">K</span><div class="bubble">Ask me anything about ${esc(m.title)}. I answer only from its recap and transcript.</div></div>` +
+      `<div class="suggest" id="askk-suggest">${ask.map(a => `<button type="button" class="chip fchip" data-askk="${a}">${a}</button>`).join('')}</div>`;
+  }
+  function askkSend(q){
+    q = q.trim(); if(!q) return;
+    document.getElementById('askk-suggest')?.remove();
+    askkAdd(esc(q), 'msg-me'); askkInput.value = '';
+    const t = askkAdd('<span class="initials k">K</span><div class="bubble"><span class="typing" aria-label="K is typing"><i></i><i></i><i></i></span></div>', 'msg-k');
+    setTimeout(() => { t.querySelector('.bubble').textContent = meetingReply(askkMeeting, q); askkLog.scrollTop = askkLog.scrollHeight; }, 700);
+  }
+  askkFab.onclick = () => askkSetOpen(askkWin.hidden);
+  document.getElementById('askk-close').onclick = () => askkSetOpen(false);
+  askkLog.addEventListener('click', e => { const b = e.target.closest('[data-askk]'); if(b) askkSend(b.dataset.askk); });
+  document.getElementById('askk-form').onsubmit = e => { e.preventDefault(); askkSend(askkInput.value); };
+  askkInput.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); askkSend(askkInput.value); } });
+  askkWin.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); askkSetOpen(false); } });
+  askkSync();
+
   function reply(q){
     const hit = ANSWERS.find(([re]) => re.test(q));
     const text = hit ? hit[1] : 'I can only answer from your meetings and action items. Try “What’s on today?” or “What do I still need to do?”';
@@ -1359,7 +1455,7 @@ dialog::backdrop{background:var(--scrim)}
     if(mt){
       mt.parentElement.querySelectorAll('.ev[data-meeting]').forEach(x => x.setAttribute('aria-current', x === mt));
       document.querySelectorAll('.recap').forEach(r => r.hidden = r.dataset.meeting !== mt.dataset.meeting);
-      closePanels(); return;
+      askkSync(); closePanels(); return;
     }
 
     const filter = el.closest('[data-filter]');

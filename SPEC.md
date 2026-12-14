@@ -9,7 +9,7 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 **Sidebar** (`DaShell`)
 - **Top:** the wordmark "Digital Assistant" with a collapse button to its right (tooltip "Collapse sidebar" / "Expand sidebar").
 - **Capture meeting** directly below the wordmark, on every screen, so a meeting can always be captured. It's an action, not a destination: a neutral secondary (outlined) button, full width, with a divider between it and the destinations. Collapsed: icon only, with the tooltip "Capture meeting". In the phone drawer, the drawer closes and the dialog opens.
-- **Destinations:** Chat with K · Meetings (count badge) · Acronyms · Customization · Data Insights. The selected item has a sunken background and 600 weight.
+- **Destinations:** Chat · Meetings (count badge) · Acronyms · Data Insights · Your K (always last). The selected item has a sunken background and 600 weight.
 - **Collapsed (72 px):**
   - Icons only, each with a tooltip.
   - The count badge becomes a dot.
@@ -23,7 +23,7 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - **Appearance:** Light / Dark only. While the setting is System (the default, chosen in Settings › Appearance), the option System currently resolves to is highlighted. The choice is remembered.
   - Sign out (goes to Sign in)
 
-**Right panel** (Chat with K: calendar · Meetings: past meetings)
+**Right panel** (Chat: calendar · Meetings: past meetings)
 - **≥ 1180 px:** docked, 340 px.
 - **760–1179 px:** hidden. A "Calendar" / "Past meetings" button in the page header opens it as a drawer from the right.
 - **< 760 px:**
@@ -38,10 +38,10 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 ## 1. Sign in · `#login` · `01-sign-in.png`
 - No sidebar. The wordmark sits above the card.
 - Fields: work email and password. Buttons: **Sign in** (primary) and **Sign in with SSO** (secondary).
-- After sign-in the user lands on **Chat with K**.
+- After sign-in the user lands on **Chat**.
 
-## 2. Chat with K · `#chat` · `02-chat-with-k.png` (start screen)
-**Header:** K avatar, "Chat with K", "Knows your meetings and action items". Actions: (Calendar on tablet) and **Capture meeting** (primary).
+## 2. Chat · `#chat` · `02-chat-with-k.png` (start screen)
+**Header:** K avatar, "Chat", "Knows your meetings and action items". Action: Calendar (tablet only). Capture meeting is in the sidebar, not repeated here.
 
 **Chat**
 - K's first message is a short status ("You have 3 meetings left today…").
@@ -71,12 +71,19 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - Empty link: "Paste the meeting link to continue." Not a link: "This doesn't look like a link. Check it and try again."
   - Google Meet with another host: "Google Meet links start with meet.google.com."
   - Secret without password: "Enter the meeting password."
-- **On start:** the dialog closes, the app goes to Chat with K (from any screen), a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
-- **Opened from:** the sidebar (every screen), the Chat header and the Meetings header.
+- **On start:** the dialog closes, the app goes to Chat (from any screen), a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
+- **Opened from:** the sidebar only (every screen), so there is exactly one Capture meeting button on any screen.
 - In-person recording and uploading a recording were removed in 2.2.
 
 ## 3. Meetings · `#meetings` · `07-meetings.png`, `08-meetings-failed.png`
-**Header:** "Meetings", "Recaps and transcripts of your past meetings". Actions: (Past meetings on tablet) and Capture meeting (secondary here).
+**Header:** "Meetings", "Recaps and transcripts of your past meetings". Action: Past meetings (tablet only). Capture meeting is in the sidebar, not repeated here.
+- **Ask K** (primary button with chat icon, floating in the **bottom-right corner** of the meeting details; 24 px from the edges, 16 px on phones): opens a **small chat window** above it, about this meeting only. You stay on Meetings. Shown only for meetings with a transcript (Transcribed); processing, failed and not-recorded meetings have nothing to ask about yet.
+  - Window: 380 × 520 px max (phones: full width minus 16 px margins), radius 16, float shadow, opens with a short fade + scale from the corner. Header: K avatar, "Ask K", "About Weekly sync · Today, 09:30–10:15", × ("Close chat").
+  - K's greeting: "Ask me anything about Weekly sync. I answer only from its recap and transcript."
+  - Suggestions: Summarise this meeting · What was decided? · What are the action items? · Any open questions?
+  - Composer: "Ask about this meeting…", Enter sends. The field is focused when the window opens.
+  - Answers come only from that meeting: summary, decisions, open action items, open questions, or quoted transcript lines with time and speaker. Otherwise: "I couldn't find that in Weekly sync. Try asking about the summary, decisions, action items or open questions."
+  - While open, the floating button reads **Close**. ×, Close or Esc closes the window and returns focus to the button. Closing and reopening keeps the conversation; selecting another meeting starts a new one.
 
 **Past meetings panel**
 - Filter: **All** / **Needs attention** (Failed and Processing).
@@ -103,7 +110,7 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 - Per entry: Edit (dialog for one entry) and Delete (immediate, toast with **Undo**).
 - 12 example entries on first visit; "Load examples" adds them back. Empty state when the list is empty.
 
-## 5. Customization · `#customization` · `09-customization.png`
+## 5. Your K · `#customization` (customization) · `09-customization.png`
 Tabs (no swipe):
 - **Assistant:**
   - Tone: Formal / Neutral / Friendly.
