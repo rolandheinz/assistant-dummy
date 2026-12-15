@@ -340,6 +340,79 @@ class _HelpDialogState extends State<_HelpDialog> {
 }
 
 // ---------------------------------------------------------------------------
+// Legal (profile menu)
+// ---------------------------------------------------------------------------
+
+/// Imprint, privacy, terms and the AI notice, plus the open-source licences
+/// (Flutter collects those automatically).
+/// TODO(legal): replace the placeholder texts with the approved ones.
+Future<void> showLegalDialog(BuildContext context) =>
+    showDaDialog<void>(context, (_) => const _LegalDialog());
+
+class _LegalDialog extends StatelessWidget {
+  const _LegalDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DaColors.of(context);
+    Widget section(List<(String, String)> parts) => SizedBox(
+          width: double.infinity,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (title, body) in parts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DaSpace.s4),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: DaType.bodyStrong.copyWith(fontWeight: FontWeight.w600, color: c.textPrimary)),
+                const SizedBox(height: 2),
+                Text(body, style: DaType.caption.copyWith(fontSize: 14, height: 20 / 14, color: c.textMuted)),
+              ]),
+            ),
+          ]),
+        );
+    final tabs = <(String, Widget)>[
+      ('Imprint', section(const [
+        ('Provider', '[Company name, legal form]\n[Street and number], [Postcode] [City], [Country]'),
+        ('Contact', '[Email address] · [Phone number]'),
+        ('Represented by', '[Managing directors]'),
+        ('Register', '[Commercial register, number] · VAT ID [number]'),
+      ])),
+      ('Privacy', section(const [
+        ('What K processes', 'Meeting audio, transcripts, recaps, action items and the acronyms in your Dictionary. Only for meetings K was sent to or you captured.'),
+        ('Who can see it', 'Recordings and transcripts are only visible to people who attended. Admins can’t read them.'),
+        ('How long it’s kept', '[Retention period, e.g. 12 months]. You can delete a recording at any time from the meeting’s “…” menu.'),
+        ('Your rights', 'Access, correction, deletion and objection: contact [data protection officer, email].'),
+      ])),
+      ('Terms', section(const [
+        ('Terms of use', '[Link or text of the terms of use, approved by the legal team.]'),
+        ('Acceptable use', 'Tell people that K is recording. Anyone in a meeting can remove K, and recording stops immediately.'),
+      ])),
+      ('AI notice', section(const [
+        ('K is an AI assistant', 'Transcripts, recaps and answers are generated automatically and can be wrong. Check important details.'),
+        ('Your data and the model', '[Which AI provider is used and whether data is used for training. To be confirmed by the legal team.]'),
+      ])),
+    ];
+    return DaDialog(
+      title: 'Legal',
+      subtitle: 'Placeholder texts: to be replaced with the approved versions.',
+      wide: true,
+      body: FTabs(
+        scrollable: true,
+        children: [for (final (label, body) in tabs) FTabEntry(label: Text(label), child: body)],
+      ),
+      actions: [
+        FButton(
+          variant: .outline,
+          mainAxisSize: .min,
+          onPress: () => showLicensePage(context: context, applicationName: 'Digital Assistant'),
+          child: const Text('Open-source licences'),
+        ),
+        FButton(mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Close')),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Confirm destructive action
 // ---------------------------------------------------------------------------
 

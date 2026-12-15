@@ -21,7 +21,8 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Clicking the "Digital Assistant" wordmark (sidebar, phone top bar, drawer) goes to Chat.
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
 - [ ] **Capture meeting** is in the sidebar on every screen (icon + tooltip when collapsed, also in the phone drawer); starting a capture from any screen goes to Chat and shows the Now tile. No screen shows a second Capture meeting button.
-- [ ] The profile menu contains Settings, Golden meeting rules, Help, Appearance (Light / Dark only) and Sign out.
+- [ ] The profile menu contains, in groups: Search meetings, Transcript status | Settings, User management | Golden meeting rules, Help, Legal | Appearance (Light / Dark only) | Sign out.
+- [ ] The sidebar shows Chat, Meetings, Dictionary, Data Insights, Your K (no Search).
 - [ ] Appearance defaults to **Dark** (whatever the OS setting); Settings and the profile menu offer only Light and Dark; the choice survives a reload.
 - [ ] K's colours default to **Ice and indigo**; no colour pair appears twice in the swatches.
 - [ ] 760–1179 px: the right panel opens as a drawer from a header button. Below 760 px: top bar with left and right drawers.
@@ -69,14 +70,26 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Delete recording asks for confirmation first.
 
 ## Search
-- [ ] **Search** is in the sidebar right after Meetings (icon + tooltip when collapsed, also in the phone drawer).
+- [ ] **Search meetings** opens from the profile menu (also in the phone drawer's profile menu).
 - [ ] Typing searches titles, recaps, decisions, open questions, transcripts, people and tags; every word has to match; case is ignored.
 - [ ] Filters When, Type, Status, Participant, Tag and Quality narrow the results and combine with the text; "Clear search and filters" resets everything.
 - [ ] Each result shows status, type badge, quality and tags, and where the words were found with the words highlighted.
 - [ ] Clicking a result opens that meeting on Meetings. No results shows an empty state with "Clear search and filters".
 
-## Acronyms
-- [ ] Acronyms is its own page in the sidebar (between Search and Data Insights); Settings has no Acronyms tab.
+## Transcript status
+- [ ] Opens from the profile menu; shows counts per status and the meetings of the last 7 days grouped by day.
+- [ ] Needs attention shows only processing and failed meetings; Open recap opens the meeting on Meetings; Try again turns a failed meeting into Processing with a toast.
+
+## User management
+- [ ] Opens from the profile menu; shows seats used and admins, a search, and one row per person with role and actions.
+- [ ] Invite people takes several emails at once, validates them (format, already invited, seats) and adds them as Invited; the role is chosen in the dialog.
+- [ ] Changing a role applies right away (toast); Remove asks first; your own row can't be changed or removed.
+
+## Legal
+- [ ] Opens from the profile menu with Imprint, Privacy, Terms and AI notice; placeholder texts are marked as such; Open-source licences opens the licence page.
+
+## Dictionary
+- [ ] **Dictionary** (was Acronyms) is its own page in the sidebar, between Meetings and Data Insights; Settings has no Acronyms tab; old `#acronyms` links open it.
 - [ ] Several acronyms can be added in one field, one per line as `Acronym / Meaning / Language / Context` (" / ", "|" or tabs); missing language and context come from the dialog's fields (context required only then); unknown languages are flagged; the short form (commas, "= meaning") still works; duplicates are skipped and counted in the toast.
 - [ ] Grouped view shows one group per acronym with all its meanings; Table view lists every entry; search and language filter work in both.
 - [ ] Edit and delete (with Undo) work, and the list survives a reload.

@@ -16,7 +16,7 @@ import 'voice/k_voice.dart';
 
 export 'data/sample_data.dart' show CaptureType;
 
-enum Destination { chat, meetings, search, acronyms, customization, insights, settings }
+enum Destination { chat, meetings, search, dictionary, customization, insights, settings, transcripts, users }
 
 class CaptureSession {
   CaptureSession(this.title, this.type, {required this.link, this.password});

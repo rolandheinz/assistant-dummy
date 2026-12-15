@@ -19,7 +19,7 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const DaShell(
         body: DaPage(maxWidth: 960, children: [
-          DaPageHeader(title: 'Search', caption: 'Find past meetings by what was said, who was there, tags, type, status and quality'),
+          DaPageHeader(title: 'Search meetings', caption: 'Find past meetings by what was said, who was there, tags, type, status and quality'),
           SizedBox(height: DaSpace.s6),
           MeetingSearch(),
         ]),

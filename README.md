@@ -2,7 +2,7 @@
 
 The neutral web UI for the Digital Assistant ("K"). It covers the design system, all screens and their behaviour, and a Flutter starting point.
 
-**Version:** 3.1 · 15 Dec 2026 (Mochi, the app takes K's colour, one Talk to K button)
+**Version:** 3.2 · 15 Dec 2026 (Dictionary, profile menu with Search, Transcript status, User management, Legal)
 
 ---
 
@@ -31,7 +31,7 @@ Sign in with any button: sign-in is simulated, there's no backend. Everything el
 | `The current Dart SDK version is …` / `material_ui` not found | Your Flutter is older than 3.50: `flutter upgrade` |
 | `No supported devices connected` | Use Chrome (`-d chrome`), or run `flutter devices` to see what's available |
 | `-d macos` fails | Needs Xcode (`xcode-select --install` + Xcode from the App Store). Chrome works without it |
-| Old acronyms or theme after an update | Data is stored per device and browser. Clear the site data, or delete entries on the Acronyms page |
+| Old acronyms or theme after an update | Data is stored per device and browser. Clear the site data, or delete entries on the Dictionary page |
 | Strange build errors after pulling | `flutter clean && flutter pub get` |
 | Talk to K: "Voice input isn't available here" | The browser has no speech recognition (e.g. Firefox): use Chrome, Edge or Safari. Typing works everywhere |
 | Talk to K: "K can't use the microphone" | Allow the microphone for the site (browser address bar) or in macOS System Settings → Privacy & Security → Microphone / Speech Recognition |
@@ -101,9 +101,12 @@ lib/
     meetings_screen.dart   recap + past meetings panel
     other_screens.dart     Your K (customization), Data Insights, Settings, Sign in
     your_k_tabs.dart       Your K → Appearance (orb style, colours, app colour, motion, orbs to unlock) and Voice
-    search_screen.dart     Search page: advanced meeting search (text + filters), opens results on Meetings
-    acronyms_screen.dart   Acronyms page: add many at once, grouped / table view, edit / delete
+    search_screen.dart     Search meetings (profile menu): advanced meeting search (text + filters), opens results on Meetings
+    dictionary_screen.dart Dictionary page (acronyms): add many at once, grouped / table view, edit / delete
+    transcripts_screen.dart Transcript status (profile menu): counts, needs attention, open recap, try again
+    users_screen.dart      User management (profile menu): people, roles, invite, remove
   data/
+    company_users.dart     people in the company, roles, seats (User management; replace with your API)
     sample_data.dart       meeting model (type, attendees, quality) + sample meetings + example acronyms (replace with your API)
     meeting_search.dart    searchMeetings: text + filters over meetings (pure Dart; replace with a server search)
     acronym.dart           acronym model + cluster key
@@ -111,7 +114,7 @@ reference/
   digital-assistant-clickdummy.html
   digital-assistant-components.html
   k-orb-prototype.html   the orb and voice prototype (all 21 orb designs; 14 are in the app, plus Mochi from its presets)
-  screenshots/           24 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
+  screenshots/           28 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
 ```
 
 ## 3. Setup notes (Flutter)
@@ -155,7 +158,7 @@ reference/
 | `.msg-k`, `.msg-me`, `.msg-act`, `.composer` | `DaKMessage`, `DaUserMessage`, `DaActionLine`, `DaComposer` |
 | `.clock`, `.day`, `.ev`, `.now` | `DaClockHeader`, `DaDayLabel`, `DaMeetingTile`, `DaNowLine` |
 | Sidebar, profile menu | `DaShell` (private `_Sidebar`, `_ProfileMenu`), `AppearancePicker` |
-| Dialogs | `showDaDialog` + `DaDialog` (`FDialog`), `captureMeeting` (dialog + start + go to Chat; used by the sidebar), `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `confirmDestructive` |
+| Dialogs | `showDaDialog` + `DaDialog` (`FDialog`), `captureMeeting` (dialog + start + go to Chat; used by the sidebar), `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `showLegalDialog`, `confirmDestructive` |
 | Toast | `showDaToast` (`showFToast`, optional Undo) |
 | Page frame, headings | `DaPage` (scrolling, centred, responsive padding), `DaHeading` (title + caption), `DaShell.panelButton`, `DaLayout.isCompact` |
 
@@ -168,7 +171,10 @@ Every gap is marked `TODO` in the code.
 - **Calendar and meetings data.** `sample_data.dart` holds sample data. Past meetings need paging ("Show older meetings"). Attendees and meeting type come from the calendar; the quality facts (`MeetingFacts`: agenda, late start, overrun, speakers, action item owners) from the calendar plus transcript analysis.
 - **Search.** `searchMeetings` runs on the device over the sample meetings. A real backend needs a search API with the same inputs (`MeetingQuery`), ideally full-text over transcripts, and paging.
 - **Meeting tags.** Stored on the device only (`AppState.tagsFor`). Needs an API, and probably tag filters on Meetings.
-- **Acronyms.** Stored on the device only (`AppState.acronyms`). Needs an API to sync them, and server-side clustering (today: grouped by `Acronym.clusterKey`).
+- **User management.** Sample people in `company_users.dart`, changes last while the app runs. Needs an API (list, invite, change role, remove) and real permissions: only admins should see this page.
+- **Transcript status.** Computed from the sample meetings; "Try again" is local. Needs the meetings API and a retry endpoint.
+- **Legal.** Texts are placeholders in square brackets (`showLegalDialog`); the legal team provides the approved versions.
+- **Dictionary (acronyms).** Stored on the device only (`AppState.acronyms`). Needs an API to sync them, and server-side clustering (today: grouped by `Acronym.clusterKey`).
 - **Voice.** Speech runs on the device (`DeviceVoice`). For iOS/Android add the same `digital_assistant/tts` channel (or `flutter_tts`, which needs CocoaPods on Apple platforms) and the microphone permissions. For better quality, a server STT/TTS can implement `KVoice`. The orb's voice level is simulated (`OrbMotion.step`); the real microphone / speech level can drive it.
 - **K's look and voice, unlocked orbs.** Saved on the device only. Need an API per user. Challenge progress (`OrbChallenge.progress`) is computed from the sample meetings and local acronyms; the server should compute it from all of the user's meetings.
 - **Send K / auto-join, vocabulary suggestions, settings saving, sign-in / SSO, support link.**

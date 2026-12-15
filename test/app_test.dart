@@ -6,7 +6,8 @@ import 'package:digital_assistant/data/acronym.dart';
 import 'package:digital_assistant/data/meeting_search.dart';
 import 'package:digital_assistant/data/sample_data.dart';
 import 'package:digital_assistant/main.dart';
-import 'package:digital_assistant/screens/acronyms_screen.dart';
+import 'package:digital_assistant/data/company_users.dart';
+import 'package:digital_assistant/screens/dictionary_screen.dart';
 import 'package:digital_assistant/theme/da_tokens.dart';
 import 'package:digital_assistant/widgets/da_chat.dart';
 import 'package:digital_assistant/widgets/da_dialogs.dart';
@@ -19,6 +20,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<AppState> _freshState() async {
   SharedPreferences.setMockInitialValues({});
   return AppState.load();
+}
+
+/// Opens the profile menu (sidebar, bottom) and taps [item].
+Future<void> _fromProfileMenu(WidgetTester tester, String item) async {
+  await tester.tap(find.text('Mara Köhler').first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(item));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _pumpApp(WidgetTester tester, AppState state, {Size size = const Size(1440, 900)}) async {
@@ -60,12 +69,13 @@ void main() {
     });
   }
 
-  testWidgets('Acronyms page opens from the sidebar and shows the examples', (tester) async {
+  testWidgets('Dictionary page opens from the sidebar and shows the examples', (tester) async {
     final state = await _freshState()..signIn();
     await _pumpApp(tester, state);
-    await tester.tap(find.text('Acronyms'));
+    expect(find.text('Acronyms'), findsNothing, reason: 'renamed to Dictionary');
+    await tester.tap(find.text('Dictionary'));
     await tester.pumpAndSettle();
-    expect(state.destination, Destination.acronyms);
+    expect(state.destination, Destination.dictionary);
     expect(find.text('Your acronyms'), findsOneWidget);
     expect(find.text('Pressemitteilung'), findsOneWidget);
   });
@@ -84,7 +94,7 @@ void main() {
     testWidgets('the Digital Assistant wordmark goes to Chat ($name)', (tester) async {
       final state = await _freshState()
         ..signIn()
-        ..goTo(Destination.acronyms);
+        ..goTo(Destination.dictionary);
       await _pumpApp(tester, state, size: size);
       await tester.tap(find.text('Digital Assistant').first); // sidebar, or the app bar on phones
       await tester.pumpAndSettle();
@@ -92,12 +102,89 @@ void main() {
     });
   }
 
-  testWidgets('sidebar order: Search after Meetings, Your K is last', (tester) async {
+  testWidgets('sidebar order: Chat, Meetings, Dictionary, Data Insights, Your K (last); Search is in the profile menu', (tester) async {
     final state = await _freshState()..signIn();
     await _pumpApp(tester, state);
-    final labels = ['Chat', 'Meetings', 'Search', 'Acronyms', 'Data Insights', 'Your K'];
+    final labels = ['Chat', 'Meetings', 'Dictionary', 'Data Insights', 'Your K'];
     final ys = [for (final l in labels) tester.getTopLeft(find.text(l).first).dy];
     expect(ys, orderedEquals([...ys]..sort()), reason: 'expected order: ${labels.join(', ')}');
+    expect(find.text('Search meetings'), findsNothing);
+
+    await tester.tap(find.text('Mara Köhler').first);
+    await tester.pumpAndSettle();
+    final menu = ['Search meetings', 'Transcript status', 'Settings', 'User management', 'Golden meeting rules', 'Help', 'Legal', 'Sign out'];
+    final my = [for (final l in menu) tester.getTopLeft(find.text(l)).dy];
+    expect(my, orderedEquals([...my]..sort()), reason: 'expected menu order: ${menu.join(', ')}');
+  });
+
+  testWidgets('Transcript status: counts, needs attention, open a recap, try a failed one again', (tester) async {
+    final state = await _freshState()..signIn();
+    await _pumpApp(tester, state);
+    await _fromProfileMenu(tester, 'Transcript status');
+    expect(state.destination, Destination.transcripts);
+    expect(find.text('Hiring sync'), findsOneWidget);
+    expect(find.text('The meeting link had expired. Nothing was recorded.'), findsOneWidget);
+
+    await tester.tap(find.text('Needs attention'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly sync'), findsNothing);
+    expect(find.text('1:1 with Jonas'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FButton, 'Try again'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('K is trying “Hiring sync” again'), findsOneWidget);
+    expect(find.widgetWithText(FButton, 'Try again'), findsNothing);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FButton, 'Open recap').first);
+    await tester.pumpAndSettle();
+    expect((state.destination, state.meetingId), (Destination.meetings, 'm1'));
+  });
+
+  testWidgets('User management: invite, change a role, remove; your own row is fixed', (tester) async {
+    final state = await _freshState()..signIn();
+    await _pumpApp(tester, state);
+    await _fromProfileMenu(tester, 'User management');
+    expect(state.destination, Destination.users);
+    expect(find.text('6 of 10 seats used · 2 admins'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FButton, 'Invite people'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'ana@company.com, not-an-email');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FButton, 'Send 2 invites'));
+    await tester.pumpAndSettle();
+    expect(find.text('“not-an-email” isn’t an email address.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'ana@company.com\nben@company.com');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FButton, 'Send 2 invites'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 invites sent'), findsOneWidget);
+    expect(find.text('ana@company.com'), findsOneWidget);
+    expect(find.text('8 of 10 seats used · 2 admins'), findsOneWidget);
+
+    // Remove Tom (confirm first).
+    await tester.tap(find.bySemanticsLabel('Actions for Tom Berger'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from company'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FButton, 'Remove'));
+    await tester.pumpAndSettle();
+    expect(companyUsers.any((u) => u.name == 'Tom Berger'), isFalse);
+
+    // Your own row: no actions, role can't change.
+    expect(find.bySemanticsLabel('Actions for Mara Köhler'), findsNothing);
+    expect(find.bySemanticsLabel('Role of Mara Köhler'), findsNothing);
+  });
+
+  testWidgets('Legal opens from the profile menu, with the open-source licences', (tester) async {
+    final state = await _freshState()..signIn();
+    await _pumpApp(tester, state);
+    await _fromProfileMenu(tester, 'Legal');
+    expect(find.text('Imprint'), findsOneWidget);
+    expect(find.text('AI notice'), findsOneWidget);
+    expect(find.widgetWithText(FButton, 'Open-source licences'), findsOneWidget);
   });
 
   testWidgets('Ask K opens a small chat window about the meeting, on the Meetings page', (tester) async {
@@ -236,8 +323,7 @@ void main() {
   testWidgets('Search page: find a meeting and open it on Meetings', (tester) async {
     final state = await _freshState()..signIn();
     await _pumpApp(tester, state);
-    await tester.tap(find.text('Search'));
-    await tester.pumpAndSettle();
+    await _fromProfileMenu(tester, 'Search meetings');
     expect(state.destination, Destination.search);
     expect(find.text('All past meetings · ${pastMeetings.length} meetings'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'single sign-on');
@@ -374,7 +460,7 @@ void main() {
   testWidgets('add dialog takes language and context per line', (tester) async {
     final state = await _freshState()
       ..signIn()
-      ..goTo(Destination.acronyms);
+      ..goTo(Destination.dictionary);
     await _pumpApp(tester, state);
     final context = tester.element(find.text('Your acronyms'));
     final result = showAddAcronymsDialog(context, existing: state.acronyms);

@@ -22,12 +22,13 @@ class _NavDef {
   final int? count;
 }
 
-// Sidebar order. Add new destinations above Your K, which stays last.
+// Sidebar order: the everyday places. Add new ones above Your K, which stays
+// last. Occasional tools (Search, Transcript status, Settings, User
+// management) live in the profile menu.
 const _nav = [
   _NavDef(Destination.chat, FLucideIcons.messageSquare, 'Chat'),
   _NavDef(Destination.meetings, FLucideIcons.video, 'Meetings', count: 2),
-  _NavDef(Destination.search, FLucideIcons.search, 'Search'),
-  _NavDef(Destination.acronyms, FLucideIcons.book, 'Acronyms'),
+  _NavDef(Destination.dictionary, FLucideIcons.bookA, 'Dictionary'),
   _NavDef(Destination.insights, FLucideIcons.chartColumn, 'Data Insights'),
   _NavDef(Destination.customization, FLucideIcons.slidersHorizontal, 'Your K'),
 ];
@@ -292,7 +293,8 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// Profile menu: Settings · Golden meeting rules · Help · Appearance · Sign out.
+/// Profile menu, in groups: Search · Transcript status | Settings · User
+/// management | Golden meeting rules · Help · Legal | Appearance | Sign out.
 /// Forui [FPopover] with [FItem] rows (it also holds the appearance picker,
 /// which a plain menu can't).
 class _ProfileMenu extends StatelessWidget {
@@ -332,9 +334,19 @@ class _ProfileMenu extends StatelessWidget {
             ),
             const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
             FItemGroup(children: [
+              FItem(prefix: const Icon(FLucideIcons.search), title: const Text('Search meetings'), onPress: () => run(() => app.goTo(Destination.search))),
+              FItem(prefix: const Icon(FLucideIcons.fileClock), title: const Text('Transcript status'), onPress: () => run(() => app.goTo(Destination.transcripts))),
+            ]),
+            const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
+            FItemGroup(children: [
               FItem(prefix: const Icon(FLucideIcons.settings), title: const Text('Settings'), onPress: () => run(() => app.goTo(Destination.settings))),
+              FItem(prefix: const Icon(FLucideIcons.users), title: const Text('User management'), onPress: () => run(() => app.goTo(Destination.users))),
+            ]),
+            const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
+            FItemGroup(children: [
               FItem(prefix: const Icon(FLucideIcons.star), title: const Text('Golden meeting rules'), onPress: () => run(() => showGoldenRulesDialog(context))),
               FItem(prefix: const Icon(FLucideIcons.circleQuestionMark), title: const Text('Help'), onPress: () => run(() => showHelpDialog(context))),
+              FItem(prefix: const Icon(FLucideIcons.scale), title: const Text('Legal'), onPress: () => run(() => showLegalDialog(context))),
             ]),
             const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
             const Padding(

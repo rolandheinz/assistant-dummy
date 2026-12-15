@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2 · 15 Dec 2026: Dictionary, and a fuller profile menu
+- **Acronyms is now Dictionary** (sidebar, page title; route `Destination.dictionary`, `#dictionary` in the click dummy; old `#acronyms` links still work). The entries are still acronyms.
+- **The sidebar holds the everyday places** (Chat, Meetings, Dictionary, Data Insights, Your K). Occasional tools moved to the **profile menu**, in groups: **Search meetings** · **Transcript status** | Settings · **User management** | Golden meeting rules · Help · **Legal** | Appearance | Sign out.
+- **Transcript status** (new page): counts per status, All / Needs attention, the last 7 days by day, **Open recap**, **Try again** for failed meetings.
+- **User management** (new page): seats and admins, search, role per person (Admin / Member), **Invite people** (several emails at once, validated), resend or cancel invites, remove with confirmation. Your own row is fixed, so there's always an admin.
+- **Legal** (new dialog): Imprint, Privacy, Terms, AI notice, with placeholder texts for the legal team, and the open-source licences.
+- Search's page title is now "Search meetings", like its menu entry.
+- Click dummy: the same changes, plus Dark by default and no System appearance (as in the app since 3.1).
+- Code: `lib/screens/dictionary_screen.dart` (was `acronyms_screen.dart`), `transcripts_screen.dart`, `users_screen.dart`, `lib/data/company_users.dart`, `showLegalDialog` in `da_dialogs.dart`.
+- Tests: menu order, Transcript status, User management, Legal; existing tests use the profile menu for Search.
+- Screenshots: `19-acronyms.png` → `19-dictionary.png`; new `23-transcript-status.png`, `24-user-management.png`, `24b-invite-people.png`, `25-legal.png`.
+
 ## 3.1 · 15 Dec 2026: Mochi, the app takes K's colour, one Talk to K button, dark by default
 - **Mochi** (the prototype's "Kurt Mochi") is the 5th style under **Explorations**: the Jelly drawing in Lime and teal, lively (energy 0.9), "Soft, friendly and bouncy." Picking it also sets its colours and motion (changeable afterwards). Free from the start.
 - **The app takes K's colour.** The accent slot (primary buttons, switches, checkboxes, progress, selection, the selected sidebar item, "K joins", chart bars, focus ring) now follows the orb's look and palette, so picking K also picks the app's colour. Switch **Use K's colour in the app** (Appearance → Colours, on by default) to go back to black and white.

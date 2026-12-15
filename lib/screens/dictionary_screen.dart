@@ -1,7 +1,7 @@
-// Acronyms page (sidebar): the user adds acronyms (several at once in one field)
+// Dictionary page (sidebar): the user adds acronyms (several at once in one field)
 // with a language and context, and browses everything they've provided,
 // either grouped by acronym (one group = one cluster) or as a table.
-// HTML: #acronyms in the click dummy.
+// HTML: #dictionary in the click dummy.
 
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,13 +16,13 @@ import '../widgets/da_shell.dart';
 
 enum _View { grouped, table }
 
-class AcronymsScreen extends StatelessWidget {
-  const AcronymsScreen({super.key});
+class DictionaryScreen extends StatelessWidget {
+  const DictionaryScreen({super.key});
 
   @override
   Widget build(BuildContext context) => const DaShell(
         body: DaPage(maxWidth: 960, children: [
-          DaPageHeader(title: 'Acronyms', caption: 'Teach K what your acronyms mean, so transcripts and recaps get them right'),
+          DaPageHeader(title: 'Dictionary', caption: 'Teach K what your acronyms mean, so transcripts and recaps get them right'),
           SizedBox(height: DaSpace.s6),
           AcronymsSection(),
         ]),

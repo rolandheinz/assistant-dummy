@@ -162,6 +162,23 @@ td:last-child,th:last-child{padding-right:0}
 .empty .ic{width:48px;height:48px;border-radius:50%;background:var(--bg-sunken);display:grid;place-items:center;color:var(--text-muted)}
 
 /* ---------- Chips, badges, avatars ---------- */
+.ts-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ts-stats .stat{font:600 28px/34px var(--font);margin:6px 0 0}
+@media (max-width:760px){.ts-stats{grid-template-columns:repeat(2,1fr)}}
+#ts-list .t-label{margin:16px 0 0}
+#ts-list .t-label:first-child{margin-top:0}
+.ts-row{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--border-subtle)}
+.ts-row time{color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-row .ts-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ts-row .t-caption{margin:2px 0 0}
+@media (max-width:560px){.ts-row{grid-template-columns:1fr}}
+.um-row{display:grid;grid-template-columns:auto 1fr 140px 36px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-subtle)}
+.um-row .t-caption{margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-row .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.um-fixed{justify-self:start}
+@media (max-width:560px){.um-row{grid-template-columns:auto 1fr 36px}.um-row select,.um-row .um-fixed{grid-column:2}}
+.legal b{display:block;font-weight:600}
+.legal p{margin:2px 0 14px;color:var(--text-muted);font-size:14px;line-height:20px}
 .chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--bg-raised);font:500 12px/16px var(--font);white-space:nowrap}
 .chip:has(.icon){padding-left:8px}
 .chip .icon{width:14px;height:14px;stroke-width:2.2}
@@ -506,23 +523,29 @@ dialog::backdrop{background:var(--scrim)}
     <nav class="nav">
       <a class="nav-item" href="#chat" data-nav="chat" data-tip="Chat"><svg class="icon"><use href="#i-chat"/></svg><span class="lbl">Chat</span></a>
       <a class="nav-item" href="#meetings" data-nav="meetings" data-tip="Meetings"><svg class="icon"><use href="#i-video"/></svg><span class="lbl">Meetings</span><span class="count">2</span><i class="dot" aria-hidden="true"></i></a>
-      <a class="nav-item" href="#search" data-nav="search" data-tip="Search"><svg class="icon"><use href="#i-search"/></svg><span class="lbl">Search</span></a>
-      <a class="nav-item" href="#acronyms" data-nav="acronyms" data-tip="Acronyms"><svg class="icon"><use href="#i-book"/></svg><span class="lbl">Acronyms</span></a>
+      <a class="nav-item" href="#dictionary" data-nav="dictionary" data-tip="Dictionary"><svg class="icon"><use href="#i-book"/></svg><span class="lbl">Dictionary</span></a>
       <a class="nav-item" href="#insights" data-nav="insights" data-tip="Data Insights"><svg class="icon"><use href="#i-chart"/></svg><span class="lbl">Data Insights</span></a>
       <!-- ADD NAV ITEM (above Your K, which stays last):
       <a class="nav-item" href="#invoices" data-nav="invoices" data-tip="Invoices"><svg class="icon"><use href="#i-file"/></svg><span class="lbl">Invoices</span></a> -->
       <a class="nav-item" href="#customization" data-nav="customization" data-tip="Your K"><svg class="icon"><use href="#i-sliders"/></svg><span class="lbl">Your K</span></a>
     </nav>
 
-    <!-- User profile: Settings, Help, Golden rules, Appearance, Sign out -->
+    <!-- User profile: Search · Transcript status | Settings · User management |
+         Golden rules · Help · Legal | Appearance | Sign out -->
     <div class="profile">
       <button class="profile-btn" data-menu aria-haspopup="menu" aria-expanded="false" data-tip="Mara Köhler"><span class="initials">MK</span><span class="profile-text" style="flex:1;min-width:0"><span class="strong" style="display:block">Mara Köhler</span><span class="t-caption">Product manager</span></span><svg class="icon profile-text" style="color:var(--text-muted)"><use href="#i-more"/></svg></button>
       <div class="menu" role="menu" aria-label="Profile" hidden>
         <div class="menu-head"><span class="initials">MK</span><div><div class="strong">Mara Köhler</div><p class="t-caption">mara@company.com</p></div></div>
         <hr>
+        <a role="menuitem" href="#search"><svg class="icon"><use href="#i-search"/></svg>Search meetings</a>
+        <a role="menuitem" href="#transcripts"><svg class="icon"><use href="#i-clock"/></svg>Transcript status</a>
+        <hr>
         <a role="menuitem" href="#preferences"><svg class="icon"><use href="#i-gear"/></svg>Settings</a>
+        <a role="menuitem" href="#users"><svg class="icon"><use href="#i-user"/></svg>User management</a>
+        <hr>
         <button role="menuitem" data-open="dlg-rules"><svg class="icon"><use href="#i-star"/></svg>Golden meeting rules</button>
         <button role="menuitem" data-open="dlg-help"><svg class="icon"><use href="#i-help"/></svg>Help</button>
+        <button role="menuitem" data-open="dlg-legal"><svg class="icon"><use href="#i-file"/></svg>Legal</button>
         <hr>
         <div class="menu-sub">
           <span class="t-label">Appearance</span>
@@ -865,9 +888,8 @@ dialog::backdrop{background:var(--scrim)}
 
     <div class="tab-panel" id="st-appearance" hidden>
       <section class="card" style="display:grid;gap:12px">
-        <div><h2 class="t-heading">Appearance</h2><p class="t-caption">System follows your computer's light or dark setting.</p></div>
-        <div class="seg full" role="radiogroup" aria-label="Appearance" style="max-width:420px">
-          <button role="radio" aria-checked="true" data-theme-pref="system"><svg class="icon"><use href="#i-monitor"/></svg>System</button>
+        <div><h2 class="t-heading">Appearance</h2><p class="t-caption">Dark is the default.</p></div>
+        <div class="seg full" role="radiogroup" aria-label="Appearance" style="max-width:420px;grid-template-columns:repeat(2,1fr)">
           <button role="radio" aria-checked="false" data-theme-pref="light"><svg class="icon"><use href="#i-sun"/></svg>Light</button>
           <button role="radio" aria-checked="false" data-theme-pref="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
         </div>
@@ -877,14 +899,14 @@ dialog::backdrop{background:var(--scrim)}
 </section>
 
 <!-- ======================================================
-     SCREEN: ACRONYMS (own page in the sidebar)
+     SCREEN: DICTIONARY (own page in the sidebar; was "Acronyms")
      The user's own acronyms, grouped by acronym (one group = one cluster)
      or as a table. Rendered by the script from localStorage ("da-acronyms");
      12 examples on first visit.
      ====================================================== -->
-<section class="screen" id="acronyms" data-title="Acronyms">
+<section class="screen" id="dictionary" data-title="Dictionary">
   <div class="page">
-    <header class="head"><div><h1 class="t-title">Acronyms</h1><p class="t-caption" style="margin-top:4px">Teach K what your acronyms mean, so transcripts and recaps get them right</p></div></header>
+    <header class="head"><div><h1 class="t-title">Dictionary</h1><p class="t-caption" style="margin-top:4px">Teach K what your acronyms mean, so transcripts and recaps get them right</p></div></header>
     <section class="card" style="display:grid;gap:16px">
       <div class="card-head" style="margin:0;flex-wrap:wrap">
         <div><h2 class="t-heading">Your acronyms</h2><p class="t-caption" id="acr-sub"></p></div>
@@ -905,9 +927,9 @@ dialog::backdrop{background:var(--scrim)}
      Free text (every word has to match) + filters. A result opens the
      meeting on Meetings. Rendered by the script from SEARCH_MEETINGS.
      ====================================================== -->
-<section class="screen" id="search" data-title="Search">
+<section class="screen" id="search" data-title="Search meetings">
   <div class="page" style="max-width:960px">
-    <header class="head"><div><h1 class="t-title">Search</h1><p class="t-caption" style="margin-top:4px">Find past meetings by what was said, who was there, tags, type, status and quality</p></div></header>
+    <header class="head"><div><h1 class="t-title">Search meetings</h1><p class="t-caption" style="margin-top:4px">Find past meetings by what was said, who was there, tags, type, status and quality</p></div></header>
     <section class="card" style="display:grid;gap:16px">
       <div class="field" style="gap:6px"><label class="search"><span class="sr">Search meetings</span><svg class="icon"><use href="#i-search"/></svg><input type="search" id="s-q" placeholder="Search meetings, e.g. pricing or Priya" aria-describedby="s-q-h"></label>
         <span class="hint" id="s-q-h">Looks in titles, recaps, decisions, transcripts, people and tags. Every word has to match.</span></div>
@@ -925,6 +947,59 @@ dialog::backdrop{background:var(--scrim)}
       <p class="t-caption" id="s-count" aria-live="polite" style="margin:0"></p>
       <div id="s-results"></div>
     </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: TRANSCRIPT STATUS (profile menu)
+     Every meeting of the last 7 days and where K is with it. Filter and
+     "Try again" are handled by the script (#transcripts).
+     ====================================================== -->
+<section class="screen" id="transcripts" data-title="Transcript status">
+  <div class="page" style="max-width:960px">
+    <header class="head">
+      <div><h1 class="t-title">Transcript status</h1><p class="t-caption" style="margin-top:4px">Every meeting of the last 7 days and where K is with it</p></div>
+      <div class="seg" role="radiogroup" aria-label="Show" id="ts-filter"><button role="radio" aria-checked="true" data-ts="all">All</button><button role="radio" aria-checked="false" data-ts="issues">Needs attention</button></div>
+    </header>
+    <div class="ts-stats">
+      <section class="card"><span class="t-label">Transcribed</span><div class="stat">4</div><p class="t-caption">Transcript and recap ready</p></section>
+      <section class="card"><span class="t-label">Processing</span><div class="stat" id="ts-n-processing">1</div><p class="t-caption">Recap in about 5 minutes</p></section>
+      <section class="card"><span class="t-label">Failed</span><div class="stat" id="ts-n-failed">1</div><p class="t-caption">Can be tried again</p></section>
+      <section class="card"><span class="t-label">Not recorded</span><div class="stat">1</div><p class="t-caption">K wasn’t in the meeting</p></section>
+    </div>
+    <section class="card" id="ts-list">
+      <p class="t-label">Today</p>
+      <div class="ts-row" data-st="ok"><time>09:30–10:15</time><div><div class="ts-t"><b>Weekly sync</b><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div><p class="t-caption">Video call · 5 people</p></div><a class="btn btn-sm" href="#meetings">Open recap</a></div>
+      <div class="ts-row" data-st="issue"><time>11:00–11:30</time><div><div class="ts-t"><b>1:1 with Jonas</b><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span></div><p class="t-caption">K is writing the transcript and recap. Ready in about 5 minutes.</p></div></div>
+      <p class="t-label">Fri 4 Dec</p>
+      <div class="ts-row" data-st="ok"><time>10:00–11:00</time><div><div class="ts-t"><b>Design review: onboarding</b><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div><p class="t-caption">Video call · 4 people</p></div><a class="btn btn-sm" href="#meetings">Open recap</a></div>
+      <div class="ts-row" data-st="issue" id="ts-hiring"><time>15:00–15:45</time><div><div class="ts-t"><b>Hiring sync</b><span class="chip error"><svg class="icon"><use href="#i-xcircle"/></svg>Failed</span></div><p class="t-caption" style="color:var(--error)">The meeting link had expired. Nothing was recorded.</p></div><button class="btn btn-sm" id="ts-retry"><svg class="icon"><use href="#i-refresh"/></svg>Try again</button></div>
+      <p class="t-label">Thu 3 Dec</p>
+      <div class="ts-row" data-st="ok"><time>10:00–10:20</time><div><div class="ts-t"><b>Coffee chat</b><span class="chip dashed">Not recorded</span></div><p class="t-caption">K wasn’t in this meeting.</p></div></div>
+      <div class="ts-row" data-st="ok"><time>14:00–15:00</time><div><div class="ts-t"><b>Client kickoff: Lindqvist</b><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div><p class="t-caption">Video call · External · 4 people</p></div><a class="btn btn-sm" href="#meetings">Open recap</a></div>
+      <p class="t-label">Wed 2 Dec</p>
+      <div class="ts-row" data-st="ok"><time>09:00–09:15</time><div><div class="ts-t"><b>Team standup</b><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span></div><p class="t-caption">Video call · 4 people</p></div><a class="btn btn-sm" href="#meetings">Open recap</a></div>
+    </section>
+  </div>
+</section>
+
+<!-- ======================================================
+     SCREEN: USER MANAGEMENT (profile menu)
+     Who in the company can use Digital Assistant. Rendered by the script
+     from USERS (#users): invite, change role, resend, remove.
+     ====================================================== -->
+<section class="screen" id="users" data-title="User management">
+  <div class="page" style="max-width:960px">
+    <header class="head">
+      <div><h1 class="t-title">User management</h1><p class="t-caption" style="margin-top:4px">Who in your company can use Digital Assistant</p></div>
+      <div class="actions"><button class="btn btn-primary" data-open="dlg-invite"><svg class="icon"><use href="#i-plus"/></svg>Invite people</button></div>
+    </header>
+    <section class="card" style="display:grid;gap:12px">
+      <div><h2 class="t-heading">People</h2><p class="t-caption" id="um-sub"></p></div>
+      <label class="search"><span class="sr">Search people</span><svg class="icon"><use href="#i-search"/></svg><input type="search" id="um-q" placeholder="Search by name or email"></label>
+      <div id="um-list"></div>
+      <p class="t-caption">Admin: invites people, manages roles and the company Dictionary. Member: uses K for their own meetings.</p>
+    </section>
   </div>
 </section>
 
@@ -1032,6 +1107,29 @@ dialog::backdrop{background:var(--scrim)}
   <div class="btns"><button class="btn" data-toast="Support form would open (prototype)">Contact support</button><button class="btn btn-primary" data-close>Close</button></div>
 </div></dialog>
 
+<!-- Legal (profile menu). TODO(legal): replace the placeholder texts. -->
+<dialog id="dlg-legal" class="wide" aria-labelledby="legal-h"><div class="dialog">
+  <div class="dialog-head"><div><h2 class="t-heading" id="legal-h">Legal</h2><p class="t-caption" style="margin-top:2px">Placeholder texts: to be replaced with the approved versions.</p></div><button class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="lg-imprint">Imprint</button><button role="tab" aria-selected="false" data-panel="lg-privacy">Privacy</button><button role="tab" aria-selected="false" data-panel="lg-terms">Terms</button><button role="tab" aria-selected="false" data-panel="lg-ai">AI notice</button></div>
+  <div class="tab-panel legal" id="lg-imprint"><b>Provider</b><p>[Company name, legal form]<br>[Street and number], [Postcode] [City], [Country]</p><b>Contact</b><p>[Email address] · [Phone number]</p><b>Represented by</b><p>[Managing directors]</p><b>Register</b><p>[Commercial register, number] · VAT ID [number]</p></div>
+  <div class="tab-panel legal" id="lg-privacy" hidden><b>What K processes</b><p>Meeting audio, transcripts, recaps, action items and the acronyms in your Dictionary. Only for meetings K was sent to or you captured.</p><b>Who can see it</b><p>Recordings and transcripts are only visible to people who attended. Admins can’t read them.</p><b>How long it’s kept</b><p>[Retention period, e.g. 12 months]. You can delete a recording at any time from the meeting’s “…” menu.</p><b>Your rights</b><p>Access, correction, deletion and objection: contact [data protection officer, email].</p></div>
+  <div class="tab-panel legal" id="lg-terms" hidden><b>Terms of use</b><p>[Link or text of the terms of use, approved by the legal team.]</p><b>Acceptable use</b><p>Tell people that K is recording. Anyone in a meeting can remove K, and recording stops immediately.</p></div>
+  <div class="tab-panel legal" id="lg-ai" hidden><b>K is an AI assistant</b><p>Transcripts, recaps and answers are generated automatically and can be wrong. Check important details.</p><b>Your data and the model</b><p>[Which AI provider is used and whether data is used for training. To be confirmed by the legal team.]</p></div>
+  <div class="btns"><button class="btn" data-toast="The app lists its open-source licences here (Flutter: showLicensePage)">Open-source licences</button><button class="btn btn-primary" data-close>Close</button></div>
+</div></dialog>
+
+<!-- Invite people (User management) -->
+<dialog id="dlg-invite" aria-labelledby="inv-h"><form class="dialog" id="inv-form" novalidate>
+  <div class="dialog-head"><div><h2 class="t-heading" id="inv-h">Invite people</h2><p class="t-caption" style="margin-top:2px">They get an email with a link to sign in with their work account.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="field"><label for="inv-in">Email addresses</label><textarea id="inv-in" rows="3" placeholder="name@company.com" aria-describedby="inv-h2 inv-e"></textarea>
+    <span class="hint" id="inv-h2">Several at once: separate them with commas or new lines.</span>
+    <span class="err" id="inv-e" hidden><svg class="icon"><use href="#i-alert"/></svg><span></span></span></div>
+  <div class="field"><span class="lbl-f">Role</span>
+    <div class="seg full" role="radiogroup" aria-label="Role" style="grid-template-columns:repeat(2,1fr)" id="inv-role"><button type="button" role="radio" aria-checked="true" data-role="member">Member</button><button type="button" role="radio" aria-checked="false" data-role="admin">Admin</button></div>
+    <span class="hint" id="inv-role-h">Uses K for their own meetings.</span></div>
+  <div class="btns"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button type="submit" class="btn btn-primary" id="inv-submit">Send invite</button></div>
+</form></dialog>
+
 <!-- Suggest a vocabulary term -->
 <dialog id="dlg-term" aria-labelledby="term-h"><div class="dialog">
   <div class="dialog-head"><h2 class="t-heading" id="term-h">Suggest a term</h2><button class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
@@ -1091,20 +1189,13 @@ dialog::backdrop{background:var(--scrim)}
   const drawerBtn = document.getElementById('drawer-btn');
   const store = { get(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(_){} } };
 
-  /* ---------- Theme: System / Light / Dark ---------- */
-  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-  let pref = store.get('da-theme') || 'system';
+  /* ---------- Theme: Dark (default) / Light ---------- */
+  // An older saved "system" becomes Dark.
+  let pref = store.get('da-theme') === 'light' ? 'light' : 'dark';
   function applyTheme(){
-    const dark = pref === 'dark' || (pref === 'system' && mq && mq.matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    // The profile menu has no System option: there, highlight what System resolves to.
-    document.querySelectorAll('[data-theme-pref]').forEach(b => {
-      const inMenu = !b.parentElement.querySelector('[data-theme-pref="system"]');
-      const shown = inMenu && pref === 'system' ? (dark ? 'dark' : 'light') : pref;
-      b.setAttribute('aria-checked', b.dataset.themePref === shown);
-    });
+    document.documentElement.dataset.theme = pref;
+    document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-checked', b.dataset.themePref === pref));
   }
-  if(mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
   applyTheme();
 
   /* ---------- Sidebar collapse (remembered) ---------- */
@@ -1134,6 +1225,7 @@ dialog::backdrop{background:var(--scrim)}
 
   /* ---------- Router ---------- */
   function show(id){
+    if(id === 'acronyms') id = 'dictionary'; // old link: Acronyms is now Dictionary
     let target = document.getElementById(id);
     if(!target || !target.classList.contains('screen')){
       document.getElementById('nf-name').textContent = id ? `“#${id}” has no screen yet. Copy the template screen and give it this id.` : '';
@@ -1681,7 +1773,7 @@ dialog::backdrop{background:var(--scrim)}
   document.getElementById('acr-q').addEventListener('input', e => { acrQ = e.target.value.trim(); renderAcr(); });
   document.getElementById('acr-lang').addEventListener('change', e => { acrLang = e.target.value; renderAcr(); });
   document.getElementById('acr-examples').onclick = () => { acr = acr.concat(SAMPLE_ACR.filter(s => !acr.some(a => a.id === s.id))); saveAcr(); showToast('Examples loaded'); };
-  document.getElementById('acronyms').addEventListener('click', e => {
+  document.getElementById('dictionary').addEventListener('click', e => {
     const add = e.target.closest('[data-acr-add]'); if(add){ openAcrAdd(add.dataset.acrAdd); return; }
     const ed = e.target.closest('[data-acr-edit]'); if(ed){ openAcrEdit(ed.dataset.acrEdit); return; }
     const del = e.target.closest('[data-acr-del]');
@@ -1769,6 +1861,96 @@ dialog::backdrop{background:var(--scrim)}
 
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if(e.target === d) d.close(); }));
   document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeMenus(); closeDrawer(); closePanels(); } });
+
+  /* ---------- Transcript status (#transcripts) ---------- */
+  const tsList = document.getElementById('ts-list');
+  function tsFilter(mode){
+    document.querySelectorAll('#ts-filter [data-ts]').forEach(b => b.setAttribute('aria-checked', b.dataset.ts === mode));
+    tsList.querySelectorAll('.ts-row').forEach(r => { r.hidden = mode === 'issues' && r.dataset.st !== 'issue'; });
+    // Hide day labels with nothing under them.
+    tsList.querySelectorAll('.t-label').forEach(l => {
+      let n = l.nextElementSibling, any = false;
+      while(n && !n.classList.contains('t-label')){ if(!n.hidden) any = true; n = n.nextElementSibling; }
+      l.hidden = !any;
+    });
+  }
+  document.getElementById('ts-filter').addEventListener('click', e => { const b = e.target.closest('[data-ts]'); if(b) tsFilter(b.dataset.ts); });
+  document.getElementById('ts-retry').addEventListener('click', () => {
+    const row = document.getElementById('ts-hiring');
+    row.querySelector('.chip').outerHTML = '<span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span>';
+    const cap = row.querySelector('.t-caption'); cap.style.color = ''; cap.textContent = 'K is writing the transcript and recap. Ready in about 5 minutes.';
+    document.getElementById('ts-retry').remove();
+    document.getElementById('ts-n-processing').textContent = '2'; document.getElementById('ts-n-failed').textContent = '0';
+    showToast('K is trying “Hiring sync” again. The recap follows in about 5 minutes.');
+  });
+
+  /* ---------- User management (#users) ---------- */
+  const SEATS = 10;
+  const USERS = [
+    { name: 'Mara Köhler', email: 'mara@company.com', role: 'admin', last: 'now', you: true },
+    { name: 'Tom Berger', email: 'tom@company.com', role: 'member', last: 'today' },
+    { name: 'Priya Nair', email: 'priya@company.com', role: 'admin', last: 'yesterday' },
+    { name: 'Jonas Weber', email: 'jonas@company.com', role: 'member', last: 'today' },
+    { name: 'Lena Fischer', email: 'lena@company.com', role: 'member', last: '3 days ago' },
+    { email: 'noah@company.com', role: 'member', invited: true }
+  ];
+  const umEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const umInitials = u => (u.name || u.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+  function renderUsers(){
+    const q = document.getElementById('um-q').value.trim().toLowerCase();
+    const admins = USERS.filter(u => u.role === 'admin').length;
+    document.getElementById('um-sub').textContent = `${USERS.length} of ${SEATS} seats used · ${admins} ${admins === 1 ? 'admin' : 'admins'}`;
+    const shown = USERS.filter(u => !q || (u.name || '').toLowerCase().includes(q) || u.email.includes(q));
+    document.getElementById('um-list').innerHTML = shown.length ? shown.map(u => {
+      const name = umEsc(u.name || u.email), i = USERS.indexOf(u);
+      const role = u.you
+        ? `<span class="chip um-fixed" data-tip="You can’t change your own role">${u.role === 'admin' ? 'Admin' : 'Member'}</span>`
+        : `<select data-um-role="${i}" aria-label="Role of ${name}"><option value="member"${u.role === 'member' ? ' selected' : ''}>Member</option><option value="admin"${u.role === 'admin' ? ' selected' : ''}>Admin</option></select>`;
+      const more = u.you ? '<span></span>' : `<div class="menu-wrap"><button class="btn btn-icon btn-sm btn-quiet" data-menu aria-haspopup="menu" aria-expanded="false" aria-label="Actions for ${name}"><svg class="icon"><use href="#i-more"/></svg></button><div class="menu" role="menu" hidden>${u.invited ? `<button role="menuitem" data-toast="Invite sent again to ${umEsc(u.email)}"><svg class="icon"><use href="#i-refresh"/></svg>Resend invite</button><hr>` : ''}<button role="menuitem" class="danger" data-um-remove="${i}"><svg class="icon"><use href="#i-trash"/></svg>${u.invited ? 'Cancel invite' : 'Remove from company'}</button></div></div>`;
+      return `<div class="um-row"><span class="initials">${umInitials(u)}</span><div style="min-width:0"><div class="who"><b>${name}</b>${u.you ? '<span class="chip muted">You</span>' : ''}${u.invited ? '<span class="chip muted">Invited</span>' : ''}</div><p class="t-caption">${umEsc(u.email)} · ${u.invited ? 'hasn’t signed in yet' : 'active ' + u.last}</p></div>${role}${more}</div>`;
+    }).join('') : `<p class="t-caption" style="text-align:center;padding:24px 0">No one matches “${umEsc(q)}”.</p>`;
+  }
+  document.getElementById('um-q').addEventListener('input', renderUsers);
+  document.getElementById('um-list').addEventListener('change', e => {
+    const sel = e.target.closest('[data-um-role]'); if(!sel) return;
+    const u = USERS[+sel.dataset.umRole]; u.role = sel.value; renderUsers();
+    showToast(`${u.name || u.email} is now ${u.role === 'admin' ? 'an admin' : 'a member'}`);
+  });
+  document.getElementById('um-list').addEventListener('click', e => {
+    const rm = e.target.closest('[data-um-remove]'); if(!rm) return;
+    const u = USERS[+rm.dataset.umRemove];
+    const msg = u.invited ? `Cancel the invite for ${u.email}?` : `Remove ${u.name}? They lose access to Digital Assistant right away. Meetings they attended keep their transcripts and recaps.`;
+    if(!confirm(msg)) return;
+    USERS.splice(USERS.indexOf(u), 1); renderUsers();
+    showToast(u.invited ? `Invite for ${u.email} cancelled` : `${u.name} removed`);
+  });
+  renderUsers();
+
+  const invForm = document.getElementById('inv-form'), invIn = document.getElementById('inv-in'), invErr = document.getElementById('inv-e');
+  let invRole = 'member';
+  const invParse = () => [...new Set(invIn.value.split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean))];
+  function invSync(){ const n = invParse().length; document.getElementById('inv-submit').textContent = n > 1 ? `Send ${n} invites` : 'Send invite'; }
+  invIn.addEventListener('input', () => { invErr.hidden = true; invIn.removeAttribute('aria-invalid'); invSync(); });
+  document.getElementById('inv-role').addEventListener('click', e => {
+    const b = e.target.closest('[data-role]'); if(!b) return;
+    invRole = b.dataset.role;
+    document.querySelectorAll('#inv-role [data-role]').forEach(x => x.setAttribute('aria-checked', x === b));
+    document.getElementById('inv-role-h').textContent = invRole === 'admin' ? 'Invites people, manages roles and the company Dictionary.' : 'Uses K for their own meetings.';
+  });
+  invForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const emails = invParse();
+    const bad = emails.find(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    const taken = emails.find(x => USERS.some(u => u.email === x));
+    const err = !emails.length ? 'Enter at least one email address.'
+      : bad ? `“${bad}” isn’t an email address.`
+      : taken ? `${taken} already has access or an invite.`
+      : USERS.length + emails.length > SEATS ? `Only ${SEATS - USERS.length} seats left in your plan.` : '';
+    if(err){ invErr.querySelector('span').textContent = err; invErr.hidden = false; invIn.setAttribute('aria-invalid', 'true'); invIn.focus(); return; }
+    emails.forEach(x => USERS.push({ email: x, role: invRole, invited: true }));
+    renderUsers(); document.getElementById('dlg-invite').close(); invIn.value = ''; invSync();
+    showToast(emails.length === 1 ? `Invite sent to ${emails[0]}` : `${emails.length} invites sent`);
+  });
 
   show(location.hash.slice(1) || START);
 }

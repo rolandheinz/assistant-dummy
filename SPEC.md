@@ -9,7 +9,7 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 **Sidebar** (`DaShell`)
 - **Top:** the wordmark "Digital Assistant" (clicking it goes to Chat, also in the phone top bar) with a collapse button to its right (tooltip "Collapse sidebar" / "Expand sidebar").
 - **Capture meeting** directly below the wordmark, on every screen, so a meeting can always be captured. It's an action, not a destination: a neutral secondary (outlined) button, full width, with a divider between it and the destinations. Collapsed: icon only, with the tooltip "Capture meeting". In the phone drawer, the drawer closes and the dialog opens.
-- **Destinations:** Chat · Meetings (count badge) · Search · Acronyms · Data Insights · Your K (always last). The selected item has a sunken background and 600 weight.
+- **Destinations:** Chat · Meetings (count badge) · Dictionary · Data Insights · Your K (always last). The sidebar holds the everyday places; occasional tools (Search meetings, Transcript status, Settings, User management) are in the profile menu. The selected item has a sunken background and 600 weight.
 - **Collapsed (72 px):**
   - Icons only, each with a tooltip.
   - The count badge becomes a dot.
@@ -17,9 +17,10 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - The state is **remembered** across sessions.
 - **Bottom:** the profile button opens the **profile menu**:
   - Name and email
-  - Settings (opens the Settings screen)
-  - Golden meeting rules (dialog)
-  - Help (dialog)
+  - **Search meetings** (page) · **Transcript status** (page)
+  - Settings (page) · **User management** (page)
+  - Golden meeting rules (dialog) · Help (dialog) · **Legal** (dialog)
+  - Groups are separated by dividers.
   - **Appearance:** Light / Dark (Dark is the default). The choice is remembered.
   - Sign out (goes to Sign in)
 
@@ -150,8 +151,8 @@ Full-screen voice conversation. Opened from Chat (the composer's Talk to K butto
 
 **Delete recording** always opens a confirm dialog that says what's lost and that it can't be undone. Action items stay.
 
-## 3a. Search · `#search` (sidebar, after Meetings)
-**Header:** "Search", "Find past meetings by what was said, who was there, tags, type, status and quality". Advanced search over past meetings.
+## 3a. Search meetings · `#search` (profile menu) · `18-search.png`
+**Header:** "Search meetings", "Find past meetings by what was said, who was there, tags, type, status and quality". Advanced search over past meetings.
 - **Search field** (focused on open, clearable): "Search meetings, e.g. pricing or Priya". Hint: "Looks in titles, recaps, decisions, transcripts, people and tags. Every word has to match." Case is ignored; results update as you type.
 - **Filters** (3 columns; 2 on phones), each "Any …" by default: **When** (Any time · Today · Last 7 days · Last 30 days) · **Type** (Google Meet · General · Secret) · **Status** (Transcribed · Processing · Failed · Not recorded) · **Participant** (everyone invited to a past meeting) · **Tag** (tags in use, incl. the user's own) · **Quality** (Good · Fair · Needs work). "Clear search and filters" appears once anything is set.
 - **Count** above the results: "All past meetings · 7 meetings" with nothing set, else "3 meetings" (announced to screen readers).
@@ -160,8 +161,8 @@ Full-screen voice conversation. Opened from Chat (the composer's Talk to K butto
 - **No results:** empty state "No meetings found", "Try other words or fewer filters." + "Clear search and filters".
 - Flutter: `SearchScreen` / `MeetingSearch` (`lib/screens/search_screen.dart`); the search itself is `searchMeetings` in `lib/data/meeting_search.dart` (pure Dart, replace with a server search with the same inputs).
 
-## 4. Acronyms · `#acronyms` (sidebar)
-**Header:** "Acronyms", "Teach K what your acronyms mean, so transcripts and recaps get them right". The user's own acronyms, so K understands them in transcripts.
+## 4. Dictionary · `#dictionary` (sidebar; was "Acronyms", old `#acronyms` links still work) · `19-dictionary.png`
+**Header:** "Dictionary", "Teach K what your acronyms mean, so transcripts and recaps get them right". The user's own acronyms, so K understands them in transcripts.
 - Each entry: acronym, meaning (optional), language (English, German, French, Spanish, Italian, Other), context (required), date added. One acronym can have many entries.
 - **Add acronyms** dialog (wide): one text field for many at once, **one entry per line: `Acronym / Meaning / Language / Context`**. Fields are separated by " / " (with spaces, so `P/L` stays one acronym), "|" or a tab (paste from a spreadsheet). Only the acronym is needed. Language accepts the name, the code or the native name (`German`, `de`, `Deutsch`); an unknown one is an error ("Unknown language “Klingon”…") and its chip is red. The **Language** and **Context** fields below are the defaults for lines that leave them out ("For lines without a language / context"); the context is only required if a line has none. The short form still works on lines without separators: commas/semicolons between acronyms, meaning after "=" or ":" (`KW = Kalenderwoche, GTM`). Preview: one row per entry with acronym, meaning (or "No meaning given"), context and language chip; ones already saved (same acronym, meaning and language) say "Already saved" and are skipped. Toast: "3 acronyms added · 1 already existed".
 - Browse: search (acronym, meaning, context), language filter (languages in use), and **Grouped** / **Table** view. Grouped = one group per acronym (case, spaces and dots ignored), with a count and "Add another meaning". This grouping is the cluster key for later server-side clustering.
@@ -214,7 +215,7 @@ Tabs:
 - **Notifications:** Recap ready, Action item reminders, Email digest. These are switches and apply immediately.
 - **Appearance:** Light / Dark, same as the profile menu. Dark is the default. No System option.
 
-Acronyms used to be a tab here; since 2.3 they have their own page (section 4).
+Acronyms used to be a tab here; since 2.3 they have their own page, the Dictionary (section 4).
 
 ## 8. Dialogs from the profile menu
 - **Golden meeting rules** (`05-golden-rules.png`), five numbered rules:
@@ -232,6 +233,27 @@ Acronyms used to be a tab here; since 2.3 they have their own page (section 4).
   - **Privacy:** anyone can remove K, who can see recordings, and how to delete one.
 
   Buttons: Contact support and Close.
+- **Legal** (`25-legal.png`), with four tabs: **Imprint**, **Privacy** (what K processes, who can see it, how long it's kept, your rights), **Terms**, **AI notice**. Subtitle: "Placeholder texts: to be replaced with the approved versions." All texts in square brackets are placeholders for the legal team. Buttons: **Open-source licences** (Flutter's licence page, generated from the packages) and Close.
+
+## 9. Transcript status · `#transcripts` (profile menu) · `23-transcript-status.png`
+**Header:** "Transcript status", "Every meeting of the last 7 days and where K is with it". Filter (segmented): **All** / **Needs attention** (processing and failed).
+- **Counts:** Transcribed ("Transcript and recap ready") · Processing ("Recap in about 5 minutes") · Failed ("Can be tried again") · Not recorded ("K wasn't in the meeting").
+- **List** in one card, grouped by day (newest first). Row: time range, title, status chip, a line underneath, and the next step:
+  - Transcribed: "Video call · 5 people", **Open recap** (opens the meeting on Meetings).
+  - Processing: "K is writing the transcript and recap. Ready in about 5 minutes."
+  - Failed: the reason in red, **Try again** → the row becomes Processing, toast "K is trying “Hiring sync” again. The recap follows in about 5 minutes."
+  - Not recorded: "K wasn't in this meeting."
+- Needs attention with nothing to show: empty state "Nothing needs attention".
+- Flutter: `TranscriptsScreen` (`lib/screens/transcripts_screen.dart`).
+
+## 10. User management · `#users` (profile menu) · `24-user-management.png`, `24b-invite-people.png`
+**Header:** "User management", "Who in your company can use Digital Assistant". Action: **Invite people** (primary).
+- **People** card: "6 of 10 seats used · 2 admins", a search field (name or email), one row per person: initials, name (or email for invites), "You" / "Invited" chip, email and "active today" / "hasn't signed in yet", **role** (select: Admin / Member), "…" menu (**Resend invite** for invites, **Remove from company** / **Cancel invite**). Under the list: what Admin and Member may do.
+- **Your own row** has no select and no menu: your role is shown as a chip ("You can't change your own role"), so there's always an admin.
+- **Changing a role** applies right away; toast "Tom Berger is now an admin".
+- **Remove** asks first: "Remove Tom Berger?" / "They lose access to Digital Assistant right away. Meetings they attended keep their transcripts and recaps." Toast "Tom Berger removed".
+- **Invite people** dialog: Email addresses (several at once, commas or new lines), Role (Member / Admin, with what it means), **Send invite** / **Send 2 invites**. Errors: "Enter at least one email address.", "“x” isn't an email address.", "x already has access or an invite.", "Only 4 seats left in your plan." Toast "2 invites sent"; invites appear in the list.
+- Flutter: `UsersScreen` (`lib/screens/users_screen.dart`), data in `lib/data/company_users.dart`.
 
 ---
 

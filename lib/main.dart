@@ -2,11 +2,13 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
-import 'screens/acronyms_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/dictionary_screen.dart';
 import 'screens/meetings_screen.dart';
 import 'screens/other_screens.dart';
 import 'screens/search_screen.dart';
+import 'screens/transcripts_screen.dart';
+import 'screens/users_screen.dart';
 import 'theme/da_accent.dart';
 import 'theme/da_forui_theme.dart';
 import 'theme/da_theme.dart';
@@ -64,9 +66,11 @@ class DigitalAssistantApp extends StatelessWidget {
         Destination.chat => const ChatScreen(),
         Destination.meetings => const MeetingsScreen(),
         Destination.search => const SearchScreen(),
-        Destination.acronyms => const AcronymsScreen(),
+        Destination.dictionary => const DictionaryScreen(),
         Destination.customization => const CustomizationScreen(),
         Destination.insights => const InsightsScreen(),
         Destination.settings => const SettingsScreen(),
+        Destination.transcripts => const TranscriptsScreen(),
+        Destination.users => const UsersScreen(),
       };
 }
