@@ -1,10 +1,14 @@
 // Your K (customization; Appearance and Voice are in your_k_tabs.dart), Data Insights, Settings, Sign in. HTML: #customization,
 // #insights, #preferences and #login in the click dummy.
 
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../orb/k_orb.dart';
+import '../orb/orb_style.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_shell.dart';
@@ -373,40 +377,117 @@ class _SettingsScreenState extends State<SettingsScreen> {
 // Sign in (no sidebar)
 // ---------------------------------------------------------------------------
 
-class SignInScreen extends StatelessWidget {
+/// Sign in. K's orb (the user's own look) greets, listens while you type and
+/// thinks while you're signed in; a soft glow in its colours sits behind.
+class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  /// Greets with Speaking, then Idle.
+  OrbMode _mode = OrbMode.speaking;
+  bool _typing = false;
+  bool _busy = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(const Duration(milliseconds: 1800), () => setState(() => _mode = _typing ? OrbMode.listening : OrbMode.idle));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _focus(bool hasFocus) {
+    _typing = hasFocus;
+    if (_busy) return;
+    _timer?.cancel();
+    setState(() => _mode = hasFocus ? OrbMode.listening : OrbMode.idle);
+  }
+
+  /// K thinks for a moment, then signs in. TODO(auth): the real sign-in call.
+  void _signIn() {
+    _timer?.cancel();
+    setState(() {
+      _busy = true;
+      _mode = OrbMode.thinking;
+    });
+    final app = AppStateScope.of(context);
+    _timer = Timer(const Duration(milliseconds: 900), app.signIn);
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     final app = AppStateScope.of(context);
+    final compact = DaLayout.isCompact(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final (a, b) = app.kColors;
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(DaSpace.s6),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Digital Assistant', style: DaType.wordmark.copyWith(fontSize: 28, height: 34 / 28, letterSpacing: -0.84, color: c.textPrimary)),
-              const SizedBox(height: DaSpace.s5),
-              DaCard(
-                padding: const EdgeInsets.all(28),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  DaHeading('Sign in', caption: 'Use your work account.'),
-                  const SizedBox(height: DaSpace.s4),
-                  const DaField(label: 'Work email', hint: 'name@company.com'),
-                  const SizedBox(height: DaSpace.s4),
-                  const DaField(label: 'Password', password: true), // TODO(auth): or SSO only
-                  const SizedBox(height: DaSpace.s4),
-                  FButton(onPress: app.signIn, child: const Text('Sign in')),
-                  const SizedBox(height: DaSpace.s2),
-                  FButton(variant: .outline, onPress: app.signIn, child: const Text('Sign in with SSO')),
-                ]),
+      body: Stack(children: [
+        // Soft glow in K's colours, behind everything.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, compact ? -0.75 : -0.6),
+                  radius: compact ? 1.1 : 0.8,
+                  colors: [a.withValues(alpha: dark ? 0.2 : 0.16), b.withValues(alpha: dark ? 0.08 : 0.06), b.withValues(alpha: 0)],
+                  stops: const [0, 0.45, 1],
+                ),
               ),
-            ]),
+            ),
           ),
         ),
-      ),
+        Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(DaSpace.s6),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(
+                  child: KOrb(
+                    look: app.kLook,
+                    palette: app.kPalette,
+                    energy: app.kEnergy,
+                    calm: app.kCalm,
+                    mode: _mode,
+                    size: compact ? 132 : 176,
+                    semanticLabel: 'K, ${_mode.label.toLowerCase()}',
+                  ),
+                ),
+                const SizedBox(height: DaSpace.s5),
+                Text('Digital Assistant', textAlign: TextAlign.center, style: DaType.wordmark.copyWith(fontSize: 28, height: 34 / 28, letterSpacing: -0.84, color: c.textPrimary)),
+                const SizedBox(height: DaSpace.s1),
+                Text('Hi, I’m K. I take notes in your meetings.', textAlign: TextAlign.center, style: DaType.body.copyWith(color: c.textMuted)),
+                const SizedBox(height: DaSpace.s6),
+                DaCard(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    DaHeading('Sign in', caption: 'Use your work account.'),
+                    const SizedBox(height: DaSpace.s4),
+                    Focus(onFocusChange: _focus, skipTraversal: true, canRequestFocus: false, child: const DaField(label: 'Work email', hint: 'name@company.com')),
+                    const SizedBox(height: DaSpace.s4),
+                    // TODO(auth): or SSO only
+                    Focus(onFocusChange: _focus, skipTraversal: true, canRequestFocus: false, child: const DaField(label: 'Password', password: true)),
+                    const SizedBox(height: DaSpace.s4),
+                    FButton(onPress: _busy ? null : _signIn, child: Text(_busy ? 'Signing in…' : 'Sign in')),
+                    const SizedBox(height: DaSpace.s2),
+                    FButton(variant: .outline, onPress: _busy ? null : _signIn, child: const Text('Sign in with SSO')),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

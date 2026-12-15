@@ -6,6 +6,8 @@ import 'package:digital_assistant/data/acronym.dart';
 import 'package:digital_assistant/data/meeting_search.dart';
 import 'package:digital_assistant/data/sample_data.dart';
 import 'package:digital_assistant/main.dart';
+import 'package:digital_assistant/orb/k_orb.dart';
+import 'package:digital_assistant/orb/orb_style.dart';
 import 'package:digital_assistant/data/company_users.dart';
 import 'package:digital_assistant/screens/dictionary_screen.dart';
 import 'package:digital_assistant/theme/da_tokens.dart';
@@ -44,7 +46,21 @@ void main() {
     await _pumpApp(tester, state);
     expect(find.text('Use your work account.'), findsOneWidget);
 
+    // K's orb on the sign-in page: greets, listens while you type, thinks while signing in.
+    KOrb orb() => tester.widget<KOrb>(find.byType(KOrb));
+    expect(orb().mode, OrbMode.speaking);
+    await tester.pump(const Duration(seconds: 2));
+    expect(orb().mode, OrbMode.idle);
+    await tester.tap(find.byType(TextField).first);
+    await tester.pump();
+    expect(orb().mode, OrbMode.listening);
+
     await tester.tap(find.widgetWithText(FButton, 'Sign in'));
+    await tester.pump();
+    expect(orb().mode, OrbMode.thinking);
+    expect(find.text('Signing in…'), findsOneWidget);
+    expect(state.signedIn, isFalse);
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(state.signedIn, isTrue);
   });

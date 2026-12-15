@@ -94,8 +94,9 @@ class OrbPalette {
     OrbPalette('Lime and teal', Color(0xFFD4FF6B), Color(0xFF2EE6C5)),
   ];
 
-  /// Index of Ice and indigo, the default for new users.
-  static const defaultIndex = 5;
+  /// Index of Amber and rose, the default for new users: the app accent
+  /// comes out rose (the amber is skipped, it would read as a warning).
+  static const defaultIndex = 4;
 
   /// The two colours [look] is drawn with.
   (Color, Color) colorsFor(OrbLook look) => (a ?? look.a, b ?? look.b);

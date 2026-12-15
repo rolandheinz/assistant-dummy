@@ -1,7 +1,7 @@
 {
   "name": "Digital Assistant · Neutral",
   "version": "2.1.0",
-  "note": "Black, white and greys. The only fixed hues are error and warning (amber, meeting-type badges). Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus). In the app it follows K's orb colour (lib/theme/da_accent.dart), contrast-checked per theme; the values here are the neutral fallback (Your K → 'Use K's colour in the app' off). Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
+  "note": "Black, white and greys. The only fixed hues are error and warning (amber, meeting-type badges). Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus). In the app it follows K's orb colour (lib/theme/da_accent.dart), contrast-checked per theme; the default (Aurora in Amber and rose) gives rose #E11973 / dark #F584B7; the values here are the neutral fallback (Your K → 'Use K's colour in the app' off). Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
   "color": {
     "neutral": {
       "bgPage": {
@@ -219,7 +219,7 @@
   },
   "darkModeRules": "Dark grey surfaces (no near-black), text ~13:1 (not pure white), each elevation one step lighter, desaturated red. Depth comes from surface colour, not shadows.",
   "orb": {
-    "note": "K's orb is the one colourful element and always sits on its own dark sphere (gradient #131A23 → #090D12), in light and dark mode. Each look has its own colour pair (lib/orb/orb_style.dart); a palette replaces it. Default palette: Ice and indigo. Elsewhere in the UI only via the accent slot (derived, contrast-checked).",
+    "note": "K's orb is the one colourful element and always sits on its own dark sphere (gradient #131A23 → #090D12), in light and dark mode. Each look has its own colour pair (lib/orb/orb_style.dart); a palette replaces it. Default palette: Amber and rose (app accent: rose). Elsewhere in the UI only via the accent slot (derived, contrast-checked).",
     "sphere": {
       "top": "#131A23",
       "bottom": "#090D12"

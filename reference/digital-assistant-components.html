@@ -11,13 +11,14 @@
 
 /* ---------- Tokens ----------
    ACCENT SLOT: --primary, --on-primary and --focus carry all interactive colour.
-   They are neutral (black / white) for now. Add a brand colour later by changing
-   only these three values in :root and [data-theme="dark"]. */
+   In the app they follow K's orb (lib/theme/da_accent.dart). The values here are
+   the default orb's accent: rose (Aurora in Amber and rose). Neutral fallback
+   (Your K → "Use K's colour in the app" off): #171717 / #ffffff, dark #e4e4e7 / #1e1e20. */
 :root{
   --bg-page:#f7f7f7; --bg-raised:#ffffff; --bg-sunken:#f0f0f0;
   --text-primary:#171717; --text-muted:#5f5f5f; --text-disabled:#a3a3a3;
   --border-subtle:#e5e5e5; --border-control:#8c8c8c;
-  --primary:#171717; --on-primary:#ffffff; --error:#b3261e; --warning:#8f5500; --focus:#171717;
+  --primary:#e11973; --on-primary:#ffffff; --error:#b3261e; --warning:#8f5500; --focus:#e11973;
   --scrim:rgba(20,20,20,.4);
   --shadow-1:0 1px 2px rgba(0,0,0,.06); --shadow-2:0 4px 12px rgba(0,0,0,.08); --shadow-float:0 12px 32px rgba(0,0,0,.14);
   --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px;
@@ -29,7 +30,7 @@
   --bg-page:#1e1e20; --bg-raised:#27272a; --bg-sunken:#313134;
   --text-primary:#e4e4e7; --text-muted:#a1a1a8; --text-disabled:#6e6e74;
   --border-subtle:#3a3a3e; --border-control:#77777e;
-  --primary:#e4e4e7; --on-primary:#1e1e20; --error:#f2948c; --warning:#f2c46d; --focus:#e4e4e7;
+  --primary:#f584b7; --on-primary:#1e1e20; --error:#f2948c; --warning:#f2c46d; --focus:#f584b7;
   --scrim:rgba(0,0,0,.55);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.3); --shadow-float:0 12px 32px rgba(0,0,0,.45);
   color-scheme:dark;
@@ -340,12 +341,15 @@ dialog::backdrop{background:var(--scrim)}
    To add a brand colour later, change these per theme. Nothing else.
    The [data-accent] rules below are a PREVIEW only.
    ===================================================================== */
-[data-accent="blue"]{--primary:#1f5fbf;--on-primary:#ffffff;--focus:#1f5fbf}
-[data-accent="green"]{--primary:#1e7a4c;--on-primary:#ffffff;--focus:#1e7a4c}
-[data-accent="purple"]{--primary:#6b3fc4;--on-primary:#ffffff;--focus:#6b3fc4}
-[data-theme="dark"][data-accent="blue"]{--primary:#8ab4ff;--on-primary:#0b1a33;--focus:#8ab4ff}
-[data-theme="dark"][data-accent="green"]{--primary:#6fd3a0;--on-primary:#062615;--focus:#6fd3a0}
-[data-theme="dark"][data-accent="purple"]{--primary:#bba3ff;--on-primary:#1d0d47;--focus:#bba3ff}
+/* Accents K's palettes produce (computed by DaAccent; light / dark). */
+[data-accent="violet"]{--primary:#5f30e8;--on-primary:#ffffff;--focus:#5f30e8}
+[data-accent="indigo"]{--primary:#3066e8;--on-primary:#ffffff;--focus:#3066e8}
+[data-accent="teal"]{--primary:#108570;--on-primary:#ffffff;--focus:#108570}
+[data-accent="neutral"]{--primary:#171717;--on-primary:#ffffff;--focus:#171717}
+[data-theme="dark"][data-accent="violet"]{--primary:#a98ff6;--on-primary:#1e1e20;--focus:#a98ff6}
+[data-theme="dark"][data-accent="indigo"]{--primary:#a1baf7;--on-primary:#1e1e20;--focus:#a1baf7}
+[data-theme="dark"][data-accent="teal"]{--primary:#49e9cc;--on-primary:#1e1e20;--focus:#49e9cc}
+[data-theme="dark"][data-accent="neutral"]{--primary:#e4e4e7;--on-primary:#1e1e20;--focus:#e4e4e7}
 
 /* ---------- Style guide page layout ---------- */
 .spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
@@ -477,18 +481,19 @@ html{scroll-padding-top:84px}
 
 <main class="sg-wrap">
   <div class="sg-intro">
-    <p class="t-label">Design system · v2 · neutral</p>
+    <p class="t-label">Design system · v3 · accent from K's orb</p>
     <h1 class="t-title" style="font-size:36px;line-height:40px;letter-spacing:-.03em">Components</h1>
-    <p style="margin:0;color:var(--text-muted);max-width:720px">Every element used in the Digital Assistant web app, with its states. The UI is neutral for now: all interactive colour comes from one <b>accent slot</b>, currently black. Try the accent preview to see what changes when a brand colour is added later.</p>
+    <p style="margin:0;color:var(--text-muted);max-width:720px">Every element used in the Digital Assistant web app, with its states. The UI is neutral except for one <b>accent slot</b>: all interactive colour. In the app it takes the colour of the user's K (their orb), in a shade that stays readable; the default is rose. Try the accent preview to see other orbs, or the neutral fallback.</p>
     <div class="sg-accent">
       <span class="strong" style="font-size:14px">Accent preview</span>
       <div class="sg-swatches" role="radiogroup" aria-label="Accent preview">
-        <button role="radio" aria-checked="true" data-accent="neutral" aria-label="Neutral (current)"><i style="background:#171717"></i>Neutral</button>
-        <button role="radio" aria-checked="false" data-accent="blue" aria-label="Blue preview"><i style="background:#1f5fbf"></i>Blue</button>
-        <button role="radio" aria-checked="false" data-accent="green" aria-label="Green preview"><i style="background:#1e7a4c"></i>Green</button>
-        <button role="radio" aria-checked="false" data-accent="purple" aria-label="Purple preview"><i style="background:#6b3fc4"></i>Purple</button>
+        <button role="radio" aria-checked="true" data-accent="rose" aria-label="Rose (default)"><i style="background:#e11973"></i>Rose</button>
+        <button role="radio" aria-checked="false" data-accent="violet" aria-label="Violet preview"><i style="background:#5f30e8"></i>Violet</button>
+        <button role="radio" aria-checked="false" data-accent="indigo" aria-label="Indigo preview"><i style="background:#3066e8"></i>Indigo</button>
+        <button role="radio" aria-checked="false" data-accent="teal" aria-label="Teal preview"><i style="background:#108570"></i>Teal</button>
+        <button role="radio" aria-checked="false" data-accent="neutral" aria-label="Neutral fallback"><i style="background:#171717"></i>Neutral</button>
       </div>
-      <span class="t-caption">Preview only. Colours aren't decided.</span>
+      <span class="t-caption">Rose is the default (Aurora in Amber and rose). The others come from other palettes; Neutral is the fallback when the user turns K's colour off.</span>
     </div>
   </div>
 
@@ -825,9 +830,10 @@ html{scroll-padding-top:84px}
   if(mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
 
   /* Accent preview */
-  let accent = store.get('da-accent-preview') || 'neutral';
+  let accent = store.get('da-accent-preview') || 'rose';
+  if(!['rose','violet','indigo','teal','neutral'].includes(accent)) accent = 'rose';
   function applyAccent(){
-    if(accent === 'neutral') delete root.dataset.accent; else root.dataset.accent = accent;
+    if(accent === 'rose') delete root.dataset.accent; else root.dataset.accent = accent;
     document.querySelectorAll('[data-accent]').forEach(b => { if(b !== root) b.setAttribute('aria-checked', b.dataset.accent === accent); });
     paint();
   }

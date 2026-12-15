@@ -17,6 +17,9 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Reduced motion: the recording dot, typing dots and sidebar animation stop.
 - [ ] No horizontal scrolling at 390 px except inside tables.
 
+## Sign in
+- [ ] K's orb sits above the wordmark in the user's look and colours; it greets (Speaking), listens while a field has focus and thinks while signing in ("Signing in…", buttons disabled), then Chat opens.
+
 ## Shell
 - [ ] Clicking the "Digital Assistant" wordmark (sidebar, phone top bar, drawer) goes to Chat.
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
@@ -24,7 +27,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] The profile menu contains, in groups: Search meetings, Transcript status | Settings, User management | Golden meeting rules, Help, Legal | Appearance (Light / Dark only) | Sign out.
 - [ ] The sidebar shows Chat, Meetings, Dictionary, Data Insights, Your K (no Search).
 - [ ] Appearance defaults to **Dark** (whatever the OS setting); Settings and the profile menu offer only Light and Dark; the choice survives a reload.
-- [ ] K's colours default to **Ice and indigo**; no colour pair appears twice in the swatches.
+- [ ] K's colours default to **Amber and rose**, so the app accent is rose; no colour pair appears twice in the swatches.
 - [ ] 760–1179 px: the right panel opens as a drawer from a header button. Below 760 px: top bar with left and right drawers.
 - [ ] Completing a challenge (e.g. the 5th own acronym) shows "New orb unlocked: …" with **Use it**, on any screen.
 

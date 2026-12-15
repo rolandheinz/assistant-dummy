@@ -143,10 +143,10 @@ void main() {
     expect(state.kLook, OrbLook.twin);
     expect(find.textContaining('Mercury unlocks when you have 3 meetings rated Good'), findsOneWidget);
 
-    await tester.ensureVisible(find.bySemanticsLabel('Amber and rose'));
-    await tester.tap(find.bySemanticsLabel('Amber and rose'));
+    await tester.ensureVisible(find.bySemanticsLabel('Ice and indigo'));
+    await tester.tap(find.bySemanticsLabel('Ice and indigo'));
     await tester.pumpAndSettle();
-    expect(state.kPalette.label, 'Amber and rose');
+    expect(state.kPalette.label, 'Ice and indigo');
 
     await tester.ensureVisible(find.text('Lively'));
     await tester.tap(find.text('Lively'));
@@ -154,7 +154,7 @@ void main() {
     expect(state.kEnergy, OrbEnergy.lively.value);
 
     final saved = await AppState.load();
-    expect((saved.kLook, saved.kPaletteIndex, saved.kEnergy), (OrbLook.twin, 4, OrbEnergy.lively.value));
+    expect((saved.kLook, saved.kPaletteIndex, saved.kEnergy), (OrbLook.twin, 5, OrbEnergy.lively.value));
   });
 
   test('app accent from the orb is readable for every style, colour and theme', () {
@@ -227,7 +227,7 @@ void main() {
     Color primary() => DaColors.of(tester.element(find.text('Colours'))).primary;
     final aurora = primary();
     expect(Theme.of(tester.element(find.text('Colours'))).brightness, Brightness.dark, reason: 'dark by default');
-    expect(state.kPalette.label, 'Ice and indigo', reason: 'default palette');
+    expect(state.kPalette.label, 'Amber and rose', reason: 'default palette');
     expect(aurora, isNot(DaColors.dark.primary), reason: 'accent follows the orb by default');
     expect(find.text('Ready-made K'), findsNothing);
 
@@ -246,10 +246,10 @@ void main() {
     // Its colours are offered once, not also as "Original colours".
     expect(find.bySemanticsLabel('Original colours'), findsNothing);
     // Colours can still be changed afterwards.
-    await tester.ensureVisible(find.bySemanticsLabel('Ice and indigo'));
-    await tester.tap(find.bySemanticsLabel('Ice and indigo'));
+    await tester.ensureVisible(find.bySemanticsLabel('Amber and rose'));
+    await tester.tap(find.bySemanticsLabel('Amber and rose'));
     await tester.pumpAndSettle();
-    expect((state.kLook, state.kPalette.label, primary()), (OrbLook.mochi, 'Ice and indigo', aurora));
+    expect((state.kLook, state.kPalette.label, primary()), (OrbLook.mochi, 'Amber and rose', aurora));
 
     final toggle = find.descendant(of: find.widgetWithText(DaSwitchRow, 'Use K’s colour in the app'), matching: find.byType(FSwitch));
     await tester.ensureVisible(toggle);

@@ -50,7 +50,7 @@ K is shown as an animated orb: a dark sphere with a coloured look inside and a s
   States blend over about half a second, never jump. The state is never shown by the orb alone: there's always a status text, also announced to screen readers.
 - **15 looks** in 4 families: **Aurora** (Aurora, Nebula), **Liquid** (Liquid, Mercury, Twin, Jelly), **Spectrum** (Spectrum, Halo, Dots, Pills), **Explorations** (Silk, Wave, Ripple, Gyro, Mochi). Default: Aurora.
 - **Mochi** (the prototype's "Kurt Mochi"): the Jelly drawing in Lime and teal, lively (energy 0.9). "Soft, friendly and bouncy." Picking it also sets those colours and that motion; both can be changed afterwards. Its tile always shows its own colours.
-- **Colours:** one of 6 palettes (Cyan and violet, Violet and pink, Mint and sky, Amber and rose, **Ice and indigo** (default), Lime and teal) or the look's own colours. Every colour pair is offered once: "Original colours" only appears when the look's colours aren't already one of the palettes (e.g. Aurora's own colours are Violet and pink, so there is no separate Original swatch).
+- **Colours:** one of 6 palettes (Cyan and violet, Violet and pink, Mint and sky, **Amber and rose** (default: the app accent comes out rose), Ice and indigo, Lime and teal) or the look's own colours. Every colour pair is offered once: "Original colours" only appears when the look's colours aren't already one of the palettes (e.g. Aurora's own colours are Violet and pink, so there is no separate Original swatch).
 - **Motion:** Calm / Balanced / Lively. **Reduce motion** (Your K, or the device setting) slows everything down; the state stays visible.
 - **Fixed footprint:** the orb never changes size, so nothing around it shifts.
 - **Where:**
@@ -62,7 +62,8 @@ K is shown as an animated orb: a dark sphere with a coloured look inside and a s
 ---
 
 ## 1. Sign in · `#login` · `01-sign-in.png`
-- No sidebar. The wordmark sits above the card.
+- No sidebar. On top, centred: **K's orb** (live, 176 px; 132 px on phones) in the user's own look and colours (first start: Aurora in Amber and rose), the wordmark, and "Hi, I'm K. I take notes in your meetings." A soft glow in the orb's colours sits behind the page.
+- The orb reacts: **Speaking** for a moment when the page opens (a greeting), **Listening** while the email or password field has focus, **Thinking** after Sign in (0.9 s, buttons disabled, "Signing in…"), then Chat. Reduce motion slows it down.
 - Fields: work email and password. Buttons: **Sign in** (primary) and **Sign in with SSO** (secondary).
 - After sign-in the user lands on **Chat**.
 
@@ -174,7 +175,7 @@ Tabs (no swipe):
 - **Appearance:**
   - **Preview:** K's orb (live) with the look's name, description and palette. "Preview a state": Auto (cycles every 3 s) / Idle / Listening / Thinking / Speaking, with a line explaining the state.
   - **Style:** family (segmented: Aurora / Liquid / Spectrum / Explorations), then a tile per look (live orb, name, description; the selected one has a 2 px border and a check).
-  - **Colours:** round swatches, one per colour pair (6 palettes, plus Original when it differs), with tooltips. Default: Ice and indigo. **Motion:** Calm / Balanced / Lively. **Use K's colour in the app** (switch, on): the app accent follows the orb (see App colour). **Reduce motion** (switch).
+  - **Colours:** round swatches, one per colour pair (6 palettes, plus Original when it differs), with tooltips. Default: Amber and rose. **Motion:** Calm / Balanced / Lively. **Use K's colour in the app** (switch, on): the app accent follows the orb (see App colour). **Reduce motion** (switch).
   - **Orbs to unlock:** the three challenges with orb, title, goal, progress bar and "1 of 10 meetings in a row with an agenda"; "Locked" / "Unlocked" chip; **Use it** once unlocked.
     - **Agenda streak → Nebula:** share an agenda in 10 meetings in a row (newest first, counting until the first meeting without one).
     - **Good meetings → Mercury:** have 3 meetings rated Good (see Meeting quality).

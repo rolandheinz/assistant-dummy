@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3 · 15 Dec 2026: Rose by default, K on the sign-in page
+- **Amber and rose** is K's default colour pair, so the app accent is **rose** (#E11973; dark #F584B7). The amber is skipped for the accent, as it would read as a warning.
+- **Sign in** gets K's orb: live, in the user's own look and colours, with a soft glow behind the page and "Hi, I'm K. I take notes in your meetings." It greets (Speaking), listens while you type, and thinks while you're signed in ("Signing in…").
+- **Reference updated:** the click dummy and the component sheet use the rose accent (same values as the app). The component sheet's accent preview shows accents K's palettes produce (Rose, Violet, Indigo, Teal) and the neutral fallback. The click dummy's sign-in page has a CSS version of the orb that reacts the same way. All screenshots retaken.
+- Tests: the sign-in orb's states.
+
 ## 3.2 · 15 Dec 2026: Dictionary, and a fuller profile menu
 - **Acronyms is now Dictionary** (sidebar, page title; route `Destination.dictionary`, `#dictionary` in the click dummy; old `#acronyms` links still work). The entries are still acronyms.
 - **The sidebar holds the everyday places** (Chat, Meetings, Dictionary, Data Insights, Your K). Occasional tools moved to the **profile menu**, in groups: **Search meetings** · **Transcript status** | Settings · **User management** | Golden meeting rules · Help · **Legal** | Appearance | Sign out.

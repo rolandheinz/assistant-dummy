@@ -2,7 +2,7 @@
 
 The neutral web UI for the Digital Assistant ("K"). It covers the design system, all screens and their behaviour, and a Flutter starting point.
 
-**Version:** 3.2 · 15 Dec 2026 (Dictionary, profile menu with Search, Transcript status, User management, Legal)
+**Version:** 3.3 · 15 Dec 2026 (rose by default, K on the sign-in page)
 
 ---
 
