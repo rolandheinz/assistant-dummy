@@ -8,10 +8,11 @@
 //
 // ACCENT SLOT
 // `primary`, `onPrimary` and `focus` carry ALL interactive colour (primary
-// button, checked controls, switch on, active tab, K avatar, progress, charts,
-// focus ring). They are neutral today. To add a brand colour later, change only
-// these three values in `light` and `dark` (or use `withAccent`). Never use a
-// hex value in a widget.
+// button, checked controls, switch on, selected nav icon, progress, charts,
+// focus ring). By default they take K's orb colour (da_accent.dart, Your K →
+// "Use K's colour in the app"); switched off they're black / white as below.
+// For a fixed brand colour, pass `withAccent` in main.dart. Never use a hex
+// value in a widget.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -158,6 +159,24 @@ class DaColors extends ThemeExtension<DaColors> {
       scrim: scrim ?? this.scrim,
     );
   }
+
+  // Value equality: the Forui theme (DaForuiScope) and Material's theme
+  // animation only rebuild when a colour really changes, e.g. a new accent.
+  List<Color> get _all => [bgPage, bgRaised, bgSunken, textPrimary, textMuted, textDisabled, borderSubtle, borderControl, primary, onPrimary, error, warning, focus, scrim];
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DaColors) return false;
+    final a = _all, b = other._all;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(_all);
 
   @override
   DaColors lerp(ThemeExtension<DaColors>? other, double t) {

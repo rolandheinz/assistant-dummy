@@ -1,4 +1,4 @@
-// Your K (customization), Data Insights, Settings, Sign in. HTML: #customization,
+// Your K (customization; Appearance and Voice are in your_k_tabs.dart), Data Insights, Settings, Sign in. HTML: #customization,
 // #insights, #preferences and #login in the click dummy.
 
 import 'package:forui/forui.dart';
@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_shell.dart';
+import 'your_k_tabs.dart';
 
 /// Page tabs that switch the content below (Forui [FTabs]), like the click dummy.
 class _Tabs extends StatelessWidget {
@@ -147,9 +148,12 @@ class _CustomizationScreenState extends State<CustomizationScreen> {
 
     return DaShell(
       body: DaPage(maxWidth: 960, children: [
-        const DaPageHeader(title: 'Your K', caption: 'How K works for you'),
+        const DaPageHeader(title: 'Your K', caption: 'How K looks, sounds and works for you'),
         const SizedBox(height: DaSpace.s6),
-        _Tabs(labels: const ['Assistant', 'Recaps', 'Vocabulary'], pages: [assistant, recaps, vocab]),
+        _Tabs(
+          labels: const ['Appearance', 'Voice', 'Assistant', 'Recaps', 'Vocabulary'],
+          pages: [const KAppearanceTab(), const KVoiceTab(), assistant, recaps, vocab],
+        ),
       ]),
     );
   }
@@ -350,7 +354,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     final appearance = DaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        DaHeading('Appearance', caption: "System follows your computer's light or dark setting."),
+        DaHeading('Appearance', caption: 'Dark is the default.'),
         const SizedBox(height: DaSpace.s3),
         ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: const AppearancePicker()),
       ]),

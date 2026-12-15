@@ -22,8 +22,18 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
 - [ ] **Capture meeting** is in the sidebar on every screen (icon + tooltip when collapsed, also in the phone drawer); starting a capture from any screen goes to Chat and shows the Now tile. No screen shows a second Capture meeting button.
 - [ ] The profile menu contains Settings, Golden meeting rules, Help, Appearance (Light / Dark only) and Sign out.
-- [ ] Appearance defaults to **System**, follows OS changes live, and the choice survives a reload.
+- [ ] Appearance defaults to **Dark** (whatever the OS setting); Settings and the profile menu offer only Light and Dark; the choice survives a reload.
+- [ ] K's colours default to **Ice and indigo**; no colour pair appears twice in the swatches.
 - [ ] 760–1179 px: the right panel opens as a drawer from a header button. Below 760 px: top bar with left and right drawers.
+- [ ] Completing a challenge (e.g. the 5th own acronym) shows "New orb unlocked: …" with **Use it**, on any screen.
+
+## K's orb
+- [ ] K appears as its orb everywhere the K avatar was: live in the Chat header, still in messages and Ask K.
+- [ ] The look, colours and motion picked in Your K show everywhere, immediately, and survive a reload.
+- [ ] All 15 looks show the four states; the state is also given as text (never by the orb alone).
+- [ ] The orb never changes size; nothing around it shifts while K answers.
+- [ ] Reduce motion (device setting or Your K) visibly slows every orb.
+- [ ] Performance: 60 fps on Chat, Your K and Talk to K (Chrome, mid-range laptop); orbs on hidden screens don't run; message avatars are still.
 
 ## Chat
 - [ ] It's the start screen after sign-in.
@@ -31,7 +41,19 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Suggestion chips send their text and disappear after the first message.
 - [ ] Enter sends, Shift+Enter adds a new line. A typing indicator shows while K answers.
 - [ ] Every action K takes shows an action line.
+- [ ] The header orb shows Thinking while K answers, then Speaking briefly, then Idle.
+- [ ] The composer's **Talk to K** button (next to Send) opens Talk to K. It is the only Talk to K button in the app (no second one in the Chat header or in Your K).
 - [ ] Capture meeting: Google Meet, General and Secret each show the right fields; missing title, link or (Secret) password show their errors; a Google Meet type rejects other links; starting shows the Now · Recording tile with Stop capturing.
+
+## Talk to K
+- [ ] Tapping the orb listens (status "Listening… tap to stop") and shows the words live; when you stop talking, K thinks and answers word by word, out loud if Read aloud is on.
+- [ ] Tapping while listening sends what was heard; tapping while speaking stops and keeps the words so far with "…".
+- [ ] Suggestions and the text field work without a microphone.
+- [ ] No speech recognition, a blocked microphone and silence each show their message; the orb goes back to idle.
+- [ ] The speaker button turns reading aloud on and off (same setting as Your K → Voice).
+- [ ] ×, Esc and back close it; everything asked and answered is now in the Chat thread.
+- [ ] Screen readers hear the state changes and K's whole answer once.
+- [ ] Phone: orb, conversation, suggestions and field fit without overflow.
 
 ## Meetings
 - [ ] A transcribed meeting shows a floating **Ask K** button in the bottom-right corner of the meeting details; other statuses don't. It never covers the end of the recap.
@@ -60,6 +82,14 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Edit and delete (with Undo) work, and the list survives a reload.
 
 ## Your K (customization)
+- [ ] Appearance is the first tab. Picking a family shows its looks; picking a look, colour, motion or Reduce motion applies right away everywhere and is remembered.
+- [ ] Preview a state: Auto cycles through the four states; each state has its explanation.
+- [ ] **Mochi** is the 5th style under Explorations and looks like the prototype's "Kurt Mochi" (Jelly in Lime and teal, lively). Picking it sets Lime and teal and Lively; changing colours or motion afterwards works.
+- [ ] With "Use K's colour in the app" on (default), primary buttons, switches, progress, selection and the focus ring take K's colour right away, in light and dark mode; text, surfaces and error/warning colours don't change. Turned off, the app is black and white again. The choice is remembered.
+- [ ] Every look and palette gives a readable accent: label on it ≥ 4.5:1, accent vs. page, cards and sunken surfaces ≥ 3:1 (checked by a test); no accent looks like an error or warning colour.
+- [ ] Nebula, Mercury and Gyro start locked with goal and progress (sample data: 1 of 10, 2 of 3, 0 of 5); tapping a locked look explains how to unlock it and doesn't select it.
+- [ ] Adding a 5th own acronym unlocks Gyro (toast, Use it); deleting acronyms later doesn't lock it again.
+- [ ] Voice: Read replies aloud, Speed, Pitch and Language are remembered; Play sample speaks with them and the orb shows Speaking while it plays.
 - [ ] "Announce recording" is on, disabled, and explains why.
 - [ ] Recap sections are checkboxes with a Save button. Switches are used only where changes apply immediately.
 

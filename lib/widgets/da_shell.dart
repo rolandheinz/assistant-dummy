@@ -80,6 +80,18 @@ class _DaShellState extends State<DaShell> {
     final c = DaColors.of(context);
     final app = AppStateScope.of(context);
 
+    // A challenge was just completed (e.g. the 5th acronym): celebrate it
+    // after this frame. takeNewUnlock() hands it out only once.
+    if (app.takeNewUnlock() case final ch?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showDaToast(context, 'New orb unlocked: ${ch.reward.label}', actionLabel: 'Use it', onAction: () {
+          app.kLook = ch.reward;
+          app.goTo(Destination.customization);
+        });
+      });
+    }
+
     final panel = widget.panel == null
         ? null
         : Container(
@@ -266,7 +278,8 @@ class _NavItem extends StatelessWidget {
       ]);
     } else {
       item = FSidebarItem(
-        icon: Icon(def.icon),
+        // The selected item's icon takes the accent (K's colour).
+        icon: Icon(def.icon, color: selected ? c.primary : null),
         label: Row(children: [
           Expanded(child: Text(def.label, overflow: TextOverflow.ellipsis)),
           if (def.count != null) DaCount(def.count!),
@@ -329,7 +342,7 @@ class _ProfileMenu extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 DaLabel('Appearance'),
                 SizedBox(height: DaSpace.s2),
-                AppearancePicker(includeSystem: false),
+                AppearancePicker(),
               ]),
             ),
             const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
@@ -377,27 +390,19 @@ class _ProfileMenu extends StatelessWidget {
   }
 }
 
-/// System / Light / Dark. System is the default. Settings shows all three; the
-/// profile menu shows only Light / Dark ([includeSystem] false) and then
-/// highlights whichever one System currently resolves to.
+/// Light / Dark (Dark is the default). Used in Settings and the profile menu.
 class AppearancePicker extends StatelessWidget {
-  const AppearancePicker({super.key, this.includeSystem = true});
-  final bool includeSystem;
+  const AppearancePicker({super.key});
 
   @override
   Widget build(BuildContext context) {
     final app = AppStateScope.of(context);
-    var selected = app.themeMode;
-    if (!includeSystem && selected == ThemeMode.system) {
-      selected = Theme.of(context).brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-    }
     return DaSegmented<ThemeMode>(
-      options: [
-        if (includeSystem) (ThemeMode.system, 'System', FLucideIcons.monitor),
+      options: const [
         (ThemeMode.light, 'Light', FLucideIcons.sun),
         (ThemeMode.dark, 'Dark', FLucideIcons.moon),
       ],
-      value: selected,
+      value: app.themeMode,
       onChanged: (m) => app.themeMode = m,
     );
   }

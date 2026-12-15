@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/sample_data.dart';
+import '../orb/orb_style.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_calendar.dart';
 import '../widgets/da_chat.dart';
@@ -19,8 +20,11 @@ class ChatScreen extends StatelessWidget {
   Widget build(BuildContext context) => const DaShell(body: _ChatBody(), panel: CalendarPanel());
 }
 
-/// Prototype answers, same as the click dummy.
-DaReply _scriptedReply(String q) {
+/// Suggestions K offers in Chat and in Talk to K.
+const kChatSuggestions = ["What's on today?", 'What do I still need to do?', 'Summarise the weekly sync', 'Join the 16:00 Q1 planning'];
+
+/// Prototype answers, same as the click dummy. Also used by Talk to K.
+DaReply kChatReply(String q) {
   final t = q.toLowerCase();
   if (RegExp(r'join|send k|16:00|q1').hasMatch(t)) {
     return ('Done. I’ll join Q1 planning at 16:00 and post a recording notice in the meeting chat.', 'K will join Q1 planning');
@@ -37,8 +41,22 @@ DaReply _scriptedReply(String q) {
   return ('I can only answer from your meetings and action items. Try “What’s on today?” or “What do I still need to do?”', null);
 }
 
-class _ChatBody extends StatelessWidget {
+class _ChatBody extends StatefulWidget {
   const _ChatBody();
+
+  @override
+  State<_ChatBody> createState() => _ChatBodyState();
+}
+
+class _ChatBodyState extends State<_ChatBody> {
+  /// K's state for the header orb: thinking while K answers, then speaking.
+  final _kMode = ValueNotifier(OrbMode.idle);
+
+  @override
+  void dispose() {
+    _kMode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +79,10 @@ class _ChatBody extends StatelessWidget {
                 runSpacing: DaSpace.s3,
                 children: [
                   Row(mainAxisSize: MainAxisSize.min, children: [
-                    const DaKAvatar(),
+                    ValueListenableBuilder(
+                      valueListenable: _kMode,
+                      builder: (context, mode, _) => DaKAvatar(size: 40, live: true, mode: mode),
+                    ),
                     const SizedBox(width: DaSpace.s3),
                     Flexible(
                       child: DaHeading('Chat', caption: 'Knows your meetings and action items'),
@@ -71,11 +92,13 @@ class _ChatBody extends StatelessWidget {
                 ],
               ),
             ),
-            const Expanded(
+            Expanded(
               child: DaConversation(
                 greeting: 'Good afternoon, Mara. You have 3 meetings left today. 2 action items need you, and the pricing deck is due at 17:00.',
-                suggestions: ["What's on today?", 'What do I still need to do?', 'Summarise the weekly sync', 'Join the 16:00 Q1 planning'],
-                reply: _scriptedReply,
+                suggestions: kChatSuggestions,
+                reply: kChatReply,
+                talk: true,
+                kMode: _kMode,
               ),
             ),
           ]),

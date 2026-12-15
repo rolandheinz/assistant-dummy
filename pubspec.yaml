@@ -13,7 +13,8 @@ dependencies:
     sdk: flutter
   forui: ^0.28.1              # UI components and icons (FLucideIcons)
   material_ui: ^1.1.0         # app frame only: MaterialApp, Scaffold, AppBar, Drawer, DataTable
-  shared_preferences: ^2.5.6  # appearance, sidebar, acronyms, meeting tags
+  shared_preferences: ^2.5.6  # appearance, sidebar, acronyms, meeting tags, K's look and voice
+  speech_to_text: ^7.5.0      # Talk to K: what the user says (speech output needs no package, see lib/voice/)
 
 dev_dependencies:
   flutter_test:

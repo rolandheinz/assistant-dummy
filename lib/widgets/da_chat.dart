@@ -7,8 +7,10 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../orb/orb_style.dart';
 import '../theme/da_tokens.dart';
 import 'da_components.dart';
+import 'k_talk_view.dart';
 
 /// K's message: avatar + bubble, left.  (HTML: .msg-k)
 class DaKMessage extends StatelessWidget {
@@ -146,9 +148,13 @@ class DaComposer extends StatefulWidget {
     this.hint = 'Message K…',
     this.note = 'K only uses your meetings and action items. Answers can be wrong, so check important details.',
     this.autofocus = false,
+    this.onTalk,
   });
   final ValueChanged<String> onSend;
   final String hint;
+
+  /// Shows a Talk to K button next to Send. Null hides it.
+  final VoidCallback? onTalk;
 
   /// Small print below the field. Null hides it.
   final String? note;
@@ -195,7 +201,10 @@ class _DaComposerState extends State<DaComposer> {
           textInputAction: TextInputAction.newline,
           suffixBuilder: (context, style, variants) => Padding(
             padding: const EdgeInsets.all(DaSpace.s1),
-            child: DaIconButton(icon: FLucideIcons.send, tooltip: 'Send', variant: .primary, onPress: _send),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (widget.onTalk case final onTalk?) DaIconButton(icon: FLucideIcons.audioLines, tooltip: 'Talk to K', onPress: onTalk),
+              DaIconButton(icon: FLucideIcons.send, tooltip: 'Send', variant: .primary, onPress: _send),
+            ]),
           ),
         ),
       ),
@@ -236,6 +245,8 @@ class DaConversation extends StatefulWidget {
     this.composerNote = 'K only uses your meetings and action items. Answers can be wrong, so check important details.',
     this.padding = const EdgeInsets.symmetric(vertical: DaSpace.s6, horizontal: 4),
     this.autofocus = false,
+    this.talk = false,
+    this.kMode,
   });
 
   final String greeting;
@@ -246,8 +257,15 @@ class DaConversation extends StatefulWidget {
   final EdgeInsets padding;
   final bool autofocus;
 
+  /// Adds the Talk to K button to the composer; what was said is added to this chat.
+  final bool talk;
+
+  /// Gets K's state (thinking while K answers, then speaking), e.g. for an
+  /// orb in the header.
+  final ValueNotifier<OrbMode>? kMode;
+
   @override
-  State<DaConversation> createState() => _DaConversationState();
+  State<DaConversation> createState() => DaConversationState();
 }
 
 sealed class _Msg {}
@@ -267,15 +285,19 @@ class _ActMsg extends _Msg {
   final String text;
 }
 
-class _DaConversationState extends State<DaConversation> {
+/// Public so a screen can open Talk to K from its own button:
+/// `GlobalKey<DaConversationState>().currentState?.openTalk()`.
+class DaConversationState extends State<DaConversation> {
   final _scroll = ScrollController();
   late final List<_Msg> _msgs = [_KMsg(widget.greeting)];
   bool _showSuggestions = true;
   Timer? _typing;
+  Timer? _speaking;
 
   @override
   void dispose() {
     _typing?.cancel();
+    _speaking?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -287,6 +309,8 @@ class _DaConversationState extends State<DaConversation> {
       _msgs..add(_MeMsg(q))..add(k);
     });
     _toBottom();
+    _speaking?.cancel();
+    widget.kMode?.value = OrbMode.thinking;
     _typing = Timer(const Duration(milliseconds: 700), () {
       if (!mounted) return;
       final (text, action) = widget.reply(q);
@@ -295,7 +319,26 @@ class _DaConversationState extends State<DaConversation> {
         if (action != null) _msgs.add(_ActMsg(action));
       });
       _toBottom();
+      widget.kMode?.value = OrbMode.speaking;
+      _speaking = Timer(const Duration(milliseconds: 1600), () => widget.kMode?.value = OrbMode.idle);
     });
+  }
+
+  /// Opens Talk to K and adds what was said to this chat.
+  Future<void> openTalk() async {
+    final exchanges = await showKTalk(context, reply: widget.reply, suggestions: widget.suggestions);
+    if (!mounted || exchanges.isEmpty) return;
+    setState(() {
+      _showSuggestions = false;
+      for (final e in exchanges) {
+        final (text, action) = e.answer;
+        _msgs
+          ..add(_MeMsg(e.question))
+          ..add(_KMsg(text));
+        if (action != null) _msgs.add(_ActMsg(action));
+      }
+    });
+    _toBottom();
   }
 
   void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -335,7 +378,13 @@ class _DaConversationState extends State<DaConversation> {
           ),
         ),
       ),
-      DaComposer(onSend: _send, hint: widget.composerHint, note: widget.composerNote, autofocus: widget.autofocus),
+      DaComposer(
+        onSend: _send,
+        hint: widget.composerHint,
+        note: widget.composerNote,
+        autofocus: widget.autofocus,
+        onTalk: widget.talk ? openTalk : null,
+      ),
     ]);
   }
 }

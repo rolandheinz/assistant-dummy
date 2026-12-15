@@ -1,6 +1,6 @@
 # Screen and interaction spec
 
-Screens in the order users meet them. Each section lists purpose, layout, states and behaviour. The screenshots are in `reference/screenshots/` (taken from the Flutter app). The live version is `reference/digital-assistant-clickdummy.html`, where each screen has its own URL hash (for example `#meetings`).
+Screens in the order users meet them. Each section lists purpose, layout, states and behaviour. The screenshots are in `reference/screenshots/` (taken from the Flutter app). The live version is `reference/digital-assistant-clickdummy.html`, where each screen has its own URL hash (for example `#meetings`). K's orb and Talk to K are not in the click dummy; their HTML reference is `reference/k-orb-prototype.html`.
 
 ---
 
@@ -20,7 +20,7 @@ Screens in the order users meet them. Each section lists purpose, layout, states
   - Settings (opens the Settings screen)
   - Golden meeting rules (dialog)
   - Help (dialog)
-  - **Appearance:** Light / Dark only. While the setting is System (the default, chosen in Settings › Appearance), the option System currently resolves to is highlighted. The choice is remembered.
+  - **Appearance:** Light / Dark (Dark is the default). The choice is remembered.
   - Sign out (goes to Sign in)
 
 **Right panel** (Chat: calendar · Meetings: past meetings)
@@ -33,6 +33,31 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 
 **Feedback:** every action shows a toast (bottom centre, 4 s, optional Undo / Dismiss) or an inline change.
 
+**Orb unlocked:** when a challenge is completed (see 5. Your K), any screen shows the toast "New orb unlocked: Gyro" with **Use it** (selects the look and opens Your K).
+
+---
+
+## 0a. K's orb
+
+K is shown as an animated orb: a dark sphere with a coloured look inside and a soft glow around it. It replaces the "K" avatar everywhere.
+
+- **Four states, one meaning in every look:**
+  - **Idle:** low energy, slow breathing. Present, but quiet.
+  - **Listening:** motion flows inward while the user speaks.
+  - **Thinking:** faster, looping motion; no reaction to voice.
+  - **Speaking:** motion flows outward and follows K's voice.
+  States blend over about half a second, never jump. The state is never shown by the orb alone: there's always a status text, also announced to screen readers.
+- **15 looks** in 4 families: **Aurora** (Aurora, Nebula), **Liquid** (Liquid, Mercury, Twin, Jelly), **Spectrum** (Spectrum, Halo, Dots, Pills), **Explorations** (Silk, Wave, Ripple, Gyro, Mochi). Default: Aurora.
+- **Mochi** (the prototype's "Kurt Mochi"): the Jelly drawing in Lime and teal, lively (energy 0.9). "Soft, friendly and bouncy." Picking it also sets those colours and that motion; both can be changed afterwards. Its tile always shows its own colours.
+- **Colours:** one of 6 palettes (Cyan and violet, Violet and pink, Mint and sky, Amber and rose, **Ice and indigo** (default), Lime and teal) or the look's own colours. Every colour pair is offered once: "Original colours" only appears when the look's colours aren't already one of the palettes (e.g. Aurora's own colours are Violet and pink, so there is no separate Original swatch).
+- **Motion:** Calm / Balanced / Lively. **Reduce motion** (Your K, or the device setting) slows everything down; the state stays visible.
+- **Fixed footprint:** the orb never changes size, so nothing around it shifts.
+- **Where:**
+  - Chat header: live (thinking while K answers, then speaking for a moment).
+  - K's messages and the Ask K window: still.
+  - Your K: live preview and style tiles.
+  - Talk to K: large and live.
+
 ---
 
 ## 1. Sign in · `#login` · `01-sign-in.png`
@@ -41,14 +66,14 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 - After sign-in the user lands on **Chat**.
 
 ## 2. Chat · `#chat` · `02-chat-with-k.png` (start screen)
-**Header:** K avatar, "Chat", "Knows your meetings and action items". Action: Calendar (tablet only). Capture meeting is in the sidebar, not repeated here.
+**Header:** K's orb (live), "Chat", "Knows your meetings and action items". Actions: Calendar (tablet only). Capture meeting is in the sidebar and Talk to K in the composer, not repeated here.
 
 **Chat**
 - K's first message is a short status ("You have 3 meetings left today…").
 - Four suggestion chips sit under the first message. They disappear after the first question.
 - User messages appear right, K left. While K is answering, a typing indicator shows.
 - **Every action K performs is confirmed** with an action line, for example "✓ K will join Q1 planning".
-- **Composer:** Enter sends and Shift+Enter adds a new line. The disclaimer under it reads: "K only uses your meetings and action items. Answers can be wrong, so check important details."
+- **Composer:** Enter sends and Shift+Enter adds a new line. A **Talk to K** button (audio-wave icon, the only entry to Talk to K) sits next to Send. The disclaimer under it reads: "K only uses your meetings and action items. Answers can be wrong, so check important details."
 
 **Calendar panel**
 - Large clock (HH:MM, updates live) and the full date at the top.
@@ -74,6 +99,23 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 - **On start:** the dialog closes, the app goes to Chat (from any screen), a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
 - **Opened from:** the sidebar only (every screen), so there is exactly one Capture meeting button on any screen.
 - In-person recording and uploading a recording were removed in 2.2.
+
+## 2a. Talk to K · `22-talk-to-k.png`
+Full-screen voice conversation. Opened from Chat (the composer's Talk to K button, next to Send).
+
+- **Top bar:** "Talk to K"; a speaker button (read replies aloud on/off, same setting as Your K → Voice); × Close.
+- **Orb** (large, centred, a button): tap to talk. Tap again while K listens, thinks or speaks to stop.
+- **Status** under the orb: "Tap the orb to talk" · "Listening… tap to stop" · "Thinking…" · "K is speaking · tap to stop". Without speech input: "Type to talk to K".
+- **Conversation:** "You · …" (muted; while listening, the words so far) and K's answer (large), which appears word by word while K speaks. An action K took shows as an action line once K finished.
+- **Stopping:** while listening, K answers what it heard so far; while speaking, the words shown so far stay, followed by "…".
+- **Read aloud:** on by default. K uses the voice settings from Your K → Voice.
+- **Problems** (shown as an error notice, the orb goes back to idle):
+  - No speech recognition here (e.g. Firefox): "Voice input isn't available here. Type your question instead, K still answers out loud."
+  - Microphone blocked: "K can't use the microphone. Allow microphone access, or type your question."
+  - Nothing heard: "I didn't catch that. Tap the orb and try again."
+- **Bottom:** the Chat suggestions (when idle), a text field "Or type to K…" with Send, and a mic / stop button. Disclaimer: "K is an AI assistant. Answers can be wrong, so check important details."
+- **Close** (×, Esc or back): everything asked and answered is added to the Chat thread.
+- Screen readers hear each state and then K's whole answer, not word by word.
 
 ## 3. Meetings · `#meetings` · `07-meetings.png`, `08-meetings-failed.png`
 **Header:** "Meetings", "Recaps and transcripts of your past meetings". Action: Past meetings (tablet only). Capture meeting is in the sidebar, not repeated here.
@@ -126,8 +168,26 @@ Screens in the order users meet them. Each section lists purpose, layout, states
 - Per entry: Edit (dialog for one entry) and Delete (immediate, toast with **Undo**).
 - 12 example entries on first visit; "Load examples" adds them back. Empty state when the list is empty.
 
-## 5. Your K · `#customization` (customization) · `09-customization.png`
+## 5. Your K · `#customization` (customization) · `09-customization.png`, `21-your-k-styles.png`
 Tabs (no swipe):
+- **Appearance:**
+  - **Preview:** K's orb (live) with the look's name, description and palette. "Preview a state": Auto (cycles every 3 s) / Idle / Listening / Thinking / Speaking, with a line explaining the state.
+  - **Style:** family (segmented: Aurora / Liquid / Spectrum / Explorations), then a tile per look (live orb, name, description; the selected one has a 2 px border and a check).
+  - **Colours:** round swatches, one per colour pair (6 palettes, plus Original when it differs), with tooltips. Default: Ice and indigo. **Motion:** Calm / Balanced / Lively. **Use K's colour in the app** (switch, on): the app accent follows the orb (see App colour). **Reduce motion** (switch).
+  - **Orbs to unlock:** the three challenges with orb, title, goal, progress bar and "1 of 10 meetings in a row with an agenda"; "Locked" / "Unlocked" chip; **Use it** once unlocked.
+    - **Agenda streak → Nebula:** share an agenda in 10 meetings in a row (newest first, counting until the first meeting without one).
+    - **Good meetings → Mercury:** have 3 meetings rated Good (see Meeting quality).
+    - **Word collector → Gyro:** teach K 5 acronyms of your own (the examples don't count).
+  - Locked looks show a still, grey orb with a lock badge, the goal and progress. Tapping one explains how to unlock it (toast). Once unlocked, a look stays unlocked.
+  - Changes apply immediately (no Save) and are remembered.
+  - **App colour:** with "Use K's colour in the app" on, the accent (primary buttons, switches, checkboxes, radio, progress, selected sidebar item and segments, "K joins" chip, chart bars, focus ring) takes the orb's colour, so the app feels like the user's own. Rules: the hue comes from the orb's first colour, or the second if the first is close to red/amber (error, warning) or a yellow that would turn olive; the tone is adjusted per theme so the label on it is ≥ 4.5:1 and it is ≥ 3:1 against page, cards and sunken surfaces. Light mode: white label, darker shade. Dark mode: dark label, lighter shade. Text, surfaces, the wordmark and status colours never change. Off: black and white, as before.
+- **Voice:**
+  - **Hear K:** orb + **Play sample** / Stop (says "Hi, I'm K. This is how I sound…").
+  - **Read replies aloud** (switch, on): K says its answers in Talk to K.
+  - **Speed:** Slower / Normal / Faster. **Pitch:** Lower / Natural / Higher.
+  - **Language:** English (UK) / English (US) / German. K listens and speaks in it.
+  - Note: K uses the device's voices; talking needs microphone access; in browsers Chrome, Edge and Safari.
+  - Changes apply immediately and are remembered.
 - **Assistant:**
   - Tone: Formal / Neutral / Friendly.
   - Summary length: Short / Detailed.
@@ -152,7 +212,7 @@ Tabs (no swipe):
 Tabs:
 - **Profile:** avatar, display name, role, team, app language, "What you're working on" (helper: only K uses it). Save / Cancel.
 - **Notifications:** Recap ready, Action item reminders, Email digest. These are switches and apply immediately.
-- **Appearance:** System / Light / Dark. System is the default and follows the OS. (The profile menu shows only Light / Dark.)
+- **Appearance:** Light / Dark, same as the profile menu. Dark is the default. No System option.
 
 Acronyms used to be a tab here; since 2.3 they have their own page (section 4).
 

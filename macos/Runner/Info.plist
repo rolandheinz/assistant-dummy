@@ -26,6 +26,10 @@
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>K listens when you talk to it.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>K turns what you say into text, so it can answer you.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

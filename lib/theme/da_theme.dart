@@ -15,7 +15,8 @@ import 'package:material_ui/material_ui.dart';
 import 'da_tokens.dart';
 
 abstract final class DaTheme {
-  /// Pass custom colours (e.g. `DaColors.light.withAccent(...)`) to add a brand accent later.
+  /// Pass custom colours: the app passes K's accent (`DaAccent.apply`), or use
+  /// `DaColors.light.withAccent(...)` for a fixed brand colour.
   static ThemeData light([DaColors colors = DaColors.light]) => _build(Brightness.light, colors);
   static ThemeData dark([DaColors colors = DaColors.dark]) => _build(Brightness.dark, colors);
 

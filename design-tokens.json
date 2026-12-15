@@ -1,7 +1,7 @@
 {
   "name": "Digital Assistant · Neutral",
   "version": "2.1.0",
-  "note": "Black, white and greys. The only fixed hues are error and warning (amber, meeting-type badges). Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus), neutral for now. Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
+  "note": "Black, white and greys. The only fixed hues are error and warning (amber, meeting-type badges). Status is never colour-only. All interactive colour comes from the accent slot (primary, onPrimary, focus). In the app it follows K's orb colour (lib/theme/da_accent.dart), contrast-checked per theme; the values here are the neutral fallback (Your K → 'Use K's colour in the app' off). Flutter: lib/theme/da_tokens.dart. CSS: :root in reference/*.html.",
   "color": {
     "neutral": {
       "bgPage": {
@@ -46,7 +46,7 @@
       }
     },
     "accentSlot": {
-      "_note": "Change ONLY these to add a brand colour later. Check: accent vs background ≥ 3:1, onPrimary vs primary ≥ 4.5:1.",
+      "_note": "Neutral fallback. The app derives these from K's orb (DaAccent). Check for any accent: accent vs background ≥ 3:1, onPrimary vs primary ≥ 4.5:1.",
       "primary": {
         "light": "#171717",
         "dark": "#E4E4E7",
@@ -217,5 +217,49 @@
     "breakpointPanel": 1180,
     "breakpointCompact": 760
   },
-  "darkModeRules": "Dark grey surfaces (no near-black), text ~13:1 (not pure white), each elevation one step lighter, desaturated red. Depth comes from surface colour, not shadows."
+  "darkModeRules": "Dark grey surfaces (no near-black), text ~13:1 (not pure white), each elevation one step lighter, desaturated red. Depth comes from surface colour, not shadows.",
+  "orb": {
+    "note": "K's orb is the one colourful element and always sits on its own dark sphere (gradient #131A23 → #090D12), in light and dark mode. Each look has its own colour pair (lib/orb/orb_style.dart); a palette replaces it. Default palette: Ice and indigo. Elsewhere in the UI only via the accent slot (derived, contrast-checked).",
+    "sphere": {
+      "top": "#131A23",
+      "bottom": "#090D12"
+    },
+    "palettes": [
+      {
+        "name": "Cyan and violet",
+        "a": "#7CF3FF",
+        "b": "#A78BFA"
+      },
+      {
+        "name": "Violet and pink",
+        "a": "#A78BFA",
+        "b": "#FF7AB6"
+      },
+      {
+        "name": "Mint and sky",
+        "a": "#6EF2C0",
+        "b": "#5CC8FF"
+      },
+      {
+        "name": "Amber and rose",
+        "a": "#FFB86B",
+        "b": "#FF7AB6"
+      },
+      {
+        "name": "Ice and indigo",
+        "a": "#DDE7FF",
+        "b": "#6C8CFF"
+      },
+      {
+        "name": "Lime and teal",
+        "a": "#D4FF6B",
+        "b": "#2EE6C5"
+      }
+    ],
+    "fps": {
+      "large": 60,
+      "tilesAndHeader": 30,
+      "avatarsInLists": 0
+    }
+  }
 }

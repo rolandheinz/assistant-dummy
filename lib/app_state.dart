@@ -1,6 +1,7 @@
 // App-wide UI state: appearance, sidebar collapse, acronyms, meeting tags,
-// live capture.
-// Appearance, sidebar, acronyms and meeting tags are persisted (shared_preferences).
+// K's orb and voice, unlocked orbs, live capture.
+// Everything except the current screen and live capture is persisted
+// (shared_preferences).
 
 import 'dart:convert';
 
@@ -9,6 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/acronym.dart';
 import 'data/sample_data.dart';
+import 'orb/orb_challenges.dart';
+import 'orb/orb_style.dart';
+import 'voice/k_voice.dart';
 
 export 'data/sample_data.dart' show CaptureType;
 
@@ -27,21 +31,51 @@ class CaptureSession {
 
 class AppState extends ChangeNotifier {
   AppState(this._prefs)
-      : _themeMode = ThemeMode.values.byName(_prefs.getString(_kTheme) ?? ThemeMode.system.name),
+      : _themeMode = _prefs.getString(_kTheme) == ThemeMode.light.name ? ThemeMode.light : ThemeMode.dark,
         _collapsed = _prefs.getBool(_kCollapsed) ?? false,
         _acronyms = _loadAcronyms(_prefs),
-        _tags = _loadTags(_prefs);
+        _tags = _loadTags(_prefs),
+        _kLook = _enum(OrbLook.values, _prefs.getString(_kOrbLook)) ?? OrbLook.fallback,
+        _kPalette = (_prefs.getInt(_kOrbPalette) ?? OrbPalette.defaultIndex).clamp(0, OrbPalette.all.length - 1),
+        _kEnergy = _prefs.getDouble(_kOrbEnergy) ?? OrbEnergy.balanced.value,
+        _kCalm = _prefs.getBool(_kOrbCalm) ?? false,
+        _accentFromOrb = _prefs.getBool(_kAccentFromOrb) ?? true,
+        _readAloud = _prefs.getBool(_kReadAloud) ?? true,
+        _speed = _enum(KVoiceSpeed.values, _prefs.getString(_kSpeed)) ?? KVoiceSpeed.normal,
+        _pitch = _enum(KVoicePitch.values, _prefs.getString(_kPitch)) ?? KVoicePitch.natural,
+        _language = kVoiceLanguages.containsKey(_prefs.getString(_kLanguage)) ? _prefs.getString(_kLanguage)! : 'en-GB',
+        _unlocked = {for (final n in _prefs.getStringList(_kUnlocked) ?? const <String>[]) ?_enum(OrbLook.values, n)} {
+    _checkUnlocks(announce: false);
+    if (!isUnlocked(_kLook)) _kLook = OrbLook.fallback;
+  }
+
+  static T? _enum<T extends Enum>(List<T> values, String? name) {
+    for (final v in values) {
+      if (v.name == name) return v;
+    }
+    return null;
+  }
 
   static const _kTheme = 'da.themeMode';
   static const _kCollapsed = 'da.sidebarCollapsed';
   static const _kAcronyms = 'da.acronyms';
   static const _kTags = 'da.meetingTags';
+  static const _kOrbLook = 'da.k.look';
+  static const _kOrbPalette = 'da.k.palette';
+  static const _kOrbEnergy = 'da.k.energy';
+  static const _kOrbCalm = 'da.k.calm';
+  static const _kAccentFromOrb = 'da.k.accentFromOrb';
+  static const _kReadAloud = 'da.k.readAloud';
+  static const _kSpeed = 'da.k.speed';
+  static const _kPitch = 'da.k.pitch';
+  static const _kLanguage = 'da.k.language';
+  static const _kUnlocked = 'da.k.unlockedOrbs';
 
   final SharedPreferences _prefs;
 
   static Future<AppState> load() async => AppState(await SharedPreferences.getInstance());
 
-  // Appearance: System (default) / Light / Dark
+  // Appearance: Dark (default) or Light. An old saved "system" becomes Dark.
   ThemeMode _themeMode;
   ThemeMode get themeMode => _themeMode;
   set themeMode(ThemeMode m) {
@@ -76,6 +110,7 @@ class AppState extends ChangeNotifier {
 
   void _saveAcronyms() {
     _prefs.setString(_kAcronyms, jsonEncode([for (final a in _acronyms) a.toJson()]));
+    _checkUnlocks();
     notifyListeners();
   }
 
@@ -147,6 +182,125 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // K's orb (Your K → Appearance). TODO(backend): store per user.
+  OrbLook _kLook;
+  OrbLook get kLook => _kLook;
+  set kLook(OrbLook l) {
+    if (!isUnlocked(l)) return;
+    _kLook = l;
+    _prefs.setString(_kOrbLook, l.name);
+    if (l.bringsOwnStyle) {
+      _kPalette = 0; // its own colours
+      _prefs.setInt(_kOrbPalette, 0);
+    }
+    if (l.energy case final e?) {
+      _kEnergy = e;
+      _prefs.setDouble(_kOrbEnergy, e);
+    }
+    notifyListeners();
+  }
+
+  int _kPalette;
+  OrbPalette get kPalette => OrbPalette.all[kPaletteIndex];
+
+  /// "Original colours" that equal a named palette count as that palette,
+  /// so each colour pair is shown (and selected) only once.
+  int get kPaletteIndex => _kPalette == 0 ? OrbPalette.sameAs(_kLook) : _kPalette;
+  set kPaletteIndex(int i) {
+    _kPalette = i.clamp(0, OrbPalette.all.length - 1);
+    _prefs.setInt(_kOrbPalette, _kPalette);
+    notifyListeners();
+  }
+
+  /// Motion energy, 0 (calm) … 1 (lively).
+  double _kEnergy;
+  double get kEnergy => _kEnergy;
+  set kEnergy(double v) {
+    _kEnergy = v.clamp(0, 1);
+    _prefs.setDouble(_kOrbEnergy, _kEnergy);
+    notifyListeners();
+  }
+
+  /// K's own "Reduce motion" switch (the device setting applies as well).
+  bool _kCalm;
+  bool get kCalm => _kCalm;
+  set kCalm(bool v) {
+    _kCalm = v;
+    _prefs.setBool(_kOrbCalm, v);
+    notifyListeners();
+  }
+
+  /// The app's accent (buttons, switches, selection, focus) takes K's orb
+  /// colour. Off: black and white. See theme/da_accent.dart.
+  bool _accentFromOrb;
+  bool get accentFromOrb => _accentFromOrb;
+  set accentFromOrb(bool v) {
+    _accentFromOrb = v;
+    _prefs.setBool(_kAccentFromOrb, v);
+    notifyListeners();
+  }
+
+  /// The two colours of K's orb as picked (look + palette).
+  (Color, Color) get kColors => kPalette.colorsFor(_kLook);
+
+  // K's voice (Your K → Voice).
+  bool _readAloud;
+  KVoiceSpeed _speed;
+  KVoicePitch _pitch;
+  String _language;
+  KVoiceSettings get voiceSettings => (readAloud: _readAloud, speed: _speed, pitch: _pitch, language: _language);
+
+  set readAloud(bool v) {
+    _readAloud = v;
+    _prefs.setBool(_kReadAloud, v);
+    notifyListeners();
+  }
+
+  set voiceSpeed(KVoiceSpeed v) {
+    _speed = v;
+    _prefs.setString(_kSpeed, v.name);
+    notifyListeners();
+  }
+
+  set voicePitch(KVoicePitch v) {
+    _pitch = v;
+    _prefs.setString(_kPitch, v.name);
+    notifyListeners();
+  }
+
+  set voiceLanguage(String tag) {
+    if (!kVoiceLanguages.containsKey(tag)) return;
+    _language = tag;
+    _prefs.setString(_kLanguage, tag);
+    notifyListeners();
+  }
+
+  // Orbs to unlock (see orb/orb_challenges.dart). Once unlocked, always unlocked.
+  final Set<OrbLook> _unlocked;
+  bool isUnlocked(OrbLook l) => OrbChallenge.forLook(l) == null || _unlocked.contains(l);
+  int progressOf(OrbChallenge c) => c.progress(meetings: pastMeetings, acronyms: _acronyms);
+
+  OrbChallenge? _newUnlock;
+
+  /// The challenge just completed, once; the shell shows a toast for it.
+  OrbChallenge? takeNewUnlock() {
+    final c = _newUnlock;
+    _newUnlock = null;
+    return c;
+  }
+
+  void _checkUnlocks({bool announce = true}) {
+    var changed = false;
+    for (final c in OrbChallenge.values) {
+      if (!_unlocked.contains(c.reward) && progressOf(c) >= c.target) {
+        _unlocked.add(c.reward);
+        changed = true;
+        if (announce) _newUnlock = c;
+      }
+    }
+    if (changed) _prefs.setStringList(_kUnlocked, [for (final l in _unlocked) l.name]);
+  }
+
   // Current screen
   Destination _destination = Destination.chat;
   Destination get destination => _destination;
@@ -200,4 +354,8 @@ class AppStateScope extends InheritedNotifier<AppState> {
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppStateScope>()!.notifier!;
+
+  /// Null outside the app (e.g. a component shown on its own in a test).
+  static AppState? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppStateScope>()?.notifier;
 }

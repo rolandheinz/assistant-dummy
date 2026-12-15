@@ -10,6 +10,9 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app_state.dart';
+import '../orb/k_orb.dart';
+import '../orb/orb_style.dart';
 import '../theme/da_tokens.dart';
 
 /// Card: raised surface, 1 px subtle border, radius 12, shadow level 1.  (HTML: .card)
@@ -257,20 +260,38 @@ class DaInitials extends StatelessWidget {
       );
 }
 
-/// K's avatar. Uses the accent slot.  (HTML: .initials.k)
+/// K's avatar: K's orb in the look and colours the user picked (Your K →
+/// Appearance). Still by default, so long message lists stay cheap; `live`
+/// animates it (30 fps) and shows [mode], e.g. thinking while K answers.
 class DaKAvatar extends StatelessWidget {
-  const DaKAvatar({super.key, this.size = 32});
+  const DaKAvatar({super.key, this.size = 32, this.live = false, this.mode = OrbMode.idle});
   final double size;
+  final bool live;
+  final OrbMode mode;
 
   @override
   Widget build(BuildContext context) {
-    final c = DaColors.of(context);
+    final app = AppStateScope.maybeOf(context);
+    // The sphere is 3/4 of the orb's box; the outer glow may spill over.
+    final orb = size * 4 / 3;
     return Semantics(
       label: 'K',
-      child: FAvatar.raw(
-        size: size,
-        style: .delta(backgroundColor: c.primary, foregroundColor: c.onPrimary),
-        child: Text('K', style: DaType.label.copyWith(fontSize: size * 0.38, letterSpacing: 0, color: c.onPrimary)),
+      child: SizedBox.square(
+        dimension: size,
+        child: OverflowBox(
+          maxWidth: orb,
+          maxHeight: orb,
+          child: KOrb(
+            look: app?.kLook ?? OrbLook.fallback,
+            palette: app?.kPalette ?? OrbPalette.original,
+            energy: app?.kEnergy ?? OrbEnergy.balanced.value,
+            calm: app?.kCalm ?? false,
+            mode: mode,
+            size: orb,
+            animate: live,
+            fps: 30,
+          ),
+        ),
       ),
     );
   }
