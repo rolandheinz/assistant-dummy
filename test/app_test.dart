@@ -19,8 +19,9 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<AppState> _freshState() async {
-  SharedPreferences.setMockInitialValues({});
+/// A fresh start. The tour runs after the first sign-in only if [tour] is set.
+Future<AppState> _freshState({bool tour = false}) async {
+  SharedPreferences.setMockInitialValues({'da.tourSeen': !tour});
   return AppState.load();
 }
 

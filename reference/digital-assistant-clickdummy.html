@@ -452,6 +452,34 @@ dialog::backdrop{background:var(--scrim)}
 @media (max-width:759px){.k-orb{--s:132px}}
 @media (prefers-reduced-motion:reduce){.k-orb,.k-orb *{animation-duration:20s!important}}
 
+/* ---------- Tour (after the first sign-in, and from Help) ----------
+   .tour-spot dims the page with its shadow and leaves the target clear. */
+.tour{position:fixed;inset:0;z-index:100;--oa:var(--ka,#ffb86b);--ob:var(--kb,#ff7ab6)}
+.tour.centred{background:rgba(0,0,0,.62)}
+.tour-spot{position:absolute;border-radius:var(--r-lg);box-shadow:0 0 0 2px var(--primary),0 0 0 9999px rgba(0,0,0,.62);transition:left .26s cubic-bezier(.2,0,0,1),top .26s cubic-bezier(.2,0,0,1),width .26s cubic-bezier(.2,0,0,1),height .26s cubic-bezier(.2,0,0,1)}
+.tour-card{position:absolute;width:min(360px,calc(100vw - 32px));background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-xl);box-shadow:var(--shadow-float);padding:20px;display:flex;flex-direction:column;gap:12px}
+.tour-card p{margin:0;color:var(--text-muted)}
+.tour-head{display:flex;align-items:center;gap:12px}
+.tour .k-orb{flex:none;margin:0}
+.tour-head .k-orb{--s:36px}
+.tour-head .k-orb i,.tour-head .k-orb b{filter:blur(5px)}
+.tour-head .k-orb{box-shadow:0 0 12px 1px color-mix(in srgb,var(--ob) 28%,transparent)}
+.tour-scroll{overflow-y:auto;display:grid;gap:12px;padding:8px;margin:-8px}
+.tour-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour-foot [data-tour="skip"]{margin-right:auto}
+.tour.centred .tour-card{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:32px;gap:16px;align-items:center;text-align:center;left:50%;top:50%;transform:translate(-50%,-50%)}
+.tour.centred .tour-head,.tour.centred .tour-scroll{display:grid;justify-items:center;gap:16px}
+.tour.centred .tour-head .k-orb{--s:132px;box-shadow:0 0 60px 6px color-mix(in srgb,var(--ob) 28%,transparent)}
+.tour.centred .tour-head .k-orb i,.tour.centred .tour-head .k-orb b{filter:blur(16px)}
+.tour.centred .tour-scroll{gap:8px;overflow:visible}
+.tour.centred .tour-card{overflow-y:auto}
+.tour.centred .tour-foot{justify-content:center;margin-top:8px}
+.tour.centred .tour-foot [data-tour="skip"]{margin:0}
+.tour-colours{display:flex;flex-wrap:wrap;gap:4px}
+.tour-colours button{width:48px;height:48px;padding:3px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer}
+.tour-colours button[aria-checked="true"]{border-color:var(--text-primary)}
+.tour-colours i{display:block;height:100%;border-radius:50%;border:1px solid var(--border-subtle);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+
 /* ---------- Tooltip for collapsed sidebar ---------- */
 .tip{position:fixed;z-index:90;background:var(--primary);color:var(--on-primary);font:500 13px/18px var(--font);padding:6px 10px;border-radius:var(--r-sm);pointer-events:none;white-space:nowrap}
 
@@ -1137,7 +1165,7 @@ dialog::backdrop{background:var(--scrim)}
       <p style="margin:0">You can delete a recording at any time from the meeting's “…” menu.</p>
     </div>
   </div>
-  <div class="btns"><button class="btn" data-toast="Support form would open (prototype)">Contact support</button><button class="btn btn-primary" data-close>Close</button></div>
+  <div class="btns"><button class="btn" data-close data-tour-start>Take the tour</button><button class="btn" data-toast="Support form would open (prototype)">Contact support</button><button class="btn btn-primary" data-close>Close</button></div>
 </div></dialog>
 
 <!-- Legal (profile menu). TODO(legal): replace the placeholder texts. -->
@@ -1212,6 +1240,20 @@ dialog::backdrop{background:var(--scrim)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span><button class="btn btn-sm" id="toast-action" hidden></button><button class="btn btn-quiet btn-sm" id="toast-close">Dismiss</button></div>
 <div class="tip" id="tip" hidden></div>
+
+<!-- Tour: filled by the TOUR script below -->
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-h" hidden>
+  <div class="tour-spot" id="tour-spot"></div>
+  <div class="tour-card" id="tour-card">
+    <div class="tour-scroll">
+      <div class="tour-head"><div class="k-orb speaking" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h2 class="t-heading" id="tour-h"></h2></div>
+      <p id="tour-p" aria-live="polite"></p>
+      <div class="tour-colours" id="tour-colours" role="radiogroup" aria-label="K's colours"></div>
+    </div>
+    <div class="progress" id="tour-progress" role="progressbar" aria-valuemin="0" style="width:100%;flex:none"><i></i></div>
+    <div class="tour-foot"><button class="btn btn-quiet" data-tour="skip"></button><button class="btn" data-tour="back">Back</button><button class="btn btn-primary" data-tour="next"></button></div>
+  </div>
+</div>
 
 <script>
 {
@@ -2001,8 +2043,112 @@ dialog::backdrop{background:var(--scrim)}
     liT = setTimeout(() => {
       location.hash = '#chat';
       document.querySelectorAll('[data-signin]').forEach(x => x.disabled = false); main.textContent = 'Sign in'; liMode('idle');
+      if(!store.get('da-tour-seen')) setTimeout(() => tourShow(0), 50);
     }, 900);
   }));
+
+  /* ---------- K's colours: accent per palette (same values as the app) ---------- */
+  const PALETTES = [ // name, orb a, orb b, accent light, accent dark
+    ['Cyan and violet', '#7cf3ff', '#a78bfa', '#10838e', '#86ebf5'],
+    ['Violet and pink', '#a78bfa', '#ff7ab6', '#5f30e8', '#a98ff6'],
+    ['Mint and sky', '#6ef2c0', '#5cc8ff', '#0f8558', '#6ef2c0'],
+    ['Amber and rose', '#ffb86b', '#ff7ab6', '#e11973', '#f584b7'],
+    ['Ice and indigo', '#dde7ff', '#6c8cff', '#3066e8', '#a1baf7'],
+    ['Lime and teal', '#d4ff6b', '#2ee6c5', '#108570', '#49e9cc'],
+  ];
+  const accentCss = document.head.appendChild(document.createElement('style'));
+  let palette = PALETTES.findIndex(p => p[0] === store.get('da-palette')); if(palette < 0) palette = 3;
+  const tourColours = document.getElementById('tour-colours');
+  function setPalette(i){
+    palette = i; const [name, a, b, light, dark] = PALETTES[i]; store.set('da-palette', name);
+    accentCss.textContent = `:root{--primary:${light};--focus:${light};--ka:${a};--kb:${b}}:root[data-theme="dark"]{--primary:${dark};--focus:${dark}}.auth{--oa:${a};--ob:${b}}`;
+    tourColours.innerHTML = PALETTES.map((p, j) => `<button type="button" role="radio" aria-checked="${j === i}" aria-label="${p[0]}" title="${p[0]}" data-palette="${j}"><i style="--a:${p[1]};--b:${p[2]}"></i></button>`).join('');
+  }
+  setPalette(palette);
+  tourColours.addEventListener('click', e => { const b = e.target.closest('[data-palette]'); if(b){ setPalette(+b.dataset.palette); tourColours.children[palette].focus(); } });
+
+  /* ---------- TOUR ----------
+     Add a stop: title, text, spot (selectors; the first visible one counts),
+     page behind it, side: true if the spot is in the sidebar (phones open the
+     drawer). No spot = centred card. */
+  const TOUR = [
+    { t: 'Hi Mara, I’m K', p: 'I join your meetings, take notes and remind you of your action items. Shall I show you around? It takes about a minute.' },
+    { t: 'Your day', p: 'Your meetings for today and tomorrow are here. Press Send K on one and I’ll join it, take notes and write the recap.', spot: ['#chat-panel', '#chat [data-panel-toggle]', '.mobile-top [data-panel-toggle]'] },
+    { t: 'Ask me about your meetings', p: 'For example “What do I still need to do?”.', spot: ['#composer'] },
+    { t: 'Capture a meeting right now', p: 'For a meeting that isn’t in your calendar. This button is on every screen.', spot: ['.side-capture'], side: true },
+    { t: 'Find every recap', p: 'Summary, decisions, action items and transcript, about 5 minutes after the meeting ends.', spot: ['[data-nav="meetings"]'], page: 'meetings', side: true },
+    { t: 'Teach me your acronyms', p: 'Add the terms your company uses, so I get them right in every transcript.', spot: ['[data-nav="dictionary"]'], page: 'dictionary', side: true },
+    { t: 'Make me yours', p: 'Pick a colour and see what changes. Your recap settings are here too.', spot: ['[data-nav="customization"]'], page: 'customization', side: true, colours: true },
+    { t: 'Everything else', p: 'Search, transcript status, settings and help. You can take this tour again from Help.', spot: ['.profile-btn'], side: true },
+    { t: 'You’re all set', p: 'Ask me something, or send me to your next meeting.' },
+  ];
+  const tour = document.getElementById('tour'), tourSpot = document.getElementById('tour-spot'), tourCard = document.getElementById('tour-card');
+  const tourBtn = n => tour.querySelector(`[data-tour="${n}"]`);
+  let tourAt = -1, tourUntil = 0;
+
+  function tourShow(i){
+    if(i < 0) return;
+    if(i >= TOUR.length) return tourEnd();
+    const s = TOUR[i], phone = innerWidth <= 760, stops = TOUR.length - 2, centred = !s.spot;
+    tourAt = i; tour.hidden = false; app.inert = true; // nothing behind the tour reacts
+    const page = phone ? 'chat' : (s.page || 'chat');
+    if((location.hash.slice(1) || START) !== page) location.hash = page;
+    if(phone && s.side) drawerBtn.onclick(); else closeDrawer();
+    tour.classList.toggle('centred', centred);
+    tourSpot.hidden = centred;
+    document.getElementById('tour-h').textContent = s.t;
+    document.getElementById('tour-h').className = centred ? 't-title' : 't-heading';
+    document.getElementById('tour-p').textContent = s.p;
+    tourColours.hidden = !s.colours;
+    const pr = document.getElementById('tour-progress');
+    pr.hidden = centred; pr.firstElementChild.style.width = (i / stops * 100) + '%';
+    pr.setAttribute('aria-valuemax', stops); pr.setAttribute('aria-valuenow', i); pr.setAttribute('aria-label', `Step ${i} of ${stops}`);
+    tourBtn('skip').textContent = i ? 'Skip tour' : 'Not now';
+    tourBtn('skip').hidden = i === TOUR.length - 1;
+    tourBtn('back').hidden = centred;
+    tourBtn('next').textContent = i === 0 ? 'Show me around' : i === TOUR.length - 1 ? 'Start' : 'Next';
+    tourBtn('next').focus();
+    // The page or the phone drawer may still move: follow the spot for a moment.
+    const run = performance.now() > tourUntil; tourUntil = performance.now() + 600;
+    tourPlace(); if(run) requestAnimationFrame(tourFollow);
+  }
+  function tourFollow(){ if(tourAt < 0) return; tourPlace(); if(performance.now() < tourUntil) requestAnimationFrame(tourFollow); }
+  function tourPlace(){
+    const s = TOUR[tourAt], st = tourCard.style;
+    if(!s || !s.spot){ st.left = st.top = st.maxHeight = ''; return; }
+    const on = s.spot.map(q => document.querySelector(q)).find(e => { if(!e) return false; const r = e.getBoundingClientRect(); return r.width && r.left < innerWidth && r.right > 0; });
+    if(!on) return;
+    const W = innerWidth, H = innerHeight, gap = 14, m = 16, b = on.getBoundingClientRect();
+    const r = { l: Math.max(4, b.left - 6), t: Math.max(4, b.top - 6), r: Math.min(W - 4, b.right + 6), b: Math.min(H - 4, b.bottom + 6) };
+    Object.assign(tourSpot.style, { left: r.l + 'px', top: r.t + 'px', width: r.r - r.l + 'px', height: r.b - r.t + 'px' });
+    const cw = tourCard.offsetWidth, right = r.r + gap + cw + m <= W, left = r.l - gap - cw >= m;
+    const above = r.t - gap - m, below = H - r.b - gap - m;
+    st.maxHeight = (right || left ? H - 2 * m : Math.max(above, below)) + 'px';
+    const ch = tourCard.offsetHeight, clamp = (v, hi) => Math.max(m, Math.min(v, hi));
+    const y = clamp(r.b - r.t > ch ? (r.t + r.b - ch) / 2 : r.t, H - ch - m);
+    const x = right ? r.r + gap : left ? r.l - gap - cw : clamp((r.l + r.r - cw) / 2, W - cw - m);
+    st.left = x + 'px'; st.top = (right || left ? y : ch <= above ? r.t - gap - ch : r.b + gap) + 'px';
+  }
+  function tourEnd(){
+    tourAt = -1; tour.hidden = true; app.inert = false; store.set('da-tour-seen', '1');
+    closeDrawer(); go('chat');
+  }
+  tour.addEventListener('click', e => {
+    const b = e.target.closest('[data-tour]'); if(!b) return;
+    b.dataset.tour === 'skip' ? tourEnd() : tourShow(tourAt + (b.dataset.tour === 'next' ? 1 : -1));
+  });
+  document.querySelector('[data-tour-start]').addEventListener('click', () => setTimeout(() => tourShow(0)));
+  window.addEventListener('resize', () => { if(tourAt >= 0) tourPlace(); });
+  document.addEventListener('keydown', e => {
+    if(tourAt < 0) return;
+    if(e.key === 'Escape') tourEnd();
+    if(e.key === 'ArrowRight') tourShow(tourAt + 1);
+    if(e.key === 'ArrowLeft' && tourAt > 0) tourShow(tourAt - 1);
+    if(e.key === 'Tab'){ // stay in the card
+      const f = [...tour.querySelectorAll('button')].filter(b => b.offsetParent), i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
 
   show(location.hash.slice(1) || START);
 }

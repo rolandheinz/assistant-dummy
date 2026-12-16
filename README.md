@@ -65,7 +65,7 @@ design-tokens.json      tokens, tool-neutral
 pubspec.yaml            Flutter version, dependencies, fonts
 assets/fonts/           Inter (OFL), bundled
 web/, macos/            platform folders
-test/                   tests (flutter test): app_test.dart (screens), orb_test.dart (orb, unlocks, Your K, Talk to K);
+test/                   tests (flutter test): app_test.dart (screens), orb_test.dart (orb, unlocks, Your K, Talk to K), tour_test.dart (tour);
                         flutter_test_config.dart loads Inter, stills the orbs and swaps in fake_voice.dart
 lib/
   main.dart             app, theme mode, simple navigation
@@ -91,6 +91,9 @@ lib/
     orb_painter.dart    OrbRenderer / OrbPainter: draws one frame of each look
     k_orb.dart          KOrb widget: ticker, frame-rate cap, reduce motion, still mode
     orb_challenges.dart OrbChallenge: the three looks to unlock and their progress
+  tour/                 the tour for new users (after the first sign-in, and from Help)
+    tour_steps.dart     the steps (texts, order, page behind) and TourTarget, which marks what a step points at
+    tour_overlay.dart   TourHost: spotlight, card, keyboard; sits above the whole app
   voice/
     k_voice.dart        KVoice: listen (speech_to_text) and speak; settings (speed, pitch, language)
     k_talk_controller.dart  KTalkController: listen → think → speak, stop, errors (no widgets)
@@ -114,7 +117,7 @@ reference/
   digital-assistant-clickdummy.html
   digital-assistant-components.html
   k-orb-prototype.html   the orb and voice prototype (all 21 orb designs; 14 are in the app, plus Mochi from its presets)
-  screenshots/           28 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
+  screenshots/           32 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
 ```
 
 ## 3. Setup notes (Flutter)
@@ -159,6 +162,7 @@ reference/
 | `.clock`, `.day`, `.ev`, `.now` | `DaClockHeader`, `DaDayLabel`, `DaMeetingTile`, `DaNowLine` |
 | Sidebar, profile menu | `DaShell` (private `_Sidebar`, `_ProfileMenu`), `AppearancePicker` |
 | Dialogs | `showDaDialog` + `DaDialog` (`FDialog`), `captureMeeting` (dialog + start + go to Chat; used by the sidebar), `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `showLegalDialog`, `confirmDestructive` |
+| Tour (`.tour`, `TOUR` in the script) | `TourHost` + `tourSteps`. New stop: add a `TourSpot`, wrap the widget in `TourTarget`, add a `TourStep` |
 | Toast | `showDaToast` (`showFToast`, optional Undo) |
 | Page frame, headings | `DaPage` (scrolling, centred, responsive padding), `DaHeading` (title + caption), `DaShell.panelButton`, `DaLayout.isCompact` |
 
@@ -167,6 +171,7 @@ reference/
 Every gap is marked `TODO` in the code.
 
 - **Chat API.** `kChatReply` (chat_screen.dart) returns canned answers; Talk to K uses the same function. The **Ask K** window on Meetings (`MeetingAskK` in `da_meeting_chat.dart`) uses `meetingReply`, built from the recap and transcript; the real API needs a meeting-scoped mode that answers only from that meeting. Keep the action line for every action K performs.
+- **Tour.** "Seen" is saved on the device (`da.tourSeen`); store it per user, so it doesn't start again on another device. K greets the sample user by name.
 - **Capture.** The dialog returns a `CaptureSession` (Google Meet, General or Secret meeting, with title, link and, for Secret, a password). Still needed: actually joining and recording, and stopping a recording.
 - **Calendar and meetings data.** `sample_data.dart` holds sample data. Past meetings need paging ("Show older meetings"). Attendees and meeting type come from the calendar; the quality facts (`MeetingFacts`: agenda, late start, overrun, speakers, action item owners) from the calendar plus transcript analysis.
 - **Search.** `searchMeetings` runs on the device over the sample meetings. A real backend needs a search API with the same inputs (`MeetingQuery`), ideally full-text over transcripts, and paging.

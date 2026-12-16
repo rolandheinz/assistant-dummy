@@ -65,7 +65,28 @@ K is shown as an animated orb: a dark sphere with a coloured look inside and a s
 - No sidebar. On top, centred: **K's orb** (live, 176 px; 132 px on phones) in the user's own look and colours (first start: Aurora in Amber and rose), the wordmark, and "Hi, I'm K. I take notes in your meetings." A soft glow in the orb's colours sits behind the page.
 - The orb reacts: **Speaking** for a moment when the page opens (a greeting), **Listening** while the email or password field has focus, **Thinking** after Sign in (0.9 s, buttons disabled, "Signing in…"), then Chat. Reduce motion slows it down.
 - Fields: work email and password. Buttons: **Sign in** (primary) and **Sign in with SSO** (secondary).
-- After sign-in the user lands on **Chat**.
+- After sign-in the user lands on **Chat**. The first time, the tour starts there.
+
+## 1a. Tour · after the first sign-in, and Help → Take the tour · `26-tour-welcome.png` … `26d-tour-phone.png`
+K introduces itself and points at the real app; nothing is a mock-up. The page is dimmed, the target stays clear with an accent ring, and K's card sits next to it.
+
+| Step | Points at | Page behind |
+|---|---|---|
+| Hi Mara, I'm K (centred, big orb): **Show me around** / **Not now** | – | Chat |
+| 1 Your day | calendar panel (tablet and phone: the calendar button) | Chat |
+| 2 Ask me about your meetings | composer | Chat |
+| 3 Capture a meeting right now | Capture meeting | Chat |
+| 4 Find every recap | Meetings | Meetings |
+| 5 Teach me your acronyms | Dictionary | Dictionary |
+| 6 Make me yours, with K's colour swatches | Your K | Your K |
+| 7 Everything else | profile button | Chat |
+| You're all set (centred, big orb): **Start** | – | Chat |
+
+- **Card:** K's orb, title, one or two sentences in K's voice, progress bar, **Skip tour** / **Back** / **Next**. It's placed right, left, above or below the target, wherever it fits, and never covers it.
+- **Colours:** picking one changes the orb and the app's accent immediately and is kept.
+- **Phones:** the sidebar drawer opens for steps 3–7 and the page behind stays on Chat.
+- **Keys:** Enter or → next, ← back, Esc skips. Focus stays in the card; the app behind takes no clicks.
+- **Finish or skip:** back to Chat, and it doesn't start by itself again (saved on the device). Closing the app midway starts it again at the next sign-in.
 
 ## 2. Chat · `#chat` · `02-chat-with-k.png` (start screen)
 **Header:** K's orb (live), "Chat", "Knows your meetings and action items". Actions: Calendar (tablet only). Capture meeting is in the sidebar and Talk to K in the composer, not repeated here.
@@ -233,7 +254,7 @@ Acronyms used to be a tab here; since 2.3 they have their own page, the Dictiona
   - **Buttons:** what Capture meeting, Send K, Stop capturing, the checkbox, sidebar collapse and "…" do.
   - **Privacy:** anyone can remove K, who can see recordings, and how to delete one.
 
-  Buttons: Contact support and Close.
+  Buttons: **Take the tour** (closes Help and starts the tour), Contact support and Close.
 - **Legal** (`25-legal.png`), with four tabs: **Imprint**, **Privacy** (what K processes, who can see it, how long it's kept, your rights), **Terms**, **AI notice**. Subtitle: "Placeholder texts: to be replaced with the approved versions." All texts in square brackets are placeholders for the legal team. Buttons: **Open-source licences** (Flutter's licence page, generated from the packages) and Close.
 
 ## 9. Transcript status · `#transcripts` (profile menu) · `23-transcript-status.png`

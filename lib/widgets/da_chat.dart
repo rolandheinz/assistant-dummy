@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../orb/orb_style.dart';
 import '../theme/da_tokens.dart';
+import '../tour/tour_steps.dart';
 import 'da_components.dart';
 import 'k_talk_view.dart';
 
@@ -350,6 +351,13 @@ class DaConversationState extends State<DaConversation> {
   @override
   Widget build(BuildContext context) {
     final narrow = DaLayout.isCompact(context);
+    final composer = DaComposer(
+      onSend: _send,
+      hint: widget.composerHint,
+      note: widget.composerNote,
+      autofocus: widget.autofocus,
+      onTalk: widget.talk ? openTalk : null,
+    );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: Semantics(
@@ -378,13 +386,7 @@ class DaConversationState extends State<DaConversation> {
           ),
         ),
       ),
-      DaComposer(
-        onSend: _send,
-        hint: widget.composerHint,
-        note: widget.composerNote,
-        autofocus: widget.autofocus,
-        onTalk: widget.talk ? openTalk : null,
-      ),
+      widget.talk ? TourTarget(spot: TourSpot.composer, child: composer) : composer,
     ]);
   }
 }

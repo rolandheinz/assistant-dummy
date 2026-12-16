@@ -20,6 +20,12 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 ## Sign in
 - [ ] K's orb sits above the wordmark in the user's look and colours; it greets (Speaking), listens while a field has focus and thinks while signing in ("Signing in…", buttons disabled), then Chat opens.
 
+## Tour
+- [ ] Starts on Chat after the first sign-in only; finishing or skipping is remembered. Help → **Take the tour** starts it again.
+- [ ] Every stop points at the right element at 1440, 820 and 390 px (phones: the drawer opens for sidebar stops and closes afterwards), and the card never covers it.
+- [ ] Picking a colour on "Make me yours" changes the orb and the accent immediately and survives a reload.
+- [ ] Enter, → and ← move, Esc skips, Tab stays in the card, and nothing behind the tour can be clicked.
+
 ## Shell
 - [ ] Clicking the "Digital Assistant" wordmark (sidebar, phone top bar, drawer) goes to Chat.
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.

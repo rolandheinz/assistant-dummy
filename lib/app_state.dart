@@ -39,6 +39,7 @@ class AppState extends ChangeNotifier {
         _kPalette = (_prefs.getInt(_kOrbPalette) ?? OrbPalette.defaultIndex).clamp(0, OrbPalette.all.length - 1),
         _kEnergy = _prefs.getDouble(_kOrbEnergy) ?? OrbEnergy.balanced.value,
         _kCalm = _prefs.getBool(_kOrbCalm) ?? false,
+        _tourSeen = _prefs.getBool(_kTourSeen) ?? false,
         _accentFromOrb = _prefs.getBool(_kAccentFromOrb) ?? true,
         _readAloud = _prefs.getBool(_kReadAloud) ?? true,
         _speed = _enum(KVoiceSpeed.values, _prefs.getString(_kSpeed)) ?? KVoiceSpeed.normal,
@@ -60,6 +61,7 @@ class AppState extends ChangeNotifier {
   static const _kCollapsed = 'da.sidebarCollapsed';
   static const _kAcronyms = 'da.acronyms';
   static const _kTags = 'da.meetingTags';
+  static const _kTourSeen = 'da.tourSeen';
   static const _kOrbLook = 'da.k.look';
   static const _kOrbPalette = 'da.k.palette';
   static const _kOrbEnergy = 'da.k.energy';
@@ -326,11 +328,39 @@ class AppState extends ChangeNotifier {
   void signIn() {
     _signedIn = true;
     _destination = Destination.chat;
+    if (!_tourSeen) _tourStep = 0;
     notifyListeners();
   }
 
   void signOut() {
     _signedIn = false;
+    _tourStep = null;
+    notifyListeners();
+  }
+
+  // Product tour (tour/): runs after the first sign-in, until it's finished or
+  // skipped, and again from Help. TODO(backend): store "seen" per user.
+  bool _tourSeen;
+  int? _tourStep;
+
+  /// Index into tourSteps, or null when the tour isn't running.
+  int? get tourStep => _tourStep;
+
+  void startTour() => showTourStep(0);
+
+  /// Shows a step, with [page] behind it.
+  void showTourStep(int step, {Destination page = Destination.chat}) {
+    _tourStep = step;
+    _destination = page;
+    notifyListeners();
+  }
+
+  /// Finished or skipped: back to Chat, and it won't start by itself again.
+  void endTour() {
+    _tourStep = null;
+    _tourSeen = true;
+    _prefs.setBool(_kTourSeen, true);
+    _destination = Destination.chat;
     notifyListeners();
   }
 

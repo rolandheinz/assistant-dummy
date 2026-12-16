@@ -13,6 +13,7 @@ import 'theme/da_accent.dart';
 import 'theme/da_forui_theme.dart';
 import 'theme/da_theme.dart';
 import 'theme/da_tokens.dart';
+import 'tour/tour_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,7 +47,7 @@ class DigitalAssistantApp extends StatelessWidget {
           // Material theme above. FToaster hosts toasts, FTooltipGroup lets
           // neighbouring tooltips open instantly after the first one.
           builder: (context, child) => DaForuiScope(
-            child: FToaster(child: FTooltipGroup(child: child!)),
+            child: FToaster(child: FTooltipGroup(child: TourHost(child: child!))),
           ),
           home: state.signedIn ? _screenFor(state.destination) : const SignInScreen(),
         ),

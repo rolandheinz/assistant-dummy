@@ -332,6 +332,16 @@ class _HelpDialogState extends State<_HelpDialog> {
         children: [for (final (label, body) in tabs) FTabEntry(label: Text(label), child: body)],
       ),
       actions: [
+        FButton(
+          variant: .outline,
+          mainAxisSize: .min,
+          onPress: () {
+            final app = AppStateScope.of(context);
+            Navigator.of(context).pop();
+            app.startTour();
+          },
+          child: const Text('Take the tour'),
+        ),
         FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, child: const Text('Contact support')), // TODO: support link
         FButton(mainAxisSize: .min, onPress: () => Navigator.of(context).pop(), child: const Text('Close')),
       ],

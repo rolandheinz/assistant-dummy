@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.4 · 16 Dec 2026: K shows new users around
+- **Tour** after the first sign-in: K says hello, points at seven places in the real app (calendar, composer, Capture meeting, Meetings, Dictionary, Your K, profile menu) and finishes on Chat. Next / Back / Skip tour, with progress. It starts by itself once; **Help → Take the tour** starts it again.
+- **Pick K's colour during the tour:** the "Make me yours" stop has the colour swatches in the card. The orb and the app's accent change immediately.
+- **Every screen size:** the card sits next to its target and never covers it. Phones open the sidebar drawer for the stops in it.
+- **Accessible:** Enter / → next, ← back, Esc skips. Focus stays in the card, the app behind takes no clicks, and each step is announced with its number. Reduce motion turns the spotlight animation off.
+- Code: `lib/tour/tour_steps.dart` (steps and `TourTarget`), `lib/tour/tour_overlay.dart` (`TourHost`), `AppState.tourStep / startTour / showTourStep / endTour` (saved as `da.tourSeen`). `KPaletteSwatch` (was private) is shared with Your K.
+- Click dummy: the same tour, including the colours (remembered).
+- Tests: `test/tour_test.dart` walks every stop on four screen sizes; skip, restart, keyboard, blocked background.
+- Screenshots: new `26-tour-welcome.png`, `26b-tour-calendar.png`, `26c-tour-your-k.png`, `26d-tour-phone.png`; `06-help.png` retaken.
+
 ## 3.3 · 15 Dec 2026: Rose by default, K on the sign-in page
 - **Amber and rose** is K's default colour pair, so the app accent is **rose** (#E11973; dark #F584B7). The amber is skipped for the accent, as it would read as a warning.
 - **Sign in** gets K's orb: live, in the user's own look and colours, with a soft glow behind the page and "Hi, I'm K. I take notes in your meetings." It greets (Speaking), listens while you type, and thinks while you're signed in ("Signing in…").

@@ -94,7 +94,7 @@ class _KAppearanceTabState extends State<KAppearanceTab> {
           const SizedBox(height: DaSpace.s4),
           Wrap(spacing: DaSpace.s3, runSpacing: DaSpace.s3, children: [
             for (final i in OrbPalette.choicesFor(app.kLook))
-              _Swatch(palette: OrbPalette.all[i], look: app.kLook, selected: i == app.kPaletteIndex, onPress: () => app.kPaletteIndex = i),
+              KPaletteSwatch(palette: OrbPalette.all[i], look: app.kLook, selected: i == app.kPaletteIndex, onPress: () => app.kPaletteIndex = i),
           ]),
           const SizedBox(height: DaSpace.s4),
           DaSettingRow(
@@ -267,8 +267,9 @@ class _LockedOrb extends StatelessWidget {
   }
 }
 
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.palette, required this.look, required this.selected, required this.onPress});
+/// One colour pair of K's orb to pick. Also used by the tour.
+class KPaletteSwatch extends StatelessWidget {
+  const KPaletteSwatch({super.key, required this.palette, required this.look, required this.selected, required this.onPress});
   final OrbPalette palette;
   final OrbLook look;
   final bool selected;

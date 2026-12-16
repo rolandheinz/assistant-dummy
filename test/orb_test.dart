@@ -26,7 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_voice.dart';
 
 Future<AppState> _freshState([Map<String, Object> prefs = const {}]) async {
-  SharedPreferences.setMockInitialValues(prefs);
+  SharedPreferences.setMockInitialValues({'da.tourSeen': true, ...prefs});
   return AppState.load();
 }
 

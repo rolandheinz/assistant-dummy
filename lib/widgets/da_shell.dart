@@ -11,15 +11,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme/da_tokens.dart';
+import '../tour/tour_steps.dart';
 import 'da_components.dart';
 import 'da_dialogs.dart';
 
 class _NavDef {
-  const _NavDef(this.destination, this.icon, this.label, {this.count});
+  const _NavDef(this.destination, this.icon, this.label, {this.count, this.spot});
   final Destination destination;
   final IconData icon;
   final String label;
   final int? count;
+
+  /// Set if the tour stops here.
+  final TourSpot? spot;
 }
 
 // Sidebar order: the everyday places. Add new ones above Your K, which stays
@@ -27,10 +31,10 @@ class _NavDef {
 // management) live in the profile menu.
 const _nav = [
   _NavDef(Destination.chat, FLucideIcons.messageSquare, 'Chat'),
-  _NavDef(Destination.meetings, FLucideIcons.video, 'Meetings', count: 2),
-  _NavDef(Destination.dictionary, FLucideIcons.bookA, 'Dictionary'),
+  _NavDef(Destination.meetings, FLucideIcons.video, 'Meetings', count: 2, spot: TourSpot.meetings),
+  _NavDef(Destination.dictionary, FLucideIcons.bookA, 'Dictionary', spot: TourSpot.dictionary),
   _NavDef(Destination.insights, FLucideIcons.chartColumn, 'Data Insights'),
-  _NavDef(Destination.customization, FLucideIcons.slidersHorizontal, 'Your K'),
+  _NavDef(Destination.customization, FLucideIcons.slidersHorizontal, 'Your K', spot: TourSpot.yourK),
 ];
 
 /// Wraps a screen with the sidebar and (optionally) a right panel.
@@ -57,12 +61,15 @@ class DaShell extends StatefulWidget {
   static Widget? panelButton(BuildContext context) {
     final shell = context.findAncestorWidgetOfExactType<DaShell>();
     if (shell?.panel == null || panelDocked(context) || DaLayout.isCompact(context)) return null;
-    return FButton(
-      variant: .outline,
-      mainAxisSize: .min,
-      onPress: () => openPanel(context),
-      prefix: const Icon(FLucideIcons.calendar),
-      child: Text(shell!.panelLabel),
+    return TourTarget(
+      spot: TourSpot.calendar,
+      child: FButton(
+        variant: .outline,
+        mainAxisSize: .min,
+        onPress: () => openPanel(context),
+        prefix: const Icon(FLucideIcons.calendar),
+        child: Text(shell!.panelLabel),
+      ),
     );
   }
 
@@ -72,6 +79,17 @@ class DaShell extends StatefulWidget {
 
 class _DaShellState extends State<DaShell> {
   final _scaffold = GlobalKey<ScaffoldState>();
+
+  /// Phones: the tour opens the drawer for stops in the sidebar and closes it after.
+  bool _tourDrawer = false;
+
+  void _syncTourDrawer(bool open) {
+    if (open == _tourDrawer) return;
+    _tourDrawer = open;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) open ? _scaffold.currentState?.openDrawer() : _scaffold.currentState?.closeDrawer();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +111,9 @@ class _DaShellState extends State<DaShell> {
       });
     }
 
+    final tour = app.tourStep;
+    _syncTourDrawer(compact && tour != null && tourSteps[tour].inSidebar);
+
     final panel = widget.panel == null
         ? null
         : Container(
@@ -113,10 +134,13 @@ class _DaShellState extends State<DaShell> {
           centerTitle: true,
           actions: [
             if (widget.panel != null)
-              DaIconButton(
-                icon: FLucideIcons.calendar,
-                tooltip: 'Show ${widget.panelLabel.toLowerCase()}',
-                onPress: () => _scaffold.currentState?.openEndDrawer(),
+              TourTarget(
+                spot: TourSpot.calendar,
+                child: DaIconButton(
+                  icon: FLucideIcons.calendar,
+                  tooltip: 'Show ${widget.panelLabel.toLowerCase()}',
+                  onPress: () => _scaffold.currentState?.openEndDrawer(),
+                ),
               ),
             const SizedBox(width: DaSpace.s2),
           ],
@@ -141,7 +165,7 @@ class _DaShellState extends State<DaShell> {
           child: _Sidebar(collapsed: collapsed),
         ),
         Expanded(child: widget.body),
-        if (docked && panel != null) panel,
+        if (docked && panel != null) TourTarget(spot: TourSpot.calendar, child: panel),
       ]),
     );
   }
@@ -151,6 +175,8 @@ class _Sidebar extends StatelessWidget {
   const _Sidebar({required this.collapsed, this.inDrawer = false});
   final bool collapsed;
   final bool inDrawer;
+
+  Widget _tourStop(TourSpot? spot, Widget child) => spot == null ? child : TourTarget(spot: spot, child: child);
 
   @override
   Widget build(BuildContext context) {
@@ -188,24 +214,27 @@ class _Sidebar extends StatelessWidget {
           ),
           const SizedBox(height: DaSpace.s5),
           // Capture meeting: always one click away, on every screen.
-          _CaptureButton(collapsed: collapsed, inDrawer: inDrawer),
+          TourTarget(spot: TourSpot.capture, child: _CaptureButton(collapsed: collapsed, inDrawer: inDrawer)),
           // Divider: the button is an action, not a destination.
           const FDivider(style: .delta(padding: .value(EdgeInsets.symmetric(vertical: DaSpace.s4)))),
           for (final n in _nav)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
-              child: _NavItem(
-                def: n,
-                collapsed: collapsed,
-                selected: app.destination == n.destination,
-                onTap: () {
-                  app.goTo(n.destination);
-                  if (inDrawer) Navigator.of(context).pop();
-                },
+              child: _tourStop(
+                n.spot,
+                _NavItem(
+                  def: n,
+                  collapsed: collapsed,
+                  selected: app.destination == n.destination,
+                  onTap: () {
+                    app.goTo(n.destination);
+                    if (inDrawer) Navigator.of(context).pop();
+                  },
+                ),
               ),
             ),
           const Spacer(),
-          _ProfileMenu(collapsed: collapsed),
+          TourTarget(spot: TourSpot.profile, child: _ProfileMenu(collapsed: collapsed)),
         ]),
       ),
     );
