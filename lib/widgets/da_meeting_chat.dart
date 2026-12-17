@@ -192,7 +192,8 @@ String meetingReply(Meeting m, String question) {
     return m.decisions.isEmpty ? 'No decisions were recorded in ${m.title}.' : 'Decisions in ${m.title}:\n${list(m.decisions)}';
   }
   if (RegExp(r'action|task|todo|to-do|owner|follow').hasMatch(t)) {
-    final open = actionItems.where((a) => !a.done).toList();
+    final open = m.actions.where((a) => !a.done).toList();
+    if (m.actions.isEmpty) return 'No action items were recorded in ${m.title}.';
     if (open.isEmpty) return 'All action items from ${m.title} are done.';
     return 'Open action items from ${m.title}:\n${list([for (final a in open) '${a.title} (${a.owner}, ${a.due})'])}';
   }

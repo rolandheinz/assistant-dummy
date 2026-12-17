@@ -32,12 +32,18 @@
      Tabs:     role="tab" data-panel="panel-id"  +  <div class="tab-panel" id="panel-id">
      Menu:     <div class="menu-wrap"><button data-menu>…</button><div class="menu" hidden>…</div></div>
      Meetings: a calendar item with data-meeting="m1" shows <article class="recap" data-meeting="m1">
+     Live:     Capture meeting starts a live transcript, see "Live meeting" in the script (CONVERSATION).
      Checkbox, switch, radio, segmented, chips: work automatically.
 
   5. THEME
-     Appearance = System (default) / Light / Dark in Settings › Appearance.
-     The profile menu shows only Light / Dark (System highlights the one
-     it currently resolves to). Colours are the CSS variables below.
+     Appearance = Dark (default) / Light, in Settings › Appearance and the
+     profile menu. Colours are the CSS variables below; the accent follows
+     K's colours (Your K › Appearance).
+
+  6. K'S ORB
+     <span class="k-ava" data-k></span>              still avatar
+     <span class="k-box" style="--s:120px" data-k="live" data-mode="idle"></span>
+     data-mode: idle, listening, thinking, speaking. Both follow the user's K.
   =====================================================================
 -->
 <style>
@@ -201,7 +207,6 @@ td:last-child,th:last-child{padding-right:0}
 .initials{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg-sunken);border:1px solid var(--border-subtle);font:600 12px/1 var(--font);flex:none}
 .initials.sm{width:24px;height:24px;font-size:10px}
 .initials.lg{width:56px;height:56px;font-size:18px}
-.initials.k{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .stack{display:flex}
 .stack .initials{border:2px solid var(--bg-raised);margin-left:-8px}
 .stack .initials:first-child{margin-left:0}
@@ -374,6 +379,29 @@ dialog::backdrop{background:var(--scrim)}
 .ev .sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
 .ev.past .t,.ev.past time{color:var(--text-muted)}
 .ev.live{background:var(--bg-sunken)}
+/* Live meeting: transcript while people speak, then the progress of the recap */
+.live-box{border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;position:relative}
+.live-lines{height:clamp(260px,calc(100vh - 420px),560px);overflow-y:auto;padding:4px;overscroll-behavior:auto}
+.live-lines .line{padding:10px 12px}
+.live-lines .line.speaking{background:var(--bg-sunken)}
+.live-wait{display:grid;place-items:center;height:100%;color:var(--text-muted);font-size:13px}
+.live-who{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--border-subtle);font-size:13px;color:var(--text-muted)}
+.live-jump{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);box-shadow:var(--shadow-float,0 8px 24px rgba(0,0,0,.25))}
+.prep-head{display:flex;align-items:center;gap:12px;font-weight:500}
+.prep-head b{flex:1;font-weight:500}
+.prep .progress{margin:12px 0}
+.prep .progress i{transition:width .2s linear}
+.prep ol{list-style:none;margin:0;padding:0}
+.prep li{display:flex;align-items:center;gap:12px;padding:5px 0;color:var(--text-muted)}
+.prep li .icon,.prep li::before{width:18px;height:18px}
+.prep li:not(.done):not(.doing)::before{content:"";box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%}
+.prep li.done,.prep li.doing{color:var(--text-primary)}
+.prep li.doing{font-weight:500}
+.ev.live .open{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box}
+.ev.live .open:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.ev.live .said{margin:6px 0 0;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev.live .progress{margin:8px 0 6px;background:var(--border-subtle)}
+@media (prefers-reduced-motion:reduce){.prep .progress i{transition:none}}
 .now{display:flex;align-items:center;gap:8px;font:600 11px/16px var(--font);margin:2px 0}
 .now::after{content:"";flex:1;height:1px;background:var(--text-primary)}
 
@@ -425,60 +453,78 @@ dialog::backdrop{background:var(--scrim)}
 .auth-card{width:100%;max-width:400px;display:grid;gap:20px;position:relative}
 /* Sign-in orb: K greets, listens while you type, thinks while signing in.
    CSS stand-in for the app's KOrb (Aurora in Amber and rose, the default). */
-.auth{--oa:#ffb86b;--ob:#ff7ab6}
+.auth{--oa:var(--ka);--ob:var(--kb)}
 .auth::before{content:"";position:absolute;inset:-20% -20% auto;height:90%;pointer-events:none;
   background:radial-gradient(closest-side at 50% 45%,color-mix(in srgb,var(--oa) 18%,transparent),color-mix(in srgb,var(--ob) 7%,transparent) 55%,transparent)}
 .auth-head{display:grid;justify-items:center;gap:6px;text-align:center}
-.k-orb{--s:176px;width:var(--s);height:var(--s);border-radius:50%;position:relative;margin-bottom:14px;
-  background:radial-gradient(circle at 50% 42%,#131a23,#090d12 72%);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--oa) 30%,transparent),0 0 60px 6px color-mix(in srgb,var(--ob) 28%,transparent);
-  animation:k-breathe 4.8s ease-in-out infinite;overflow:hidden;isolation:isolate}
-.k-orb i{position:absolute;border-radius:50%;filter:blur(18px);mix-blend-mode:screen;opacity:.85}
-.k-orb i:nth-child(1){width:62%;height:62%;left:12%;top:20%;background:var(--ob);animation:k-drift-a 7s ease-in-out infinite}
-.k-orb i:nth-child(2){width:56%;height:56%;left:34%;top:28%;background:var(--oa);animation:k-drift-b 8.5s ease-in-out infinite}
-.k-orb i:nth-child(3){width:34%;height:34%;left:33%;top:30%;background:#fff;opacity:.32;filter:blur(18px);animation:k-core 4.8s ease-in-out infinite}
-.k-orb b{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--ob) 35%,transparent),transparent 40%);filter:blur(10px);animation:k-spin 9s linear infinite;mix-blend-mode:screen}
-.k-orb.speaking{animation-duration:1.1s}
-.k-orb.speaking i:nth-child(3){animation-duration:.9s}
-.k-orb.listening i:nth-child(1),.k-orb.listening i:nth-child(2){animation-duration:3.2s}
-.k-orb.listening b{animation-direction:reverse;animation-duration:5s}
-.k-orb.thinking b{animation-duration:1.4s;opacity:1}
-.k-orb.thinking i:nth-child(1),.k-orb.thinking i:nth-child(2){animation-duration:1.8s}
-@keyframes k-breathe{50%{transform:scale(1.035)}}
-@keyframes k-drift-a{50%{transform:translate(18%,10%) scale(1.12)}}
-@keyframes k-drift-b{50%{transform:translate(-20%,-8%) scale(.9)}}
-@keyframes k-core{50%{transform:scale(1.25);opacity:.5}}
-@keyframes k-spin{to{transform:rotate(360deg)}}
-@media (max-width:759px){.k-orb{--s:132px}}
-@media (prefers-reduced-motion:reduce){.k-orb,.k-orb *{animation-duration:20s!important}}
+/* K's orb. .k-box: the orb's full size (--s, glow included). .k-ava: an avatar,
+   --s is the sphere and the glow spills over. */
+.orb svg{display:block;width:100%;height:100%;overflow:visible}
+.k-box{display:block;width:var(--s);height:var(--s);flex:none}
+.k-ava{display:block;position:relative;width:var(--s,32px);height:var(--s,32px);flex:none}
+.k-ava svg{position:absolute;left:-16.67%;top:-16.67%;width:133.33%;height:133.33%}
+#li-orb{--s:176px}
+@media (max-width:759px){#li-orb{--s:132px}}
+
+.k-st[aria-pressed="true"]{background:var(--bg-sunken);font-weight:600}
+/* ---------- Your K: preview, styles, colours, orbs to unlock ---------- */
+#cu-appearance{display:grid;gap:16px}
+.k-preview{display:flex;align-items:center;gap:32px}
+.k-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.k-tile{display:grid;gap:4px;align-content:start;text-align:left;padding:13px;border:1px solid var(--border-subtle);border-radius:var(--r-lg);background:var(--bg-raised);cursor:pointer}
+.k-tile:hover{background:var(--bg-sunken)}
+.k-tile[aria-pressed="true"]{border:2px solid var(--text-primary);padding:12px}
+.k-tile .k-box,.k-tile .k-locked{justify-self:center}
+.k-tile b{display:flex;justify-content:space-between;font-weight:600;margin-top:4px}.k-tile b .icon{width:16px;height:16px}
+.k-tile small{font:400 13px/18px var(--font);color:var(--text-muted)}
+.k-locked{position:relative;display:block;width:var(--s);height:var(--s);flex:none}
+.k-locked .orb{filter:grayscale(1)}
+.k-locked > i{position:absolute;right:8%;bottom:8%;width:34%;height:34%;display:grid;place-items:center;border-radius:50%;background:var(--bg-raised);border:1px solid var(--border-subtle)}
+.k-locked > i .icon{width:50%;height:50%}
+.k-sws{display:flex;flex-wrap:wrap;gap:12px}
+.k-sw{width:48px;height:48px;padding:3px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer}
+.k-sw[aria-checked="true"]{border-color:var(--text-primary)}
+.k-sw i{display:block;height:100%;border-radius:50%;border:1px solid var(--border-subtle);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+.k-ch{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.k-ch:first-child{border-top:0}
+.k-ch > div{flex:1;display:grid;gap:4px}
+@media (max-width:640px){#cu-appearance .setting:has(.seg),#cu-voice .setting:has(.seg){flex-wrap:wrap}.setting .seg{flex:none}.k-preview{flex-direction:column;align-items:stretch;gap:16px}.k-preview .k-box{align-self:center}.k-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.k-scroll{overflow-x:auto}}
+
+/* ---------- Talk to K (full screen) ---------- */
+dialog.talk{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;background:var(--bg-page)}
+.talk-in{height:100%;display:flex;flex-direction:column}
+.talk-top{display:flex;align-items:center;gap:4px;padding:12px 12px 0 16px}.talk-top h2{flex:1}
+.talk-mid{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:max(16px,calc(50vh - 360px)) 16px 16px}
+.talk-orb{border:0;background:none;padding:0;border-radius:50%;cursor:pointer}
+.talk-orb .k-box{--s:min(320px,36vh,72vw)}
+.talk-say{width:100%;max-width:560px;min-height:120px;margin-top:20px;display:grid;gap:8px;align-content:end}
+.talk-say p{margin:0}
+#tk-you{font-size:16px;line-height:24px;color:var(--text-muted)}
+#tk-k{font:500 22px/30px var(--font);letter-spacing:-.01em;white-space:pre-line}
+.talk-say .msg-act{padding:0}
+.talk-foot{width:100%;max-width:592px;margin:0 auto;padding:0 16px 16px;display:grid;gap:12px}
+.talk-foot .suggest{padding:0}
 
 /* ---------- Tour (after the first sign-in, and from Help) ----------
    .tour-spot dims the page with its shadow and leaves the target clear. */
-.tour{position:fixed;inset:0;z-index:100;--oa:var(--ka,#ffb86b);--ob:var(--kb,#ff7ab6)}
+.tour{position:fixed;inset:0;z-index:100}
 .tour.centred{background:rgba(0,0,0,.62)}
 .tour-spot{position:absolute;border-radius:var(--r-lg);box-shadow:0 0 0 2px var(--primary),0 0 0 9999px rgba(0,0,0,.62);transition:left .26s cubic-bezier(.2,0,0,1),top .26s cubic-bezier(.2,0,0,1),width .26s cubic-bezier(.2,0,0,1),height .26s cubic-bezier(.2,0,0,1)}
 .tour-card{position:absolute;width:min(360px,calc(100vw - 32px));background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--r-xl);box-shadow:var(--shadow-float);padding:20px;display:flex;flex-direction:column;gap:12px}
 .tour-card p{margin:0;color:var(--text-muted)}
 .tour-head{display:flex;align-items:center;gap:12px}
-.tour .k-orb{flex:none;margin:0}
-.tour-head .k-orb{--s:36px}
-.tour-head .k-orb i,.tour-head .k-orb b{filter:blur(5px)}
-.tour-head .k-orb{box-shadow:0 0 12px 1px color-mix(in srgb,var(--ob) 28%,transparent)}
+.tour-head .k-ava{--s:36px}
 .tour-scroll{overflow-y:auto;display:grid;gap:12px;padding:8px;margin:-8px}
 .tour-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tour-foot [data-tour="skip"]{margin-right:auto}
 .tour.centred .tour-card{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:32px;gap:16px;align-items:center;text-align:center;left:50%;top:50%;transform:translate(-50%,-50%)}
 .tour.centred .tour-head,.tour.centred .tour-scroll{display:grid;justify-items:center;gap:16px}
-.tour.centred .tour-head .k-orb{--s:132px;box-shadow:0 0 60px 6px color-mix(in srgb,var(--ob) 28%,transparent)}
-.tour.centred .tour-head .k-orb i,.tour.centred .tour-head .k-orb b{filter:blur(16px)}
+.tour.centred .tour-head .k-ava{--s:120px;margin:16px}
 .tour.centred .tour-scroll{gap:8px;overflow:visible}
 .tour.centred .tour-card{overflow-y:auto}
 .tour.centred .tour-foot{justify-content:center;margin-top:8px}
 .tour.centred .tour-foot [data-tour="skip"]{margin:0}
 .tour-colours{display:flex;flex-wrap:wrap;gap:4px}
-.tour-colours button{width:48px;height:48px;padding:3px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer}
-.tour-colours button[aria-checked="true"]{border-color:var(--text-primary)}
-.tour-colours i{display:block;height:100%;border-radius:50%;border:1px solid var(--border-subtle);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
 
 /* ---------- Tooltip for collapsed sidebar ---------- */
 .tip{position:fixed;z-index:90;background:var(--primary);color:var(--on-primary);font:500 13px/18px var(--font);padding:6px 10px;border-radius:var(--r-sm);pointer-events:none;white-space:nowrap}
@@ -549,6 +595,11 @@ dialog::backdrop{background:var(--scrim)}
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v3M7 6v11M11 3v18M15 8v7M19 5v13"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
@@ -634,7 +685,7 @@ dialog::backdrop{background:var(--scrim)}
   <div class="auth">
     <div class="auth-card">
       <div class="auth-head">
-        <div class="k-orb speaking" id="li-orb" role="img" aria-label="K"><i></i><i></i><i></i><b></b></div>
+        <div class="k-box" id="li-orb" data-k="live" data-mode="speaking" role="img" aria-label="K, speaking"></div>
         <div class="wordmark" style="font-size:28px;line-height:34px;letter-spacing:-.03em">Digital Assistant</div>
         <p class="t-caption" style="font-size:14px;margin:0">Hi, I’m K. I take notes in your meetings.</p>
       </div>
@@ -656,14 +707,14 @@ dialog::backdrop{background:var(--scrim)}
   <div class="with-panel">
     <div class="chat">
       <header class="chat-head">
-        <div style="display:flex;align-items:center;gap:12px"><span class="initials k">K</span><div><h1 class="t-heading">Chat</h1><p class="t-caption">Knows your meetings and action items</p></div></div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="k-ava" id="chat-orb" style="--s:40px" data-k="live" data-fps="30" role="img" aria-label="K"></span><div><h1 class="t-heading">Chat</h1><p class="t-caption">Knows your meetings and action items</p></div></div>
         <div class="actions">
           <button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Calendar</button>
         </div>
       </header>
 
       <div class="chat-log" id="chat-log" aria-live="polite">
-        <div class="msg-k"><span class="initials k">K</span><div class="bubble">Good afternoon, Mara. You have 3 meetings left today. 2 action items need you, and the pricing deck is due at 17:00.</div></div>
+        <div class="msg-k"><span class="k-ava" data-k role="img" aria-label="K"></span><div class="bubble">Good afternoon, Mara. You have 3 meetings left today. 2 action items need you, and the pricing deck is due at 17:00.</div></div>
         <div class="suggest" id="suggest">
           <button class="chip fchip" data-ask="What's on today?">What's on today?</button>
           <button class="chip fchip" data-ask="What do I still need to do?">What do I still need to do?</button>
@@ -676,6 +727,7 @@ dialog::backdrop{background:var(--scrim)}
         <form class="composer" id="composer">
           <label class="sr" for="chat-input">Message K</label>
           <textarea id="chat-input" rows="1" placeholder="Message K…"></textarea>
+          <button class="btn btn-icon btn-quiet" type="button" data-open="dlg-talk" aria-label="Talk to K" title="Talk to K"><svg class="icon"><use href="#i-wave"/></svg></button>
           <button class="btn btn-primary btn-icon" type="submit" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button>
         </form>
         <p class="t-caption" style="text-align:center">K only uses your meetings and action items. Answers can be wrong, so check important details.</p>
@@ -687,11 +739,7 @@ dialog::backdrop{background:var(--scrim)}
       <button class="btn btn-icon btn-quiet btn-sm panel-close" data-panel-close aria-label="Close calendar"><svg class="icon"><use href="#i-x"/></svg></button>
       <div class="clock"><time id="clock-time">13:30</time><p class="t-caption" id="clock-date" style="font-size:14px">Monday, 7 December 2026</p></div>
 
-      <div class="ev live" id="live-meeting" hidden>
-        <time>Now</time>
-        <div><div class="t" id="live-title">Captured meeting</div><div class="sub"><span class="chip"><i class="live"></i>Recording</span></div>
-          <button class="btn btn-sm" style="margin-top:8px" id="stop-capture"><svg class="icon"><use href="#i-stop"/></svg>Stop capturing</button></div>
-      </div>
+      <div id="live-list"><!-- captured meetings while live or being prepared, see "Live meeting" in the script --></div>
 
       <p class="day">Today</p>
       <div id="today-list">
@@ -716,7 +764,7 @@ dialog::backdrop{background:var(--scrim)}
   <div class="with-panel">
     <div class="page wide" style="width:100%">
       <header class="head">
-        <div><h1 class="t-title">Meetings</h1><p class="t-caption" style="margin-top:4px">Recaps and transcripts of your past meetings</p></div>
+        <div><h1 class="t-title">Meetings</h1><p class="t-caption" style="margin-top:4px">Live transcripts, recaps and past meetings</p></div>
         <div class="actions"><button class="btn panel-toggle" data-panel-toggle><svg class="icon"><use href="#i-cal"/></svg>Past meetings</button></div>
       </header>
 
@@ -763,9 +811,9 @@ dialog::backdrop{background:var(--scrim)}
       <article class="recap" data-meeting="m2" hidden>
         <div class="card" style="display:grid;gap:16px">
           <div><div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">1:1 with Jonas</h2><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div><p class="t-caption" style="margin-top:4px">Today, 11:00–11:30 · In person · 2 people</p></div>
+          <div id="m2-prep"></div>
+          <div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><b>You can leave this page</b><p>You’ll get a message when the recap is ready, usually within 5 minutes after the meeting ends.</p></div></div>
           <div class="details"><div><p class="t-label" style="margin-bottom:8px">Participants (2)</p><div class="people" role="list"><span class="person" role="listitem" aria-label="Mara Köhler, Organiser"><span class="initials sm" aria-hidden="true">MK</span><span class="name" aria-hidden="true">Mara Köhler</span><span class="role" aria-hidden="true">Organiser</span></span><span class="person" role="listitem" aria-label="Jonas Weber, Design"><span class="initials sm" aria-hidden="true">JW</span><span class="name" aria-hidden="true">Jonas Weber</span><span class="role" aria-hidden="true">Design</span></span></div></div><div><p class="t-label" style="margin-bottom:8px">Tags</p><div class="tags" data-tags="m2"></div><div class="tag-sugg" data-tag-sugg="m2" hidden></div></div></div>
-          <div><div class="meta" style="justify-content:space-between"><span class="t-caption">Writing the transcript and summary</span><span class="t-caption">About 3 min left</span></div><div class="progress" style="margin-top:6px"><i style="width:65%"></i></div></div>
-          <div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><b>You'll get a message when the recap is ready</b><p>Usually within 5 minutes after the meeting ends.</p></div></div>
         </div>
       </article>
 
@@ -793,7 +841,7 @@ dialog::backdrop{background:var(--scrim)}
       <div class="askk" id="askk">
         <section class="askk-win" id="askk-win" role="dialog" aria-label="Chat about this meeting" hidden>
           <header class="askk-head">
-            <span class="initials k">K</span>
+            <span class="k-ava" data-k role="img" aria-label="K"></span>
             <div class="txt"><b>Ask K</b><p class="t-caption" id="askk-about"></p></div>
             <button class="btn btn-icon btn-quiet" id="askk-close" aria-label="Close chat" data-tip="Close chat"><svg class="icon"><use href="#i-x"/></svg></button>
           </header>
@@ -810,7 +858,8 @@ dialog::backdrop{background:var(--scrim)}
       <h2 class="t-heading">Past meetings</h2>
       <p class="t-caption">Transcription status of the last 7 days</p>
       <div class="chips" style="margin:10px 0 4px"><button class="chip fchip active" aria-pressed="true" data-filter="all">All</button><button class="chip fchip" aria-pressed="false" data-filter="issue">Needs attention</button></div>
-      <p class="day">Today</p>
+      <p class="day" id="cap-now" hidden>Now</p>
+      <p class="day" id="cap-today">Today</p>
       <button class="ev" data-meeting="m1" aria-current="true"><time>09:30</time><div><div class="t">Weekly sync</div><div class="sub"><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><span class="chip warning"><svg class="icon"><use href="#i-video"/></svg>Google Meet</span></div></div></button>
       <button class="ev" data-meeting="m2" data-issue><time>11:00</time><div><div class="t">1:1 with Jonas</div><div class="sub"><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><span class="chip danger"><svg class="icon"><use href="#i-lock"/></svg>Secret</span></div></div></button>
       <p class="day">Fri 4 Dec</p>
@@ -831,10 +880,43 @@ dialog::backdrop{background:var(--scrim)}
      ====================================================== -->
 <section class="screen" id="customization" data-title="Your K">
   <div class="page">
-    <header class="head"><div><h1 class="t-title">Your K</h1><p class="t-caption" style="margin-top:4px">How K works for you</p></div></header>
-    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="cu-assistant">Assistant</button><button role="tab" aria-selected="false" data-panel="cu-recaps">Recaps</button><button role="tab" aria-selected="false" data-panel="cu-vocab">Vocabulary</button></div>
+    <header class="head"><div><h1 class="t-title">Your K</h1><p class="t-caption" style="margin-top:4px">How K looks, sounds and works for you</p></div></header>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="cu-appearance">Appearance</button><button role="tab" aria-selected="false" data-panel="cu-voice">Voice</button><button role="tab" aria-selected="false" data-panel="cu-assistant">Assistant</button><button role="tab" aria-selected="false" data-panel="cu-recaps">Recaps</button><button role="tab" aria-selected="false" data-panel="cu-vocab">Vocabulary</button></div>
 
-    <div class="tab-panel" id="cu-assistant">
+    <div class="tab-panel" id="cu-appearance">
+      <section class="card k-preview">
+        <span class="k-box" id="k-preview-orb" style="--s:180px" data-k="live"></span>
+        <div style="flex:1"><p class="t-label">Your K</p><h2 class="t-title" id="k-name" style="margin-top:4px"></h2><p style="margin:0;color:var(--text-muted)" id="k-desc"></p>
+          <p class="strong" style="margin:16px 0 8px">Preview a state</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn btn-sm k-st" data-preview="auto">Auto</button><button class="btn btn-sm k-st" data-preview="idle">Idle</button><button class="btn btn-sm k-st" data-preview="listening">Listening</button><button class="btn btn-sm k-st" data-preview="thinking">Thinking</button><button class="btn btn-sm k-st" data-preview="speaking">Speaking</button></div>
+          <p class="t-caption" style="margin-top:8px" id="k-state" aria-live="polite"></p></div>
+      </section>
+      <section class="card" style="display:grid;gap:16px">
+        <div><h2 class="t-heading">Style</h2><p class="t-caption">Pick a shape, then a style. Only the look changes: listening, thinking and speaking mean the same in every style.</p></div>
+        <div class="k-scroll"><div class="seg" role="group" aria-label="Shape"><button data-fam="Aurora" aria-pressed="false">Aurora</button><button data-fam="Liquid" aria-pressed="false">Liquid</button><button data-fam="Spectrum" aria-pressed="false">Spectrum</button><button data-fam="Explorations" aria-pressed="false">Explorations</button></div></div>
+        <div class="k-tiles" id="k-tiles"></div>
+      </section>
+      <section class="card">
+        <div style="display:grid;gap:16px;margin-bottom:16px"><div><h2 class="t-heading">Colours</h2><p class="t-caption" id="k-pal-cap"></p></div><div class="k-sws" id="k-swatches" role="radiogroup" aria-label="K's colours"></div></div>
+        <div class="setting"><div><div class="strong">Motion</div><p class="t-caption">How lively the orb moves.</p></div><div class="seg" role="group" aria-label="Motion"><button data-energy="0.25" aria-pressed="false">Calm</button><button data-energy="0.55" aria-pressed="false">Balanced</button><button data-energy="0.85" aria-pressed="false">Lively</button></div></div>
+        <div class="setting"><div><div class="strong">Use K’s colour in the app</div><p class="t-caption">Buttons, switches, selections and the focus ring take K’s colour, in a shade that stays easy to read. Off: black and white.</p></div><button class="switch" role="switch" id="k-accent" aria-label="Use K’s colour in the app"></button></div>
+        <div class="setting"><div><div class="strong">Reduce motion</div><p class="t-caption">Slower, softer movement. Your device’s reduce-motion setting does this too.</p></div><button class="switch" role="switch" id="k-calm" aria-label="Reduce motion"></button></div>
+      </section>
+      <section class="card"><h2 class="t-heading">Orbs to unlock</h2><p class="t-caption">Three styles unlock when your meetings get better. All other styles are yours from the start.</p><div id="k-challenges" style="margin-top:8px"></div></section>
+    </div>
+
+    <div class="tab-panel" id="cu-voice" hidden>
+      <section class="card">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px"><span class="k-box" id="k-voice-orb" style="--s:72px" data-k="live" data-fps="30"></span><div style="flex:1 1 180px"><h2 class="t-heading">Hear K</h2><p class="t-caption" id="k-hear">Play a sample to hear your settings.</p></div><button class="btn" id="k-play"><svg class="icon"><use href="#i-play"/></svg>Play sample</button></div>
+        <div class="setting"><div><div class="strong">Read replies aloud</div><p class="t-caption">In Talk to K, K says its answers out loud. Off: text only.</p></div><button class="switch" role="switch" id="k-read" aria-label="Read replies aloud"></button></div>
+        <div class="setting"><div><div class="strong">Speed</div></div><div class="seg" role="group" aria-label="Speed"><button data-speed="0.85" aria-pressed="false">Slower</button><button data-speed="1" aria-pressed="false">Normal</button><button data-speed="1.2" aria-pressed="false">Faster</button></div></div>
+        <div class="setting"><div><div class="strong">Pitch</div></div><div class="seg" role="group" aria-label="Pitch"><button data-pitch="0.85" aria-pressed="false">Lower</button><button data-pitch="1" aria-pressed="false">Natural</button><button data-pitch="1.2" aria-pressed="false">Higher</button></div></div>
+        <div class="setting"><div><div class="strong">Language</div><p class="t-caption">K listens and speaks in this language.</p></div><div class="field" style="min-width:180px"><label class="sr" for="k-lang">Language</label><select id="k-lang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="de-DE">German</option></select></div></div>
+        <p class="t-caption" style="margin-top:12px">K uses your device’s voices, so it sounds a little different on each device. Talking to K needs microphone access; in browsers it works in Chrome, Edge and Safari.</p>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="cu-assistant" hidden>
       <section class="card">
         <div class="setting"><div><div class="strong">Tone</div><p class="t-caption">How K writes in chat and recaps.</p></div><div class="seg" role="group" aria-label="Tone"><button aria-pressed="false">Formal</button><button aria-pressed="true">Neutral</button><button aria-pressed="false">Friendly</button></div></div>
         <div class="setting"><div><div class="strong">Summary length</div></div><div class="seg" role="group" aria-label="Summary length"><button aria-pressed="true">Short</button><button aria-pressed="false">Detailed</button></div></div>
@@ -1023,7 +1105,7 @@ dialog::backdrop{background:var(--scrim)}
       <div class="seg" role="radiogroup" aria-label="Show" id="ts-filter"><button role="radio" aria-checked="true" data-ts="all">All</button><button role="radio" aria-checked="false" data-ts="issues">Needs attention</button></div>
     </header>
     <div class="ts-stats">
-      <section class="card"><span class="t-label">Transcribed</span><div class="stat">4</div><p class="t-caption">Transcript and recap ready</p></section>
+      <section class="card"><span class="t-label">Transcribed</span><div class="stat" id="ts-n-ok">4</div><p class="t-caption">Transcript and recap ready</p></section>
       <section class="card"><span class="t-label">Processing</span><div class="stat" id="ts-n-processing">1</div><p class="t-caption">Recap in about 5 minutes</p></section>
       <section class="card"><span class="t-label">Failed</span><div class="stat" id="ts-n-failed">1</div><p class="t-caption">Can be tried again</p></section>
       <section class="card"><span class="t-label">Not recorded</span><div class="stat">1</div><p class="t-caption">K wasn’t in the meeting</p></section>
@@ -1090,6 +1172,21 @@ dialog::backdrop{background:var(--scrim)}
      DIALOGS — open with data-open="id", close with data-close
      ====================================================== -->
 
+<!-- Talk to K (full screen) -->
+<dialog class="talk" id="dlg-talk" aria-labelledby="tk-h"><div class="talk-in">
+  <div class="talk-top"><h2 class="t-heading" id="tk-h">Talk to K</h2><button class="btn btn-icon btn-quiet" id="tk-sound"></button><button class="btn btn-icon btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="talk-mid">
+    <button class="talk-orb" id="tk-orb-btn"><span class="k-box" id="tk-orb" data-k="live"></span></button>
+    <p class="strong" id="tk-status" aria-hidden="true" style="margin:12px 0 0;color:var(--text-muted)"></p><p class="sr" id="tk-live" aria-live="polite"></p>
+    <div class="talk-say"><p id="tk-you"></p><p id="tk-k" aria-hidden="true"></p><div class="msg-act" id="tk-act"></div></div>
+  </div>
+  <div class="talk-foot">
+    <div class="suggest" id="tk-ask"></div>
+    <form class="composer" id="tk-form"><label class="sr" for="tk-in">Message K</label><textarea id="tk-in" rows="1" placeholder="Or type to K…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}"></textarea><button class="btn btn-icon btn-quiet" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button><button type="button" class="btn btn-primary btn-icon" id="tk-mic"></button></form>
+    <p class="t-caption" style="text-align:center">K is an AI assistant. Answers can be wrong, so check important details. The click dummy only simulates listening.</p>
+  </div>
+</div></dialog>
+
 <!-- Capture meeting -->
 <dialog id="dlg-capture" aria-labelledby="cap-h"><form class="dialog" id="capture-form" novalidate>
   <div class="dialog-head"><div><h2 class="t-heading" id="cap-h">Capture a meeting</h2><p class="t-caption" style="margin-top:2px">K joins, records and writes the recap.</p></div><button type="button" class="btn btn-icon btn-sm btn-quiet" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
@@ -1130,7 +1227,7 @@ dialog::backdrop{background:var(--scrim)}
     <ol class="steps">
       <li><b>Send K or capture a meeting.</b> K joins the video call as a participant called “K (notetaker)”. In-person meetings are recorded on your device.</li>
       <li><b>K announces the recording.</b> A short notice appears in the meeting chat so everyone knows.</li>
-      <li><b>K transcribes as people speak.</b> Each line gets the speaker's name and a timestamp. Your company vocabulary helps with acronyms.</li>
+      <li><b>K transcribes as people speak.</b> Open the meeting to read along live. Each line gets the speaker's name and a timestamp, and your company vocabulary helps with acronyms.</li>
       <li><b>The recap arrives about 5 minutes later.</b> Summary, decisions and action items, sent to everyone who attended (you can change this in Your K).</li>
       <li><b>K follows up on action items</b> the day before and on the due date, until they're done.</li>
     </ol>
@@ -1139,7 +1236,7 @@ dialog::backdrop{background:var(--scrim)}
   <div class="tab-panel" id="hp-status" hidden>
     <div class="legend-list">
       <div><span class="chip active">K joins</span><p>K is scheduled to join this meeting.</p></div>
-      <div><span class="chip"><i class="live"></i>Recording</span><p>K is in the meeting now and recording.</p></div>
+      <div><span class="chip"><i class="live"></i>Recording</span><p>K is in the meeting now. Open it to read along live.</p></div>
       <div><span class="chip filled"><svg class="icon"><use href="#i-clock"/></svg>Processing</span><p>The meeting has ended. K is writing the transcript and recap.</p></div>
       <div><span class="chip muted"><svg class="icon"><use href="#i-check"/></svg>Transcribed</span><p>The transcript and recap are ready.</p></div>
       <div><span class="chip error"><svg class="icon"><use href="#i-alert"/></svg>Failed</span><p>Something went wrong, e.g. an expired link. Open the meeting to see why and what to do.</p></div>
@@ -1151,7 +1248,7 @@ dialog::backdrop{background:var(--scrim)}
     <div class="legend-list">
       <div><span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-rec"/></svg>Capture meeting</span><p>In the sidebar, on every screen. Start recording a meeting now: Google Meet, any other video meeting, or one with a password.</p></div>
       <div><span class="btn btn-sm" aria-hidden="true">Send K</span><p>K joins this meeting from your calendar when it starts.</p></div>
-      <div><span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-stop"/></svg>Stop capturing</span><p>K leaves the meeting and starts writing the recap.</p></div>
+      <div><span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-stop"/></svg>Stop capturing</span><p>K leaves the meeting and prepares the recap. A progress bar shows how far it is. Stopped by mistake? Press Resume.</p></div>
       <div><span class="check" aria-hidden="true" style="background:var(--primary);border-color:var(--primary)"><svg class="icon" style="opacity:1"><use href="#i-check"/></svg></span><p>Mark one of your action items as done. K stops reminding you.</p></div>
       <div><span class="btn btn-icon btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-panel"/></svg></span><p>Collapse or expand the sidebar.</p></div>
       <div><span class="btn btn-icon btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-more"/></svg></span><p>More actions, e.g. copy the recap link, export the transcript, delete a recording.</p></div>
@@ -1246,7 +1343,7 @@ dialog::backdrop{background:var(--scrim)}
   <div class="tour-spot" id="tour-spot"></div>
   <div class="tour-card" id="tour-card">
     <div class="tour-scroll">
-      <div class="tour-head"><div class="k-orb speaking" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h2 class="t-heading" id="tour-h"></h2></div>
+      <div class="tour-head"><span class="k-ava" data-k="live" data-mode="speaking" aria-hidden="true"></span><h2 class="t-heading" id="tour-h"></h2></div>
       <p id="tour-p" aria-live="polite"></p>
       <div class="tour-colours" id="tour-colours" role="radiogroup" aria-label="K's colours"></div>
     </div>
@@ -1255,8 +1352,506 @@ dialog::backdrop{background:var(--scrim)}
   </div>
 </div>
 
+<!-- K'S ORB, part 1: the drawing engine, copied unchanged from k-orb-prototype.html -->
+<script>/* Digital assistant orb engine: pure functions, no DOM. */
+(function (root) {
+  'use strict';
+  const f = n => Math.round(n * 10) / 10;
+  const nz = (a, t) => 0.5 * Math.sin(a + t * 1.3) + 0.3 * Math.sin(2 * a - t * 0.9 + 1.7) + 0.2 * Math.sin(3 * a + t * 2.1 + 4);
+  const rnd = (i, j) => Math.abs(Math.sin((i + 1) * 12.9898 + j * 78.233) * 43758.5453) % 1;
+  const A = 'var(--a)', B = 'var(--b)', W = '#FFFFFF';
+  const PI2 = Math.PI * 2;
+
+  function smooth(p, closed) {
+    const n = p.length;
+    const P = i => closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+    let d = 'M' + f(p[0][0]) + ' ' + f(p[0][1]);
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const a = P(i - 1), b = P(i), c = P(i + 1), e = P(i + 2);
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ' ' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ' ' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ' ' + f(c[1]);
+    }
+    return closed ? d + 'Z' : d;
+  }
+  function blob(s, base, amp, n, j, rk) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * PI2 + s.rot * rk;
+      const r = base + amp * nz(a + j, s.ph * 1.6 + j * 1.3);
+      pts.push([r * Math.cos(a), r * Math.sin(a)]);
+    }
+    return smooth(pts, true);
+  }
+  const C = (cx, cy, r, st) => '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(Math.max(0, r)) + '" style="' + st + '"></circle>';
+  const P = (d, st) => '<path d="' + d + '" style="' + st + '"></path>';
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" style="' + st + '"></line>';
+  const E = (rx, ry, deg, st) => '<ellipse cx="0" cy="0" rx="' + f(Math.max(0.5, rx)) + '" ry="' + f(Math.max(0.5, ry)) + '" transform="rotate(' + f(deg) + ')" style="' + st + '"></ellipse>';
+
+  const R = {};
+
+  /* ---- Aurora family ---- */
+  R.aurora = s => {
+    const q0 = 18 + 55 * s.lv, sc = 0.85 + 0.35 * s.lv;
+    const Q = [[1, 1.3, 0, A, 78, 0.9], [1.2, 0.9, 2.1, B, 74, 0.85], [0.8, 1.1, 4.2, W, 46, 0.35]];
+    return { bf: 'b28', blur: Q.map(q => C(q0 * Math.sin(s.ph * q[0] + q[2] + s.rot * 2), q0 * Math.cos(s.ph * q[1] + q[2] * 1.3 + s.rot * 2), q[4] * sc, 'fill:' + q[3] + ';fill-opacity:' + q[5] + ';mix-blend-mode:screen')).join('') };
+  };
+  R.mist = s => {
+    const q0 = 22 + 48 * s.lv, sc = 0.9 + 0.3 * s.lv, pp = s.ph * 0.6;
+    const Q = [[0.6, 0.8, 0, A, 96, 0.6], [0.7, 0.5, 1.3, B, 90, 0.6], [0.5, 0.7, 2.6, A, 72, 0.45], [0.8, 0.6, 3.9, B, 76, 0.45], [0.4, 0.5, 5.1, W, 64, 0.3]];
+    return { bf: 'b36', blur: Q.map(q => C(q0 * Math.sin(pp * q[0] + q[2] + s.rot * 1.2), q0 * Math.cos(pp * q[1] + q[2] * 1.3 + s.rot * 1.2), q[4] * sc, 'fill:' + q[3] + ';fill-opacity:' + q[5] + ';mix-blend-mode:screen')).join('') };
+  };
+  R.eclipse = s => {
+    let blur = '';
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * PI2 + s.rot * 1.5 + 0.4 * Math.sin(s.ph * 0.9 + i);
+      const rr = 104 + 10 * Math.sin(s.ph * 1.3 + i * 2);
+      blur += C(rr * Math.cos(a), rr * Math.sin(a), 30 + 28 * s.lv * (0.6 + 0.4 * Math.sin(s.ph * 2 + i)), 'fill:' + (i % 2 ? B : A) + ';fill-opacity:.85;mix-blend-mode:screen');
+    }
+    const dr = 78 - 16 * s.lv;
+    return { bf: 'b18', blur, main: C(0, 0, dr, 'fill:#06080B') + C(0, 0, dr, 'fill:none;stroke:' + A + ';stroke-opacity:.4;stroke-width:1') };
+  };
+  const STARS = Array.from({ length: 16 }, (_, i) => [Math.sqrt(rnd(i, 1)) * 125, rnd(i, 2) * PI2, 0.8 + rnd(i, 3) * 2.2, rnd(i, 4) * PI2, 0.9 + rnd(i, 5) * 1.2]);
+  R.nebula = s => {
+    const q0 = 28 + 62 * s.lv;
+    let blur = '', main = '';
+    for (let i = 0; i < 7; i++) {
+      const w1 = 0.6 + (i % 3) * 0.35, w2 = 0.5 + (i % 4) * 0.3, p = i * 0.9;
+      blur += C(q0 * Math.sin(s.ph * w1 + p + s.rot), q0 * Math.cos(s.ph * w2 + p * 1.7 + s.rot), 30 + (i % 3) * 9 + 10 * s.lv, 'fill:' + [A, B, W][i % 3] + ';fill-opacity:' + (i % 3 === 2 ? 0.3 : 0.75) + ';mix-blend-mode:screen');
+    }
+    const ro = s.rot * 0.5;
+    STARS.forEach(q => {
+      const a = q[1] + ro, tw = 0.5 + 0.5 * Math.sin(s.t * q[2] + q[3]);
+      main += C(q[0] * Math.cos(a), q[0] * Math.sin(a), q[4] * (0.6 + 0.4 * tw), 'fill:#fff;fill-opacity:' + (0.15 + 0.75 * tw * (0.4 + 0.6 * s.lv)).toFixed(2));
+    });
+    return { bf: 'b18', blur, main };
+  };
+
+  /* ---- Liquid family ---- */
+  R.liquid = (s, u) => {
+    const D = [0, 1, 2].map(j => blob(s, 62 - j * 16 + 28 * s.lv, (5 + 24 * s.lv) * (1 - j * 0.2), 10, j, j % 2 ? -1.5 : 1.5));
+    return {
+      gf: 'b18', glow: P(D[0], 'fill:' + A + ';opacity:.55'),
+      main: P(D[0], 'fill:url(#' + u + 'F);fill-opacity:.92') + P(D[1], 'fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1.2') + P(D[2], 'fill:none;stroke:' + B + ';stroke-opacity:.55;stroke-width:1.2')
+    };
+  };
+  R.mercury = (s, u) => {
+    const d = blob(s, 66 + 26 * s.lv, 5 + 22 * s.lv, 10, 0, 1);
+    const hx = -26 - 6 * s.lv, hy = -32 - 6 * s.lv, hl = [];
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * PI2, r = 14 + 4 * s.lv + 3 * Math.sin(a * 2 + s.ph * 2);
+      hl.push([hx + r * 1.4 * Math.cos(a), hy + r * 0.8 * Math.sin(a)]);
+    }
+    return {
+      gf: 'b18', glow: P(d, 'fill:' + A + ';opacity:.35'),
+      main: P(d, 'fill:url(#' + u + 'M)') + P(d, 'fill:none;stroke:' + A + ';stroke-opacity:.6;stroke-width:1.5'),
+      top: P(smooth(hl, true), 'fill:#fff;fill-opacity:.6')
+    };
+  };
+  R.twin = s => {
+    const q0 = 20 + 40 * s.lv;
+    let goo = '', blur = '', main = '';
+    for (let i = 0; i < 3; i++) {
+      const a = s.ph * (0.9 + i * 0.35) + i * 2.1 + s.rot;
+      const x = q0 * Math.cos(a), y = q0 * Math.sin(a * (i === 1 ? 1.3 : 1));
+      const r = 50 + 10 * s.lv - i * 7;
+      goo += C(x, y, r, 'fill:' + [A, B, W][i]);
+      blur += C(x, y, r, 'fill:' + (i === 1 ? B : A) + ';fill-opacity:.45');
+      main += C(x - r * 0.35, y - r * 0.4, r * 0.16, 'fill:#fff;fill-opacity:.45');
+    }
+    return { bf: 'b28', blur, goo, main };
+  };
+  R.jelly = (s, u) => {
+    let main = '', core = '';
+    [96, 76, 56, 36].forEach((b, j) => {
+      const d = blob(s, b * (0.85 + 0.25 * s.lv), (4 + 18 * s.lv) * (1 - j * 0.15), 10, j * 1.7, j % 2 ? -1 : 1);
+      if (j === 3) core = d;
+      main += P(d, j === 3 ? 'fill:url(#' + u + 'F)' : 'fill:' + (j % 2 ? B : A) + ';fill-opacity:' + [0.18, 0.24, 0.32][j] + ';stroke:#fff;stroke-opacity:.18;stroke-width:1');
+    });
+    return { gf: 'b18', glow: P(core, 'fill:' + A + ';opacity:.6'), main };
+  };
+
+  /* ---- Spectrum family ---- */
+  const spoke = (s, a, k) => [0.5 + 0.5 * nz(a * 2, s.ph2 * 2.2), Math.pow(Math.max(0, Math.cos(a - s.rot * 3)), k)];
+  R.spectrum = s => {
+    const N = 72, r0 = 38;
+    let main = '', glow = '';
+    for (let i = 0; i < N; i++) {
+      const a = i / N * PI2, q = spoke(s, a, 8), n = q[0], hl = q[1];
+      const len = 3 + (1 - s.th) * (8 + 72 * s.lv) * n + s.th * 52 * hl, c = Math.cos(a), sn = Math.sin(a);
+      const col = i % 2 ? B : A, op = (0.4 + 0.6 * Math.max(n * (1 - s.th), hl * s.th)).toFixed(2);
+      main += L(r0 * c, r0 * sn, (r0 + len) * c, (r0 + len) * sn, 'stroke:' + col + ';stroke-opacity:' + op + ';stroke-width:2.4;stroke-linecap:round');
+      glow += L(r0 * c, r0 * sn, (r0 + len) * c, (r0 + len) * sn, 'stroke:' + col + ';stroke-opacity:' + op + ';stroke-width:4');
+    }
+    return { bf: 'b28', blur: C(0, 0, 40 + 40 * s.lv, 'fill:' + A + ';fill-opacity:.3'), gf: 'b6', gOp: 0.6, glow, main: main + C(0, 0, 30, 'fill:none;stroke:' + A + ';stroke-opacity:.5;stroke-width:1') };
+  };
+  R.halo = (s, u) => {
+    const N = 90, rO = 140;
+    let main = '', glow = '';
+    for (let i = 0; i < N; i++) {
+      const a = i / N * PI2, q = spoke(s, a, 8), n = q[0], hl = q[1];
+      const len = 4 + (1 - s.th) * (8 + 62 * s.lv) * n + s.th * 48 * hl, c = Math.cos(a), sn = Math.sin(a);
+      const col = i % 2 ? B : A, op = (0.4 + 0.6 * Math.max(n * (1 - s.th), hl * s.th)).toFixed(2);
+      main += L(rO * c, rO * sn, (rO - len) * c, (rO - len) * sn, 'stroke:' + col + ';stroke-opacity:' + op + ';stroke-width:2;stroke-linecap:round');
+      glow += L(rO * c, rO * sn, (rO - len) * c, (rO - len) * sn, 'stroke:' + col + ';stroke-opacity:' + op + ';stroke-width:4');
+    }
+    return { bf: 'b28', blur: C(0, 0, 22 + 26 * s.lv, 'fill:' + A + ';fill-opacity:.55'), gf: 'b6', glow, main: main + C(0, 0, 7 + 8 * s.lv, 'fill:url(#' + u + 'F)') };
+  };
+  R.dots = s => {
+    const N = 32, K = 7;
+    let main = '';
+    for (let i = 0; i < N; i++) {
+      const a = i / N * PI2 + s.rot * 0.2, q = spoke(s, a, 6), n = q[0], hl = q[1];
+      const lvl = (1 - s.th) * (0.12 + 0.88 * s.lv) * n + s.th * (0.1 + 0.9 * hl);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      for (let k = 0; k < K; k++) {
+        const lit = Math.max(0, Math.min(1, lvl * K * 1.15 - k)), r = 34 + k * 14;
+        main += C(r * ca, r * sa, 1.8 + 1.4 * lit, 'fill:' + (k >= 5 ? B : A) + ';fill-opacity:' + (0.1 + 0.9 * lit).toFixed(2));
+      }
+    }
+    return { bf: 'b28', blur: C(0, 0, 30 + 40 * s.lv, 'fill:' + A + ';fill-opacity:.3'), main };
+  };
+  R.pills = s => {
+    let main = '', glow = '';
+    for (let i = 0; i < 13; i++) {
+      const x = -120 + i * 20, maxH = Math.sqrt(140 * 140 - x * x) - 14;
+      const n = 0.5 + 0.5 * nz(x * 0.035, s.ph2 * 2.4 + i * 0.2);
+      const center = 1 - Math.pow(x / 140, 2);
+      const bump = Math.exp(-Math.pow((x - 110 * Math.sin(s.rot * 2.5)) / 28, 2));
+      const lvl = (1 - s.th) * (0.04 + 0.96 * s.lv * n * center) + s.th * (0.05 + 0.6 * bump);
+      const h = Math.max(0.5, maxH * lvl), col = Math.abs(x) < 50 ? A : B;
+      main += L(x, -h, x, h, 'stroke:' + col + ';stroke-width:10;stroke-linecap:round');
+      glow += L(x, -h, x, h, 'stroke:' + col + ';stroke-width:14;stroke-opacity:.6;stroke-linecap:round');
+    }
+    return { gf: 'b6', glow, main };
+  };
+
+  /* ---- Explorations ---- */
+  const SILK = [0, 1, 2, 3, 4, 5].map(i => {
+    const r = j => rnd(i, j);
+    return { ang: i * 30 + r(1) * 12, dir: i % 2 ? -1 : 1, off: (r(2) - 0.5) * 40, k: 1 + r(3), sp: 0.7 + r(4) * 0.8, p: r(5) * 6.28, b: i % 2 === 1, op: (0.55 + r(6) * 0.4).toFixed(2) };
+  });
+  R.silk = s => {
+    const amp = 8 + 70 * s.lv;
+    let glow = '', main = '';
+    SILK.forEach(q => {
+      const a = (q.ang + s.rot * 40 * q.dir) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), pts = [];
+      for (let x = -150; x <= 150; x += 20) {
+        const u = x / 150, env = Math.pow(Math.max(0, Math.cos(u * Math.PI / 2)), 1.5);
+        const y = env * (q.off + amp * Math.sin(q.k * u * Math.PI + s.ph * q.sp * 2 + q.p) * (0.7 + 0.3 * Math.sin(s.ph * 0.7 + q.p)));
+        pts.push([x * c - y * sn, x * sn + y * c]);
+      }
+      const d = smooth(pts, false), col = q.b ? B : A;
+      glow += P(d, 'fill:none;stroke:' + col + ';stroke-opacity:' + q.op + ';stroke-width:4');
+      main += P(d, 'fill:none;stroke:' + col + ';stroke-opacity:' + q.op + ';stroke-width:1.6;stroke-linecap:round');
+    });
+    return { gf: 'b6', gOp: 0.6, glow, main };
+  };
+  R.wave = s => {
+    const Q = [[1.6, 1, 0, A, 1, 0.95], [2.3, -1.3, 1.8, B, 0.8, 0.9], [3.1, 1.7, 3.6, W, 0.55, 0.5]];
+    const amp = (4 + 62 * s.lv) * (1 - 0.45 * s.th);
+    let glow = '', main = '';
+    Q.forEach(q => {
+      const pts = [];
+      for (let x = -150; x <= 150; x += 15) {
+        const u = x / 150, env = Math.pow(Math.max(0, 1 - u * u), 2);
+        pts.push([x, env * amp * q[4] * Math.sin(q[0] * u * Math.PI + s.ph2 * q[1] * 3 + q[2])]);
+      }
+      const d = smooth(pts, false);
+      glow += P(d, 'fill:none;stroke:' + q[3] + ';stroke-opacity:' + q[5] + ';stroke-width:5');
+      main += P(d, 'fill:none;stroke:' + q[3] + ';stroke-opacity:' + q[5] + ';stroke-width:2;stroke-linecap:round');
+    });
+    return { gf: 'b6', gOp: 0.7, glow, main };
+  };
+  R.ripple = (s, u) => {
+    let main = '';
+    for (let i = 0; i < 6; i++) {
+      const fr = ((s.ph2 * 0.35 + i / 6) % 1 + 1) % 1;
+      const o = Math.sin(fr * Math.PI) * (0.25 + 0.75 * s.lv);
+      main += C(0, 0, 16 + fr * 132, 'fill:none;stroke-width:1.5;stroke:' + (i % 2 ? B : A) + ';stroke-opacity:' + o.toFixed(3));
+    }
+    const core = 10 + 24 * s.lv;
+    return { bf: 'b18', blur: C(0, 0, core, 'fill:' + B + ';fill-opacity:.8'), main: main + C(0, 0, core, 'fill:url(#' + u + 'C)') };
+  };
+  R.gyro = (s, u) => {
+    const q0 = 90 + 24 * s.lv;
+    const G = [[0.9, 0, A, 0.9], [1.25, 60, B, 0.85], [0.7, 120, W, 0.45]];
+    let glow = '', main = '';
+    G.forEach((q, i) => {
+      const rr = q0 - i * 7, tilt = Math.abs(Math.cos(s.ph * q[0] + i * 1.1));
+      const deg = q[1] + s.rot * 50 * (i % 2 ? -1 : 1);
+      glow += E(rr, rr * tilt, deg, 'fill:none;stroke-width:5;stroke:' + q[2] + ';stroke-opacity:' + q[3]);
+      main += E(rr, rr * tilt, deg, 'fill:none;stroke-width:1.8;stroke:' + q[2] + ';stroke-opacity:' + q[3]);
+    });
+    const core = 8 + 14 * s.lv;
+    return { bf: 'b18', blur: C(0, 0, core, 'fill:' + A + ';fill-opacity:.8'), gf: 'b6', gOp: 0.6, glow, main: main + C(0, 0, core, 'fill:url(#' + u + 'C)') };
+  };
+  const GRID = [];
+  for (let y = -126; y <= 126; y += 14) for (let x = -126; x <= 126; x += 14) {
+    const d = Math.hypot(x, y);
+    if (d < 134) GRID.push([x, y, d, Math.atan2(y, x), d < 50 ? B : A]);
+  }
+  R.matrix = s => {
+    let main = '';
+    GRID.forEach(g => {
+      const fall = 1 - g[2] / 145;
+      const wave = 0.5 + 0.5 * Math.sin(g[2] * 0.07 - s.ph2 * 4);
+      const sweep = Math.pow(Math.max(0, Math.cos(g[3] - s.rot * 3)), 6);
+      const v = ((1 - s.th) * wave * (0.25 + 0.95 * s.lv) + s.th * (0.12 + 0.88 * sweep)) * (0.35 + 0.65 * fall);
+      main += C(g[0], g[1], 0.8 + 3.6 * v, 'fill:' + g[4] + ';fill-opacity:' + Math.min(1, 0.2 + 0.8 * v).toFixed(2));
+    });
+    return { main };
+  };
+  R.vortex = s => {
+    const N = 160, c = 8.2 + 2.6 * s.lv;
+    const tw = 1.3 * Math.sin(s.ph * 0.6) + 2.2 * s.th * Math.sin(s.ph * 0.45 + 1);
+    let main = '';
+    for (let i = 1; i <= N; i++) {
+      const r = c * Math.sqrt(i), q = Math.max(0, 1 - r / 145);
+      const a = i * 2.39996 + s.rot * 1.2 + tw * q;
+      main += C(r * Math.cos(a), r * Math.sin(a), 0.7 + (r / 145) * 2.8, 'fill:' + (i % 3 === 0 ? B : A) + ';fill-opacity:' + Math.min(1, 0.5 + 0.65 * q).toFixed(2));
+    }
+    return { bf: 'b28', blur: C(0, 0, 40 + 70 * s.lv, 'fill:' + B + ';fill-opacity:.35'), main };
+  };
+  R.spiro = s => {
+    const amp = 50 + 58 * s.lv, rot = s.rot * 0.5, c = Math.cos(rot), sn = Math.sin(rot);
+    const D = [0, 1, 2].map(j => {
+      const dl = s.ph2 * 0.6 - j * 0.16, pts = [];
+      for (let i = 0; i < 96; i++) {
+        const t = i / 96 * PI2, mod = 1 + 0.12 * Math.sin(5 * t + s.ph * 1.5);
+        const x = amp * mod * Math.sin(3 * t + dl), y = amp * mod * Math.sin(2 * t);
+        pts.push([x * c - y * sn, x * sn + y * c]);
+      }
+      return smooth(pts, true);
+    });
+    const main = D.map((d, j) => P(d, 'fill:none;stroke-linejoin:round;stroke:' + (j === 0 ? A : B) + ';stroke-opacity:' + [0.95, 0.45, 0.2][j] + ';stroke-width:' + [1.8, 1.2, 1][j])).join('');
+    return { gf: 'b6', gOp: 0.7, glow: P(D[0], 'fill:none;stroke:' + A + ';stroke-width:5'), main };
+  };
+  R.contour = s => {
+    let glow = '', main = '';
+    for (let j = 0; j < 7; j++) {
+      const base = 16 + j * 15 + 8 * s.lv * (j / 6), amp = (3 + 22 * s.lv) * (0.3 + j / 8), pts = [];
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * PI2 + s.rot * 0.8 * (j % 2 ? -1 : 1);
+        const r = base + amp * nz(a + 0.3, s.ph2 * 1.4 - j * 0.35);
+        pts.push([r * Math.cos(a), r * Math.sin(a)]);
+      }
+      const d = smooth(pts, true), st = 'fill:none;stroke:' + (j % 2 ? B : A) + ';stroke-opacity:' + (0.95 - j * 0.09).toFixed(2);
+      glow += P(d, st + ';stroke-width:4');
+      main += P(d, st + ';stroke-width:1.4');
+    }
+    return { gf: 'b6', gOp: 0.55, glow, main: main + C(0, 0, 3 + 5 * s.lv, 'fill:' + A) };
+  };
+  R.orbitals = (s, u) => {
+    const O = [[1, 0, A, 0.35], [1.4, 60, B, 0.75], [0.8, 120, W, 0.55]];
+    let orbits = '', dots = '';
+    O.forEach((q, i) => {
+      const rr = 66 + i * 22 + 14 * s.lv, ry = rr * q[3];
+      const deg = q[1] + s.rot * 25 * (i % 2 ? -1 : 1), rad = deg * Math.PI / 180, c = Math.cos(rad), sn = Math.sin(rad);
+      orbits += E(rr, ry, deg, 'fill:none;stroke-width:1;stroke:' + q[2] + ';stroke-opacity:.2');
+      for (let k = 0; k < 10; k++) {
+        const t = s.ph * q[0] * 1.6 + i * 2.1 - k * 0.07;
+        const x = rr * Math.cos(t), y = ry * Math.sin(t);
+        dots += C(x * c - y * sn, x * sn + y * c, (4.5 - k * 0.38) * (0.8 + 0.4 * s.lv), 'fill:' + q[2] + ';fill-opacity:' + ((1 - k / 10) * 0.95).toFixed(2));
+      }
+    });
+    const core = 10 + 16 * s.lv;
+    return { bf: 'b18', blur: C(0, 0, core, 'fill:' + A + ';fill-opacity:.8'), main: orbits + C(0, 0, core, 'fill:url(#' + u + 'C)') + dots };
+  };
+
+  /* ---- Catalog ---- */
+  const LOOKS = {
+    aurora: { name: 'Aurora', fam: 'aurora', a: '#A78BFA', b: '#FF7AB6', desc: 'Three soft color clouds drifting and blending.' },
+    mist: { name: 'Aurora Mist', fam: 'aurora', a: '#A78BFA', b: '#FF7AB6', desc: 'Five pastel clouds, slower and dreamier.' },
+    eclipse: { name: 'Aurora Eclipse', fam: 'aurora', a: '#7CF3FF', b: '#A78BFA', desc: 'Color circling a dark, calm core.' },
+    nebula: { name: 'Aurora Nebula', fam: 'aurora', a: '#8FA2FF', b: '#FF8FD1', desc: 'Smaller clouds with twinkling stars.' },
+    liquid: { name: 'Liquid', fam: 'liquid', a: '#6EF2C0', b: '#5CC8FF', desc: 'A glossy blob wrapped in moving outlines.' },
+    mercury: { name: 'Liquid Mercury', fam: 'liquid', a: '#DDE7FF', b: '#6C8CFF', desc: 'A chrome blob with a living highlight.' },
+    twin: { name: 'Liquid Twin', fam: 'liquid', a: '#6EF2C0', b: '#5CC8FF', desc: 'Three droplets that merge and split.' },
+    jelly: { name: 'Liquid Jelly', fam: 'liquid', a: '#FF8FD1', b: '#A78BFA', desc: 'See-through layers around a bright center.' },
+    spectrum: { name: 'Spectrum', fam: 'spectrum', a: '#FFB86B', b: '#FF7AB6', desc: 'A radial level meter around the center.' },
+    halo: { name: 'Spectrum Halo', fam: 'spectrum', a: '#FFB86B', b: '#FF7AB6', desc: 'Bars reaching inward from the rim.' },
+    dots: { name: 'Spectrum Dots', fam: 'spectrum', a: '#6EF2C0', b: '#5CC8FF', desc: 'An LED-style dot meter.' },
+    pills: { name: 'Spectrum Pills', fam: 'spectrum', a: '#7CF3FF', b: '#A78BFA', desc: 'Rounded equalizer bars that rest as dots.' },
+    silk: { name: 'Silk', fam: 'lab', a: '#7CF3FF', b: '#A78BFA', desc: 'Six soft threads anchored to the shell.' },
+    wave: { name: 'Wave', fam: 'lab', a: '#7CF3FF', b: '#A78BFA', desc: 'Three overlapping sound waves.' },
+    ripple: { name: 'Ripple', fam: 'lab', a: '#DDE7FF', b: '#6C8CFF', desc: 'Rings flow out to speak and in to listen.' },
+    gyro: { name: 'Gyro', fam: 'lab', a: '#FFB86B', b: '#FF7AB6', desc: 'Tumbling rings around a glowing core.' },
+    matrix: { name: 'Matrix', fam: 'lab', a: '#6EF2C0', b: '#5CC8FF', desc: 'A dot grid with waves and a radar sweep.' },
+    vortex: { name: 'Vortex', fam: 'lab', a: '#B8A6FF', b: '#FF8FD1', desc: 'A turning spiral of points.' },
+    spiro: { name: 'Spirograph', fam: 'lab', a: '#7CF3FF', b: '#6EF2C0', desc: 'One looping line that keeps reshaping.' },
+    contour: { name: 'Contour', fam: 'lab', a: '#DDE7FF', b: '#6C8CFF', desc: 'Seven nested outlines like a contour map.' },
+    orbitals: { name: 'Orbitals', fam: 'lab', a: '#7CF3FF', b: '#A78BFA', desc: 'Three particles with fading trails.' }
+  };
+  const FAMILIES = [
+    { id: 'aurora', title: 'Aurora', looks: ['aurora', 'mist', 'eclipse', 'nebula'] },
+    { id: 'liquid', title: 'Liquid', looks: ['liquid', 'mercury', 'twin', 'jelly'] },
+    { id: 'spectrum', title: 'Spectrum', looks: ['spectrum', 'halo', 'dots', 'pills'] },
+    { id: 'lab', title: 'Explorations', looks: ['silk', 'wave', 'ripple', 'gyro', 'matrix', 'vortex', 'spiro', 'contour', 'orbitals'] }
+  ];
+
+  /* ---- State ---- */
+  const TT = { idle: [0.12, 0.3, 0.05, 0, 1], listening: [0.4, 0.7, 0.12, 0, -1], thinking: [0.35, 2, 1, 1, 1], speaking: [0.55, 1.2, 0.2, 0, 1] };
+  function newState() { return { t: 0, ph: 0, ph2: 0, rot: 0, sp: 1, spin: 0.2, th: 0, dir: 1, lv: 0.3 }; }
+  function step(s, dt, mode, energy, calm) {
+    const en = Math.max(0, Math.min(1, Number(energy) || 0));
+    const sm = (0.55 + 0.9 * en) * (calm ? 0.3 : 1), am = (0.7 + 0.6 * en) * (calm ? 0.35 : 1);
+    const T = TT[mode] || TT.idle;
+    const k = 1 - Math.exp(-dt * 3), kf = 1 - Math.exp(-dt * 10);
+    s.t += dt;
+    s.sp += (T[1] * sm - s.sp) * k; s.spin += (T[2] * sm - s.spin) * k; s.th += (T[3] - s.th) * k; s.dir += (T[4] - s.dir) * k;
+    let v = T[0];
+    if (mode === 'speaking') v = 0.2 + 0.8 * (0.85 * Math.pow(Math.abs(Math.sin(s.t * 5.3) * Math.sin(s.t * 2.1 + 1)), 0.7) + 0.15 * Math.abs(Math.sin(s.t * 11.7)));
+    else if (mode === 'listening') v = 0.3 + 0.35 * Math.pow(Math.abs(Math.sin(s.t * 3.1) * Math.sin(s.t * 0.7 + 0.5)), 0.8);
+    else if (mode === 'idle') v = 0.12 + 0.05 * Math.sin(s.t * 1.1);
+    v = Math.max(0, Math.min(1, T[0] + (v - T[0]) * am));
+    s.lv += (v - s.lv) * (mode === 'speaking' || mode === 'listening' ? kf : k);
+    s.ph += dt * s.sp; s.ph2 += dt * s.sp * s.dir; s.rot += dt * s.spin;
+  }
+  function render(look, s, u) {
+    const fn = R[look] || R.mist;
+    return Object.assign({ bf: 'b28', blur: '', gf: 'b6', gOp: 1, glow: '', goo: '', main: '', top: '' }, fn(s, u));
+  }
+  function defs(u) {
+    return '<radialGradient id="' + u + 'H"><stop offset="70%" style="stop-color:var(--a);stop-opacity:.3"></stop><stop offset="100%" style="stop-color:var(--a);stop-opacity:0"></stop></radialGradient>' +
+      '<radialGradient id="' + u + 'D" cx="50%" cy="40%" r="60%"><stop offset="0%" style="stop-color:#131A23"></stop><stop offset="100%" style="stop-color:#090D12"></stop></radialGradient>' +
+      '<radialGradient id="' + u + 'F" cx="38%" cy="32%" r="75%"><stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:.95"></stop><stop offset="30%" style="stop-color:var(--a)"></stop><stop offset="100%" style="stop-color:var(--b)"></stop></radialGradient>' +
+      '<radialGradient id="' + u + 'C" cx="40%" cy="35%" r="70%"><stop offset="0%" style="stop-color:#FFFFFF"></stop><stop offset="58%" style="stop-color:var(--a)"></stop><stop offset="100%" style="stop-color:var(--b)"></stop></radialGradient>' +
+      '<radialGradient id="' + u + 'M" cx="34%" cy="28%" r="85%"><stop offset="0%" style="stop-color:#FFFFFF"></stop><stop offset="22%" style="stop-color:#D5DCE6"></stop><stop offset="55%" style="stop-color:#6B7684"></stop><stop offset="85%" style="stop-color:#1A1F26"></stop><stop offset="100%" style="stop-color:var(--a)"></stop></radialGradient>' +
+      '<clipPath id="' + u + 'K"><circle cx="0" cy="0" r="149"></circle></clipPath>' +
+      '<filter id="' + u + 'b6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>' +
+      '<filter id="' + u + 'b18" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter>' +
+      '<filter id="' + u + 'b28" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="26"></feGaussianBlur></filter>' +
+      '<filter id="' + u + 'b36" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="34"></feGaussianBlur></filter>' +
+      '<filter id="' + u + 'goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="bl"></feGaussianBlur><feColorMatrix in="bl" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"></feColorMatrix></filter>';
+  }
+
+  root.ORB = { LOOKS, FAMILIES, newState, step, render, defs };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<!-- K'S ORB, part 2: orbs on the page, looks, colours, the user's K -->
+<script>
+/* ---------- Orb on the page: one instance per element, one shared loop ----------
+   new KOrb(el, {look, a, b, mode, energy, calm, fps}) · orb.set({mode:'thinking'})
+   fps 0 = a still image (message avatars, locked styles). */
+(function () {
+  const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const live = new Set(); let uid = 0;
+  const find = (el, c) => el.querySelector(c);
+  class KOrb {
+    constructor(el, opts) {
+      this.el = el; this.o = Object.assign({ look: 'aurora', a: '', b: '', mode: 'idle', energy: 0.55, calm: false, fps: 60 }, opts);
+      this.u = 'orb' + (++uid); this.s = ORB.newState(); this.acc = 0;
+      const u = this.u; el.classList.add('orb');
+      el.innerHTML = '<svg viewBox="-200 -200 400 400" aria-hidden="true" focusable="false"><defs>' + ORB.defs(u) + '</defs>' +
+        '<circle class="o-h" r="196" fill="url(#' + u + 'H)"></circle><circle r="150" fill="url(#' + u + 'D)"></circle>' +
+        '<g clip-path="url(#' + u + 'K)"><g class="o-b"></g><g class="o-g"></g><g class="o-o" filter="url(#' + u + 'goo)"></g><g class="o-m"></g><g class="o-t"></g></g></svg>';
+      this.n = { h: find(el, '.o-h'), b: find(el, '.o-b'), g: find(el, '.o-g'), o: find(el, '.o-o'), m: find(el, '.o-m'), t: find(el, '.o-t') };
+      this.settle(); if (this.o.fps) live.add(this);
+    }
+    settle() {
+      this.el.style.setProperty('--a', this.o.a); this.el.style.setProperty('--b', this.o.b);
+      for (let i = 0; i < 30; i++) ORB.step(this.s, 0.05, this.o.mode, this.o.energy, false);
+      this.draw();
+    }
+    set(p) {
+      const still = !this.o.fps, look = p.look && p.look !== this.o.look; Object.assign(this.o, p);
+      this.el.style.setProperty('--a', this.o.a); this.el.style.setProperty('--b', this.o.b);
+      if (still) this.settle(); else if (look) this.draw();
+    }
+    draw() {
+      const r = ORB.render(this.o.look, this.s, this.u), n = this.n, u = this.u;
+      n.b.setAttribute('filter', 'url(#' + u + r.bf + ')'); n.b.innerHTML = r.blur;
+      n.g.setAttribute('filter', 'url(#' + u + r.gf + ')'); n.g.setAttribute('opacity', r.gOp); n.g.innerHTML = r.glow;
+      n.o.innerHTML = r.goo; n.m.innerHTML = r.main; n.t.innerHTML = r.top;
+      n.h.setAttribute('opacity', (0.12 + 0.55 * this.s.lv).toFixed(3));
+    }
+  }
+  let last = performance.now();
+  (function loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+    for (const o of live) {
+      if (!o.el.isConnected) { live.delete(o); continue; }
+      o.acc += dt; if (o.acc < 1 / o.o.fps - 0.002) continue;
+      const r = o.el.getBoundingClientRect(), d = Math.min(0.1, o.acc); o.acc = 0;
+      if (!r.width || r.bottom < -80 || r.top > innerHeight + 80) continue; // hidden or scrolled away: no work
+      ORB.step(o.s, d, o.o.mode, o.o.energy, o.o.calm || !!(RMQ && RMQ.matches)); o.draw();
+    }
+    requestAnimationFrame(loop);
+  })(last);
+  window.KOrb = KOrb;
+
+  /* The app's 15 looks (lib/orb/orb_style.dart). Mochi is Jelly with its own colours and motion. */
+  const L = (id, label, fam, a, b, desc, more) => Object.assign({ id, label, short: label.replace(fam + ' ', ''), fam, a, b, desc, draw: id }, more);
+  window.K_LOOKS = [
+    L('aurora', 'Aurora', 'Aurora', '#a78bfa', '#ff7ab6', 'Three soft colour clouds drifting and blending.'),
+    L('nebula', 'Aurora Nebula', 'Aurora', '#8fa2ff', '#ff8fd1', 'Smaller clouds with twinkling stars.', { accent: ['#3050e8', '#97a8f7'] }),
+    L('liquid', 'Liquid', 'Liquid', '#6ef2c0', '#5cc8ff', 'A glossy blob wrapped in moving outlines.'),
+    L('mercury', 'Liquid Mercury', 'Liquid', '#dde7ff', '#6c8cff', 'A chrome blob with a living highlight.'),
+    L('twin', 'Liquid Twin', 'Liquid', '#6ef2c0', '#5cc8ff', 'Three droplets that merge and split.'),
+    L('jelly', 'Liquid Jelly', 'Liquid', '#ff8fd1', '#a78bfa', 'See-through layers around a bright centre.', { accent: ['#dc188c', '#f797d0'] }),
+    L('spectrum', 'Spectrum', 'Spectrum', '#ffb86b', '#ff7ab6', 'A radial level meter around the centre.'),
+    L('halo', 'Spectrum Halo', 'Spectrum', '#ffb86b', '#ff7ab6', 'Bars reaching inward from the rim.'),
+    L('dots', 'Spectrum Dots', 'Spectrum', '#6ef2c0', '#5cc8ff', 'An LED-style dot meter.'),
+    L('pills', 'Spectrum Pills', 'Spectrum', '#7cf3ff', '#a78bfa', 'Rounded equaliser bars that rest as dots.'),
+    L('silk', 'Silk', 'Explorations', '#7cf3ff', '#a78bfa', 'Six soft threads anchored to the shell.'),
+    L('wave', 'Wave', 'Explorations', '#7cf3ff', '#a78bfa', 'Three overlapping sound waves.'),
+    L('ripple', 'Ripple', 'Explorations', '#dde7ff', '#6c8cff', 'Rings flow out to speak and in to listen.'),
+    L('gyro', 'Gyro', 'Explorations', '#ffb86b', '#ff7ab6', 'Tumbling rings around a glowing core.'),
+    L('mochi', 'Mochi', 'Explorations', '#d4ff6b', '#2ee6c5', 'Soft, friendly and bouncy.', { draw: 'jelly', energy: 0.9 }),
+  ];
+  /* Colour pairs, with the app accent each one gives (light, dark; computed by lib/theme/da_accent.dart). */
+  window.K_PALETTES = [
+    { label: 'Original colours' },
+    { label: 'Cyan and violet', a: '#7cf3ff', b: '#a78bfa', accent: ['#10838e', '#86ebf5'] },
+    { label: 'Violet and pink', a: '#a78bfa', b: '#ff7ab6', accent: ['#5f30e8', '#a98ff6'] },
+    { label: 'Mint and sky', a: '#6ef2c0', b: '#5cc8ff', accent: ['#0f8558', '#6ef2c0'] },
+    { label: 'Amber and rose', a: '#ffb86b', b: '#ff7ab6', accent: ['#e11973', '#f584b7'] },
+    { label: 'Ice and indigo', a: '#dde7ff', b: '#6c8cff', accent: ['#3066e8', '#a1baf7'] },
+    { label: 'Lime and teal', a: '#d4ff6b', b: '#2ee6c5', accent: ['#108570', '#49e9cc'] },
+  ];
+})();
+
+/* ---------- The user's K: look, colours, motion, accent (saved in the browser) ----------
+   <span data-k> becomes a still orb, <span data-k="live" data-mode="idle"> an animated one.
+   After adding HTML with a data-k element, call K.paint(thatHtmlElement). */
+const K = (() => {
+  const get = (k, d) => { try { const v = localStorage.getItem('da-k-' + k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } };
+  const s = { look: get('look', 'aurora'), pal: get('pal', 4), energy: get('energy', 0.55), calm: get('calm', false), accent: get('accent', true), unlocked: get('unlocked', []),
+    readAloud: get('readAloud', true), speed: get('speed', 1), pitch: get('pitch', 1), lang: get('lang', 'en-GB') };
+  const orbs = new Map(), css = document.head.appendChild(document.createElement('style'));
+  const look = id => K_LOOKS.find(l => l.id === id) || K_LOOKS[0];
+  // "Original colours" that equal a named pair count as that pair, so no colour shows twice.
+  const same = l => Math.max(0, K_PALETTES.findIndex(p => p.a === l.a && p.b === l.b));
+  const pal = () => s.pal || same(look(s.look));
+  const colours = (l = look(s.look), p = pal()) => p ? [K_PALETTES[p].a, K_PALETTES[p].b] : [l.a, l.b];
+  const opts = () => { const [a, b] = colours(); return { look: look(s.look).draw, a, b, energy: s.energy, calm: s.calm }; };
+  function accentCss() {
+    const [a, b] = colours(), l = look(s.look);
+    const [light, dark] = !s.accent ? ['#171717', '#e4e4e7'] : (pal() ? K_PALETTES[pal()].accent : l.accent);
+    css.textContent = `:root{--primary:${light};--focus:${light};--ka:${a};--kb:${b}}:root[data-theme="dark"]{--primary:${dark};--focus:${dark}}`;
+  }
+  function paint(root = document) {
+    root.querySelectorAll('[data-k]').forEach(el => { if (!orbs.has(el)) orbs.set(el, new KOrb(el, Object.assign(opts(), { mode: el.dataset.mode || 'idle', fps: el.dataset.k === 'live' ? +(el.dataset.fps || 60) : 0 }))); });
+  }
+  return {
+    s, look, pal, colours, paint,
+    choices: () => { const l = look(s.look); return K_PALETTES.map((_, i) => i).filter(i => i || !same(l)); },
+    mode: (el, m) => { paint(el.parentElement); orbs.get(el).set({ mode: m }); },
+    set(p) {
+      if (p.look) { const l = look(p.look); if (l.id === 'mochi') p = Object.assign({ pal: 0 }, p); if (l.energy) p = Object.assign({ energy: l.energy }, p); }
+      Object.assign(s, p);
+      for (const k in p) try { localStorage.setItem('da-k-' + k, JSON.stringify(p[k])); } catch (_) { /* private mode */ }
+      for (const [el, o] of orbs) el.isConnected ? o.set(opts()) : orbs.delete(el);
+      accentCss(); document.dispatchEvent(new Event('k-change'));
+    },
+    init() { accentCss(); paint(); },
+  };
+})();
+K.init();
+</script>
+
 <script>
 {
+  const KAVA = '<span class="k-ava" data-k role="img" aria-label="K"></span>'; // K's avatar in messages
   const START = 'chat';                     // first screen when no #hash is given
   const app = document.getElementById('app');
   const side = document.getElementById('side');
@@ -1361,7 +1956,7 @@ dialog::backdrop{background:var(--scrim)}
   const log = document.getElementById('chat-log');
   const input = document.getElementById('chat-input');
   function scrollChat(){ log.scrollTop = log.scrollHeight; }
-  function add(html, cls){ const el = document.createElement('div'); el.className = cls; el.innerHTML = html; log.append(el); scrollChat(); return el; }
+  function add(html, cls){ const el = document.createElement('div'); el.className = cls; el.innerHTML = html; log.append(el); K.paint(el); scrollChat(); return el; }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // EDIT ANSWERS HERE: first matching keyword wins
   const ANSWERS = [
@@ -1552,7 +2147,7 @@ dialog::backdrop{background:var(--scrim)}
   const askk = document.getElementById('askk'), askkWin = document.getElementById('askk-win'), askkFab = document.getElementById('askk-fab');
   const askkLog = document.getElementById('askk-log'), askkInput = document.getElementById('askk-input');
   let askkMeeting = null, askkId = null;
-  function askkAdd(html, cls){ const el = document.createElement('div'); el.className = cls; el.innerHTML = html; askkLog.append(el); askkLog.scrollTop = askkLog.scrollHeight; return el; }
+  function askkAdd(html, cls){ const el = document.createElement('div'); el.className = cls; el.innerHTML = html; askkLog.append(el); askkLog.scrollTop = askkLog.scrollHeight; K.paint(askkLog); return el; }
   function askkSetOpen(open){
     askkWin.hidden = !open; askkFab.setAttribute('aria-expanded', open);
     askkFab.innerHTML = open ? '<svg class="icon"><use href="#i-x"/></svg><span>Close</span>' : '<svg class="icon"><use href="#i-chat"/></svg><span>Ask K</span>';
@@ -1561,20 +2156,21 @@ dialog::backdrop{background:var(--scrim)}
   /** Called whenever the selected recap changes. */
   function askkSync(){
     const r = document.querySelector('.recap:not([hidden])'), id = r?.dataset.meeting;
-    const can = !!r && !!r.querySelector('.decisions, .line');  // transcribed meetings only
+    const can = !!r && !r.dataset.busy && !!r.querySelector('.decisions, .line');  // transcribed meetings only
     askk.hidden = !can;
     if(!can || id === askkId) return;
     askkId = id; askkMeeting = meetingData(id); askkSetOpen(false); askkFab.blur();
     const m = askkMeeting, ask = ['Summarise this meeting', 'What was decided?', 'What are the action items?', 'Any open questions?'];
     document.getElementById('askk-about').textContent = `About ${m.title} · ${m.when}`;
-    askkLog.innerHTML = `<div class="msg-k"><span class="initials k">K</span><div class="bubble">Ask me anything about ${esc(m.title)}. I answer only from its recap and transcript.</div></div>` +
+    askkLog.innerHTML = `<div class="msg-k">${KAVA}<div class="bubble">Ask me anything about ${esc(m.title)}. I answer only from its recap and transcript.</div></div>` +
       `<div class="suggest" id="askk-suggest">${ask.map(a => `<button type="button" class="chip fchip" data-askk="${a}">${a}</button>`).join('')}</div>`;
+    K.paint(askkLog);
   }
   function askkSend(q){
     q = q.trim(); if(!q) return;
     document.getElementById('askk-suggest')?.remove();
     askkAdd(esc(q), 'msg-me'); askkInput.value = '';
-    const t = askkAdd('<span class="initials k">K</span><div class="bubble"><span class="typing" aria-label="K is typing"><i></i><i></i><i></i></span></div>', 'msg-k');
+    const t = askkAdd(KAVA + '<div class="bubble"><span class="typing" aria-label="K is typing"><i></i><i></i><i></i></span></div>', 'msg-k');
     setTimeout(() => { t.querySelector('.bubble').textContent = meetingReply(askkMeeting, q); askkLog.scrollTop = askkLog.scrollHeight; }, 700);
   }
   askkFab.onclick = () => askkSetOpen(askkWin.hidden);
@@ -1585,11 +2181,18 @@ dialog::backdrop{background:var(--scrim)}
   askkWin.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); askkSetOpen(false); } });
   askkSync();
 
-  function reply(q){
+  function answerTo(q){ // [text, what K did]
     const hit = ANSWERS.find(([re]) => re.test(q));
-    const text = hit ? hit[1] : 'I can only answer from your meetings and action items. Try “What’s on today?” or “What do I still need to do?”';
-    const t = add('<span class="initials k">K</span><div class="bubble"><span class="typing" aria-label="K is typing"><i></i><i></i><i></i></span></div>', 'msg-k');
-    setTimeout(() => { t.querySelector('.bubble').textContent = text; if(hit && hit[2]) add(`<svg class="icon"><use href="#i-check"/></svg>${esc(hit[2])}`, 'msg-act'); scrollChat(); }, 700);
+    return hit ? hit.slice(1) : ['I can only answer from your meetings and action items. Try “What’s on today?” or “What do I still need to do?”'];
+  }
+  const chatOrb = document.getElementById('chat-orb'); let chatT;
+  function reply(q){
+    const [text, act] = answerTo(q); clearTimeout(chatT); K.mode(chatOrb, 'thinking');
+    const t = add(KAVA + '<div class="bubble"><span class="typing" aria-label="K is typing"><i></i><i></i><i></i></span></div>', 'msg-k');
+    setTimeout(() => {
+      t.querySelector('.bubble').textContent = text; if(act) add(`<svg class="icon"><use href="#i-check"/></svg>${esc(act)}`, 'msg-act'); scrollChat();
+      K.mode(chatOrb, 'speaking'); chatT = setTimeout(() => K.mode(chatOrb, 'idle'), 1600);
+    }, 700);
   }
   function send(q){ q = q.trim(); if(!q) return; document.getElementById('suggest')?.remove(); add(esc(q), 'msg-me'); input.value = ''; input.style.height = ''; reply(q); }
   document.getElementById('composer').onsubmit = e => { e.preventDefault(); send(input.value); };
@@ -1646,15 +2249,220 @@ dialog::backdrop{background:var(--scrim)}
     if(first){ first.focus(); return; }
     capTried = false;
     capForm.closest('dialog').close();
-    document.getElementById('live-title').textContent = title.value.trim();
-    document.getElementById('live-meeting').hidden = false;
+    startLive(title.value.trim(), { gmeet: 'Google Meet', general: 'General', secret: 'Secret' }[capType]);
     showToast('K is joining the meeting');
     capForm.reset(); pass.type = 'password'; setCapType('gmeet');
     [['cap-title','cap-title-e'],['cap-link','cap-link-e'],['cap-pass','cap-pass-e']].forEach(([i, e]) => fieldError(document.getElementById(i), e, ''));
-    go('chat');
   };
 
-  document.getElementById('stop-capture').onclick = () => { document.getElementById('live-meeting').hidden = true; showToast('Stopped. The recap will be ready in about 5 minutes'); };
+  /* ---------- Live meeting ----------
+     Captured meetings: a live transcript while people speak, Stop capturing,
+     the progress while K prepares the meeting information, then the recap.
+     Same sample conversation and timing as the Flutter app
+     (lib/data/sample_data.dart, lib/data/live_meeting.dart). */
+  const CONVERSATION = [
+    { who: 'Mara Köhler', text: 'Thanks for joining. K is taking notes today, so let’s get going. First topic: the onboarding test.' },
+    { who: 'Priya Nair', text: 'We ran it with eight new users. Six of them finished the setup in under five minutes.', note: 'Six of eight test users finished the new onboarding in under five minutes.' },
+    { who: 'Priya Nair', text: 'The other two got stuck at the calendar step. They didn’t know why we ask for access.', note: 'The other two got stuck at the calendar step, because it doesn’t say why access is needed.' },
+    { who: 'Jonas Weber', text: 'That’s a copy problem. One sentence above the button should fix it.' },
+    { who: 'Mara Köhler', text: 'Let’s do that. Jonas, can you have the new text ready by Thursday?', action: ['Write the new text for the calendar step', 'JW', 'Thursday'] },
+    { who: 'Jonas Weber', text: 'Thursday works. I’ll send it to Priya first.' },
+    { who: 'Tom Berger', text: 'On the technical side, signing in is about twice as fast since last week’s release.', note: 'Signing in is about twice as fast since last week’s release.' },
+    { who: 'Mara Köhler', text: 'Good. Then we switch it on for all new users on Monday. Is everyone okay with that?', decision: 'The new onboarding goes live for all new users on Monday.' },
+    { who: 'Tom Berger', text: 'Yes. I’d keep the old version for two weeks, in case we need to go back.', decision: 'The old version stays available for two weeks.' },
+    { who: 'Priya Nair', text: 'Who tells the support team? They’ll get the first questions.' },
+    { who: 'Mara Köhler', text: 'I’ll write to them tomorrow morning.', action: ['Tell the support team about the new onboarding', 'MK', 'Tomorrow'] },
+    { who: 'Jonas Weber', text: 'One open point: do we translate it into German now, or after the launch?', question: 'Is the onboarding translated into German before or after the launch?' },
+    { who: 'Mara Köhler', text: 'Let’s look at the first numbers, then decide.' },
+    { who: 'Priya Nair', text: 'I can share those on Wednesday.', action: ['Share the first onboarding numbers', 'PN', 'Wednesday'] },
+    { who: 'Mara Köhler', text: 'Perfect, that’s everything from my side. Thank you all.' },
+  ];
+  const CALL_PEOPLE = [['Mara Köhler', 'Organiser'], ['Tom Berger', 'Engineering'], ['Priya Nair', 'Research'], ['Jonas Weber', 'Design']];
+  const PREP_STEPS = [['Finishing the transcript', .3], ['Writing the summary', .6], ['Finding decisions and action items', .9], ['Checking the meeting quality', 1]];
+  const use = id => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const REC_CHIP = '<span class="chip"><i class="live"></i>Recording</span>';
+  const prepStep = p => { const i = PREP_STEPS.findIndex(s => p < s[1]); return i < 0 ? PREP_STEPS.length - 1 : i; };
+  // Draws the progress once, then only updates it, so the bar moves smoothly.
+  function prepShow(box, p){
+    const pct = Math.round(p * 100), now = prepStep(p);
+    if(!box.firstChild){
+      box.className = 'prep';
+      box.innerHTML = `<div class="prep-head"><span class="k-ava" data-k="live" role="img" aria-label="K"></span><b>K is preparing the meeting information</b><span class="pct"></span></div>
+        <div class="progress" role="progressbar" aria-label="Preparing the meeting information" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="sr" aria-live="polite"></span><ol></ol>`;
+      K.paint(box); K.mode(box.querySelector('.k-ava'), 'thinking');
+    }
+    box.querySelector('.pct').textContent = pct + '%';
+    box.querySelector('.progress').setAttribute('aria-valuenow', pct);
+    box.querySelector('.progress i').style.width = pct + '%';
+    if(box.dataset.step === String(now)) return;
+    box.dataset.step = now;
+    box.querySelector('[aria-live]').textContent = PREP_STEPS[now][0];
+    box.querySelector('ol').innerHTML = PREP_STEPS.map(([t], i) => `<li class="${i < now ? 'done' : i === now ? 'doing' : ''}">${i < now ? use('check') : i === now ? use('rec') : ''}${t}</li>`).join('');
+  }
+  prepShow(document.getElementById('m2-prep'), .65); // the sample meeting stands still
+
+  let liveCap = null, capCount = 0; // K can only be in one meeting at a time
+  const hm = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const ms = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const lineHtml = (l, cls = '') => `<div class="line ${cls}"><span class="ts">${l.ts}</span><span class="who">${esc(l.who)}</span><span class="txt">${esc(l.text)}</span></div>`;
+
+  function openMeetingId(id){
+    document.querySelectorAll('#meetings-panel .ev[data-meeting]').forEach(x => x.setAttribute('aria-current', x.dataset.meeting === id));
+    document.querySelectorAll('.recap').forEach(x => x.hidden = x.dataset.meeting !== id);
+    askkSync(); go('meetings');
+  }
+
+  function startLive(title, type){
+    const id = 'c' + (++capCount), c = { id, title, phase: 'live', start: new Date(), end: null, lines: [], open: false, said: 0, word: 0, pause: 6, progress: 0 };
+    TAG_DEFAULTS[id] = [];
+    const art = document.createElement('article'); art.className = 'recap'; art.dataset.meeting = id; art.hidden = true;
+    document.querySelector('.recap').before(art);
+    const item = document.createElement('button'); item.className = 'ev'; item.dataset.meeting = id;
+    const tile = document.createElement('div'); tile.className = 'ev live';
+    document.getElementById('live-list').append(tile);
+
+    const details = `<div class="details"><div><p class="t-label" style="margin-bottom:8px">Participants (4)</p><div class="people" role="list">${CALL_PEOPLE.map(([n, role]) =>
+      `<span class="person" role="listitem" aria-label="${n}, ${role}"><span class="initials sm" aria-hidden="true">${n.split(' ').map(w => w[0]).join('')}</span><span class="name" aria-hidden="true">${n}</span><span class="role" aria-hidden="true">${role}</span></span>`).join('')}</div></div>
+      <div><p class="t-label" style="margin-bottom:8px">Tags</p><div class="tags" data-tags="${id}"></div><div class="tag-sugg" data-tag-sugg="${id}" hidden></div></div></div>`;
+    const title_ = chips => `<div class="meta" style="gap:10px"><h2 class="t-title" style="font-size:22px;line-height:28px">${esc(title)}</h2>${chips}${TYPE_CHIP[type]}</div>`;
+    const when = t => `Today, ${t} · Video call · 4 people`;
+    const heard = () => c.open ? c.lines.map((l, i) => i === c.lines.length - 1 ? { ...l, text: l.text + '…' } : l) : c.lines;
+    const q = s => art.querySelector(s);
+
+    // Row on Transcript status, and its counts.
+    const row = document.createElement('div');
+    function status(st, chip, note, action){
+      const n = (key, d) => { const x = document.getElementById(key); x.textContent = +x.textContent + d; };
+      if(row.dataset.s === 'processing') n('ts-n-processing', -1);
+      if(st === 'processing') n('ts-n-processing', 1);
+      if(st === 'ok') n('ts-n-ok', 1);
+      row.className = 'ts-row'; row.dataset.s = st; row.dataset.st = st === 'processing' ? 'issue' : 'ok';
+      row.innerHTML = `<time>${hm(c.start)}–${c.phase === 'live' ? 'now' : hm(c.end)}</time><div><div class="ts-t"><b>${esc(title)}</b>${chip}</div><p class="t-caption">${note}</p></div>${action ? `<button class="btn btn-sm">${action}</button>` : ''}`;
+      if(action) row.querySelector('button').onclick = () => openMeetingId(id);
+      if(!row.parentElement) document.querySelector('#ts-list .t-label').after(row);
+      tsFilter(document.querySelector('#ts-filter [aria-checked="true"]').dataset.ts);
+    }
+
+    function drawLive(){
+      c.end = null; status('live', REC_CHIP, 'K is in this meeting now.', 'Read along');
+      art.dataset.busy = '1';
+      art.innerHTML = `<div class="card" style="display:grid;gap:16px">
+        <div class="head" style="align-items:flex-start"><div>${title_(REC_CHIP)}<p class="t-caption" style="margin-top:4px;font-variant-numeric:tabular-nums" data-when></p></div>
+          <div class="actions"><button class="btn btn-primary" data-stop>${use('stop')}Stop capturing</button></div></div>
+        <div><p class="t-label" style="margin-bottom:8px">Live transcript</p>
+          <div class="live-box"><div class="live-lines" tabindex="0" role="region" aria-label="Live transcript"></div>
+            <button class="btn btn-sm live-jump" hidden>${use('down')}Jump to latest</button>
+            <div class="live-who"><span class="k-ava" data-k="live" role="img" aria-label="K"></span><span data-who></span><span class="sr" aria-live="polite"></span></div></div></div>
+        ${details}</div>`;
+      K.paint(art); K.mode(q('.live-who .k-ava'), 'listening'); renderTags(id);
+      q('[data-stop]').onclick = stop;
+      // Follows the conversation; scrolling up pauses that.
+      const box = q('.live-lines'), jump = q('.live-jump');
+      box.onscroll = () => { c.follow = box.scrollHeight - box.scrollTop - box.clientHeight < 24; jump.hidden = c.follow; };
+      jump.onclick = () => { c.follow = true; box.scrollTop = box.scrollHeight; };
+      c.follow = true; c.drawn = 0; box.innerHTML = '<div class="live-wait">What people say appears here.</div>';
+      item.innerHTML = `<time>${hm(c.start)}</time><div><div class="t">${esc(title)}</div><div class="sub">${REC_CHIP}${TYPE_CHIP[type]}</div></div>`;
+      item.removeAttribute('data-issue');
+      document.getElementById('cap-now').hidden = false; document.getElementById('cap-now').after(item);
+      tile.innerHTML = `<time>Now</time><div><button class="open" aria-label="Open the live transcript of ${esc(title)}"><div class="t">${esc(title)}</div><div class="sub">${REC_CHIP}</div><p class="t-caption said"></p></button>
+        <button class="btn btn-sm" style="margin-top:8px" data-stop>${use('stop')}Stop capturing</button></div>`;
+      tile.querySelector('.open').onclick = () => openMeetingId(id);
+      tile.querySelector('[data-stop]').onclick = stop;
+      updateLive();
+    }
+    function updateLive(){
+      q('[data-when]').textContent = when(`${hm(c.start)} · ${ms((Date.now() - c.start) / 1000)}`);
+      const box = q('.live-lines'), last = c.lines.at(-1);
+      if(last){
+        // Only the last row changes; finished rows stay, so selecting text works.
+        if(!c.drawn) box.innerHTML = '';
+        while(c.drawn < c.lines.length){ box.insertAdjacentHTML('beforeend', lineHtml(c.lines[c.drawn])); c.drawn++; }
+        const row = box.lastElementChild; row.classList.toggle('speaking', c.open); row.querySelector('.txt').textContent = last.text;
+        if(c.follow) box.scrollTop = box.scrollHeight;
+        if(!c.open && c.told !== c.lines.length){ c.told = c.lines.length; q('.live-who .sr').textContent = `${last.who}: ${last.text}`; }
+        const t = last.text, cut = t.length > 46 ? t.indexOf(' ', t.length - 46) + 1 : 0;
+        tile.querySelector('.said').textContent = `${last.who.split(' ')[0]}: ${cut ? '…' : ''}${t.slice(cut)}`;
+      } else tile.querySelector('.said').textContent = 'K is listening';
+      q('[data-who]').textContent = c.open ? `${last.who} is speaking` : 'K is listening';
+    }
+    function speak(){
+      const l = CONVERSATION[c.said];
+      if(l && c.pause > 0) c.pause--;
+      else if(l){
+        const words = l.text.split(' '); c.word++;
+        if(!c.open){ c.lines.push({ ts: ms((Date.now() - c.start) / 1000), who: l.who, text: '' }); c.open = true; }
+        c.lines.at(-1).text = words.slice(0, c.word).join(' ');
+        if(c.word >= words.length){ c.said++; c.word = 0; c.pause = 4; c.open = false; }
+      }
+      updateLive();
+    }
+    function live(){ c.phase = 'live'; liveCap = c; drawLive(); clearInterval(c.t); c.t = setInterval(speak, 240); askkSync(); }
+
+    function stop(){
+      if(c.phase !== 'live') return;
+      c.phase = 'preparing'; c.end = new Date(); c.progress = 0; liveCap = null; clearInterval(c.t);
+      status('processing', STATUS_CHIP.Processing, 'K is writing the transcript and recap. Ready in about 5 minutes.');
+      const span = `${hm(c.start)}–${hm(c.end)}`, lines = heard();
+      art.innerHTML = `<div class="card" style="display:grid;gap:16px"><div>${title_(STATUS_CHIP.Processing)}<p class="t-caption" style="margin-top:4px">${when(span)}</p></div>
+        <div data-prep></div>
+        <div class="notice">${use('info')}<div><b>You can leave this page</b><p>You’ll get a message when the recap is ready, usually within 5 minutes after the meeting ends.</p></div></div>
+        ${lines.length ? `<div><p class="t-label" style="margin-bottom:4px">Transcript so far</p>${lines.map(l => lineHtml(l)).join('')}</div>` : ''}${details}</div>`;
+      renderTags(id);
+      item.innerHTML = `<time>${hm(c.start)}</time><div><div class="t">${esc(title)}</div><div class="sub">${STATUS_CHIP.Processing}${TYPE_CHIP[type]}</div></div>`;
+      item.dataset.issue = ''; document.getElementById('cap-now').hidden = true; document.getElementById('cap-today').after(item);
+      tile.innerHTML = `<time>${hm(c.start)}</time><div><button class="open" aria-label="Open ${esc(title)}, K is preparing the recap"><div class="t">${esc(title)}</div><div class="sub">${STATUS_CHIP.Processing}</div><div class="progress"><i></i></div><p class="t-caption" data-step style="margin:0"></p></button></div>`;
+      tile.querySelector('.open').onclick = () => openMeetingId(id);
+      const show = () => { prepShow(q('[data-prep]'), c.progress); tile.querySelector('.progress i').style.width = c.progress * 100 + '%'; tile.querySelector('[data-step]').textContent = PREP_STEPS[prepStep(c.progress)][0]; };
+      show();
+      c.t = setInterval(() => { c.progress += 200 / 12000; c.progress >= 1 ? ready(span, lines) : show(); }, 200);
+      showToast('Stopped. K is preparing the recap', 'Resume', () => { if(c.phase === 'preparing' && !liveCap) live(); });
+    }
+
+    function ready(span, lines){
+      clearInterval(c.t); c.phase = 'ready'; tile.remove(); delete art.dataset.busy;
+      status('ok', STATUS_CHIP.Transcribed, 'Video call · 4 people', 'Open recap');
+      const said = CONVERSATION.slice(0, c.said), pick = k => said.filter(l => l[k]).map(l => l[k]);
+      const notes = pick('note'), decisions = pick('decision'), questions = pick('question'), actions = pick('action'), spoke = new Set(lines.map(l => l.who)).size;
+      const summary = notes.length ? notes.join(' ') : lines.length ? 'The capture was stopped right after the meeting started, so there isn’t enough to summarise. The transcript has what was said.' : 'Nobody spoke before the capture was stopped, so there is nothing to summarise.';
+      const checks = [['Agenda shared', false, 'No agenda in the invite or before the meeting.'], ['Started on time', true, 'Started on time.'], ['Ended on time', true, 'Ended on time.'],
+        ['Decisions made', !!decisions.length, decisions.length ? `${decisions.length} ${decisions.length === 1 ? 'decision' : 'decisions'} recorded.` : 'No decisions were recorded.'],
+        ['Clear next steps', true, 'Every action item has an owner and a due date.'], ['Everyone took part', spoke >= 4, `${spoke} of 4 attendees spoke.`]];
+      const score = checks.filter(x => x[1]).length, rating = score >= 5 ? 'Good' : score >= 3 ? 'Fair' : 'Needs work', rated = notes.length > 0;
+      const list = (label, html) => `<div><p class="t-label" style="margin-bottom:10px">${label}</p>${html}</div>`;
+      art.innerHTML = `<div class="card" style="display:grid;gap:12px">
+        <div class="head" style="align-items:flex-start"><div>${title_(STATUS_CHIP.Transcribed).replace(/<\/div>$/, rated ? `<span class="chip" aria-label="Meeting quality: ${rating}, ${score} of 6 criteria met">${use('trend')}${rating} · ${score}/6</span></div>` : '</div>')}<p class="t-caption" style="margin-top:4px">${when(span)}</p></div></div>
+        ${details}
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-panel="${id}-summary">Summary</button>${rated ? `<button role="tab" aria-selected="false" data-panel="${id}-quality">Quality</button>` : ''}<button role="tab" aria-selected="false" data-panel="${id}-actions">Action items <span class="count">${actions.length}</span></button><button role="tab" aria-selected="false" data-panel="${id}-transcript">Transcript</button></div>
+        <div class="tab-panel" id="${id}-summary" style="display:grid;gap:20px;padding-top:8px"><p style="margin:0">${summary}</p>
+          ${decisions.length ? list('Decisions', `<ol class="decisions">${decisions.map((d, i) => `<li><span>${i + 1}</span>${d}</li>`).join('')}</ol>`) : ''}
+          ${questions.length ? list('Open questions', questions.map(x => `<p style="margin:0" class="t-caption">${x}</p>`).join('')) : ''}</div>
+        ${rated ? `<div class="tab-panel" id="${id}-quality" hidden style="padding-top:8px"><div class="q-head"><b class="t-heading">${rating}</b><span class="t-caption">${score} of 6 criteria met</span></div>
+          <div class="progress" style="margin:8px 0 4px" role="img" aria-label="Meeting quality, ${score} of 6"><i style="width:${Math.round(score / 6 * 100)}%"></i></div>
+          <div role="list">${checks.map(([t, ok, why]) => `<div class="q-row${ok ? '' : ' no'}" role="listitem">${use(ok ? 'check' : 'xcircle')}<div><b>${t}</b><p class="t-caption">${why}</p></div><span class="yn">${ok ? 'Yes' : 'No'}</span></div>`).join('')}</div></div>` : ''}
+        <div class="tab-panel" id="${id}-actions" hidden>${actions.map(([t, who, due]) => `<div class="row"><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done">${use('check')}</button><div><div class="title">${t}</div><div class="meta"><span class="initials sm">${who}</span><span class="t-caption">${due}</span></div></div><span class="chip">Not started</span></div>`).join('') || '<p style="margin:8px 0">No action items came up in this meeting.</p>'}</div>
+        <div class="tab-panel" id="${id}-transcript" hidden>${lines.map(l => lineHtml(l)).join('')}</div></div>`;
+      renderTags(id);
+      item.innerHTML = `<time>${hm(c.start)}</time><div><div class="t">${esc(title)}</div><div class="sub">${STATUS_CHIP.Transcribed}${TYPE_CHIP[type]}</div></div>`;
+      item.removeAttribute('data-issue');
+      // Calendar, search
+      const ev = document.createElement('button'); ev.className = 'ev'; ev.dataset.time = hm(c.start); ev.innerHTML = item.innerHTML; ev.onclick = () => openMeetingId(id);
+      const later = [...document.querySelectorAll('#today-list .ev[data-time]')].find(x => x.dataset.time > ev.dataset.time);
+      later ? later.before(ev) : document.getElementById('today-list').append(ev);
+      tick(); ev.classList.add('past');
+      SEARCH_MEETINGS.push({ id, title, day: 'Today', time: span, where: 'Video call', daysAgo: 0, sort: 10 + capCount, status: 'Transcribed', type, ...(rated ? { rating, score: score + '/6' } : {}), people: CALL_PEOPLE.map(p => p[0]), summary, decisions, questions, transcript: lines.map(l => [l.ts, l.who, l.text]) });
+      searchFill(); searchRun(); askkSync();
+      const looking = !art.hidden && document.getElementById('meetings').classList.contains('is-active');
+      if(!looking) showToast(`The recap of “${title}” is ready`, 'Open recap', () => openMeetingId(id));
+    }
+    live(); openMeetingId(id);
+  }
+  // K is still in a meeting: say so instead of opening the capture dialog.
+  document.addEventListener('click', e => {
+    if(!liveCap || !e.target.closest?.('[data-open="dlg-capture"]')) return;
+    e.preventDefault(); e.stopPropagation(); closeDrawer();
+    const { id, title } = liveCap;
+    showToast(`K is still in “${title}”. Stop that capture first.`, 'Open', () => openMeetingId(id));
+  }, true);
 
   /* ---------- Acronyms page ----------
      Entries: { id, acronym, meaning, language, context, createdAt }.
@@ -1681,7 +2489,7 @@ dialog::backdrop{background:var(--scrim)}
   const acrKey = s => String(s).trim().toUpperCase().replace(/[\s.]/g, '');
   const langCode = l => l === 'other' ? 'Other' : l.toUpperCase();
   const fmtDate = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  function saveAcr(){ store.set('da-acronyms', JSON.stringify(acr)); renderAcr(); }
+  function saveAcr(){ store.set('da-acronyms', JSON.stringify(acr)); renderAcr(); checkUnlocks(); }
 
   /* One entry per line: Acronym / Meaning / Language / Context. Fields are
      separated by " / " (spaces around it), "|" or a tab, so "P/L" stays one
@@ -2029,7 +2837,7 @@ dialog::backdrop{background:var(--scrim)}
 
   /* ---------- Sign-in orb: greets, listens while typing, thinks while signing in ---------- */
   const liOrb = document.getElementById('li-orb');
-  const liMode = m => { liOrb.className = 'k-orb ' + m; liOrb.setAttribute('aria-label', 'K, ' + m); };
+  const liMode = m => { K.mode(liOrb, m); liOrb.setAttribute('aria-label', 'K, ' + m); };
   let liT = setTimeout(() => liMode('idle'), 1800);
   ['li-mail', 'li-pw'].forEach(id => {
     const inp = document.getElementById(id);
@@ -2047,26 +2855,149 @@ dialog::backdrop{background:var(--scrim)}
     }, 900);
   }));
 
-  /* ---------- K's colours: accent per palette (same values as the app) ---------- */
-  const PALETTES = [ // name, orb a, orb b, accent light, accent dark
-    ['Cyan and violet', '#7cf3ff', '#a78bfa', '#10838e', '#86ebf5'],
-    ['Violet and pink', '#a78bfa', '#ff7ab6', '#5f30e8', '#a98ff6'],
-    ['Mint and sky', '#6ef2c0', '#5cc8ff', '#0f8558', '#6ef2c0'],
-    ['Amber and rose', '#ffb86b', '#ff7ab6', '#e11973', '#f584b7'],
-    ['Ice and indigo', '#dde7ff', '#6c8cff', '#3066e8', '#a1baf7'],
-    ['Lime and teal', '#d4ff6b', '#2ee6c5', '#108570', '#49e9cc'],
+  /* ---------- Your K › Appearance ---------- */
+  const el = id => document.getElementById(id);
+  const ico = n => `<svg class="icon"><use href="#i-${n}"/></svg>`;
+  const MODES = { idle: 'Idle: low energy, slow breathing. Present, but quiet.', listening: 'Listening: motion flows inward while you speak.', thinking: 'Thinking: faster, looping motion while K works out the answer.', speaking: 'Speaking: motion flows outward and follows K’s voice.' };
+  const FAMS = ['Aurora', 'Liquid', 'Spectrum', 'Explorations'];
+  const CHALLENGES = [ // three looks start locked (lib/orb/orb_challenges.dart)
+    { look: 'nebula', title: 'Agenda streak', goal: 'Share an agenda in 10 meetings in a row', target: 10, unit: 'meetings in a row with an agenda', n: () => 1 },
+    { look: 'mercury', title: 'Good meetings', goal: 'Have 3 meetings rated Good', target: 3, unit: 'meetings rated Good', n: () => 2 },
+    { look: 'gyro', title: 'Word collector', goal: 'Teach K 5 acronyms of your own', target: 5, unit: 'acronyms added', n: () => Math.min(5, acr.filter(a => !String(a.id).startsWith('sample-')).length) },
   ];
-  const accentCss = document.head.appendChild(document.createElement('style'));
-  let palette = PALETTES.findIndex(p => p[0] === store.get('da-palette')); if(palette < 0) palette = 3;
-  const tourColours = document.getElementById('tour-colours');
-  function setPalette(i){
-    palette = i; const [name, a, b, light, dark] = PALETTES[i]; store.set('da-palette', name);
-    accentCss.textContent = `:root{--primary:${light};--focus:${light};--ka:${a};--kb:${b}}:root[data-theme="dark"]{--primary:${dark};--focus:${dark}}.auth{--oa:${a};--ob:${b}}`;
-    tourColours.innerHTML = PALETTES.map((p, j) => `<button type="button" role="radio" aria-checked="${j === i}" aria-label="${p[0]}" title="${p[0]}" data-palette="${j}"><i style="--a:${p[1]};--b:${p[2]}"></i></button>`).join('');
-  }
-  setPalette(palette);
-  tourColours.addEventListener('click', e => { const b = e.target.closest('[data-palette]'); if(b){ setPalette(+b.dataset.palette); tourColours.children[palette].focus(); } });
+  const lockOf = id => K.s.unlocked.includes(id) ? null : CHALLENGES.find(c => c.look === id);
+  let kFam = K.look(K.s.look).fam, kPreview = 'auto', kTick = 0;
+  const swatches = () => K.choices().map(i => { const [a, b] = K.colours(K.look(K.s.look), i), on = i === K.pal(); return `<button type="button" class="k-sw" role="radio" aria-checked="${on}" aria-label="${K_PALETTES[i].label}" title="${K_PALETTES[i].label}" data-palette="${i}"><i style="--a:${a};--b:${b}"></i></button>`; }).join('');
+  const bar = c => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${c.target}" aria-valuenow="${c.n()}" aria-label="${c.title}"><i style="width:${c.n() / c.target * 100}%"></i></div>`;
+  const lockedOrb = (id, size) => `<span class="k-locked" style="--s:${size}px"><span class="k-box" data-look="${id}" data-still></span><i>${ico('lock')}</i></span>`;
 
+  function kOrbs(root){ // orbs that show a given look, not the user's K
+    root.querySelectorAll('[data-look]:not(.orb)').forEach(x => {
+      const l = K.look(x.dataset.look), own = l.id === 'mochi' || 'still' in x.dataset, [a, b] = own ? [l.a, l.b] : K.colours(l, K.s.pal);
+      new KOrb(x, { look: l.draw, a, b, mode: 'speaking', energy: l.energy || 0.5, calm: K.s.calm, fps: 'still' in x.dataset ? 0 : 30 });
+    });
+  }
+  function kTiles(){
+    el('k-tiles').innerHTML = K_LOOKS.filter(l => l.fam === kFam).map(l => {
+      const c = lockOf(l.id), on = l.id === K.s.look;
+      return `<button type="button" class="k-tile" aria-pressed="${on}" data-pick-look="${l.id}" aria-label="${c ? `${l.label}, locked. ${c.goal}. ${c.n()} of ${c.target}.` : `${l.label}. ${l.desc}`}">` +
+        (c ? lockedOrb(l.id, 104) : `<span class="k-box" style="--s:104px" data-look="${l.id}"></span>`) +
+        `<b>${l.short}${on ? ico('check') : ''}</b><small>${c ? c.goal : l.desc}</small>` + (c ? `${bar(c)}<small>${c.n()} of ${c.target}</small>` : '') + '</button>';
+    }).join('');
+    kOrbs(el('k-tiles'));
+  }
+  function kChallenges(){
+    el('k-challenges').innerHTML = CHALLENGES.map(c => {
+      const l = K.look(c.look), open = !lockOf(c.look);
+      return `<div class="k-ch">${open ? `<span class="k-box" style="--s:56px" data-look="${l.id}" data-still></span>` : lockedOrb(l.id, 56)}<div><div class="meta"><span class="strong">${c.title}: ${l.short}</span><span class="chip muted">${ico(open ? 'unlock' : 'lock')}${open ? 'Unlocked' : 'Locked'}</span></div><p class="t-caption">${c.goal}</p>${open ? '' : `${bar(c)}<p class="t-caption">${c.n()} of ${c.target} ${c.unit}</p>`}</div>${open && K.s.look !== l.id ? `<button class="btn btn-sm" data-pick-look="${l.id}">Use it</button>` : ''}</div>`;
+    }).join('');
+    kOrbs(el('k-challenges'));
+  }
+  function kPreviewRender(){
+    const m = kPreview === 'auto' ? Object.keys(MODES)[kTick % 4] : kPreview;
+    K.mode(el('k-preview-orb'), m); el('k-state').textContent = MODES[m];
+    document.querySelectorAll('[data-preview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preview === kPreview));
+  }
+  function kRender(){
+    const l = K.look(K.s.look), p = K_PALETTES[K.pal()].label;
+    el('k-name').textContent = l.label; el('k-desc').textContent = `${l.desc} ${p}.`;
+    el('k-pal-cap').textContent = `A colour pair for every style. ${p} is selected.`;
+    ['k-swatches', 'tour-colours'].forEach(id => { const had = el(id).contains(document.activeElement); el(id).innerHTML = swatches(); if(had) el(id).querySelector('[aria-checked="true"]').focus(); });
+    document.querySelectorAll('[data-fam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === kFam));
+    const e = [0.25, 0.55, 0.85].reduce((x, y) => Math.abs(y - K.s.energy) < Math.abs(x - K.s.energy) ? y : x);
+    document.querySelectorAll('[data-energy]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.energy === e));
+    for(const k of ['speed', 'pitch']) document.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', +b.dataset[k] === K.s[k]));
+    el('k-accent').setAttribute('aria-checked', K.s.accent); el('k-calm').setAttribute('aria-checked', K.s.calm); el('k-read').setAttribute('aria-checked', K.s.readAloud); el('k-lang').value = K.s.lang;
+    const foc = document.activeElement?.closest?.('[data-pick-look]')?.dataset.pickLook;
+    kTiles(); kChallenges(); if(foc) el('k-tiles').querySelector(`[data-pick-look="${foc}"]`)?.focus();
+    el('tk-sound').innerHTML = ico(K.s.readAloud ? 'vol' : 'mute'); el('tk-sound').setAttribute('aria-label', K.s.readAloud ? 'Replies are read aloud. Turn off' : 'Replies are silent. Read them aloud');
+  }
+  function checkUnlocks(quiet){
+    const got = CHALLENGES.filter(c => lockOf(c.look) && c.n() >= c.target).map(c => c.look);
+    if(got.length){ K.set({ unlocked: K.s.unlocked.concat(got) }); if(!quiet) setTimeout(() => showToast(`New orb unlocked: ${K.look(got[0]).label}`, 'Use it', () => { kFam = K.look(got[0]).fam; K.set({ look: got[0] }); go('customization'); })); } // after the action's own toast
+    else kChallenges(), kTiles();
+  }
+  document.addEventListener('k-change', kRender);
+  setInterval(() => { if(kPreview === 'auto' && el('customization').classList.contains('is-active')){ kTick++; kPreviewRender(); } }, 3200);
+  document.addEventListener('click', e => {
+    const at = q => e.target.closest(q); let b;
+    if((b = at('[data-palette]'))) K.set({ pal: +b.dataset.palette });
+    else if((b = at('[data-fam]'))){ kFam = b.dataset.fam; kTiles(); }
+    else if((b = at('[data-preview]'))){ kPreview = b.dataset.preview; kPreviewRender(); }
+    else if((b = at('[data-pick-look]'))){ const c = lockOf(b.dataset.pickLook); if(c) showToast(`${K.look(c.look).short} unlocks when you ${c.goal[0].toLowerCase()}${c.goal.slice(1)}.`); else K.set({ look: b.dataset.pickLook }); }
+    else if((b = at('[data-energy]'))) K.set({ energy: +b.dataset.energy });
+    else if((b = at('[data-speed]'))) K.set({ speed: +b.dataset.speed });
+    else if((b = at('[data-pitch]'))) K.set({ pitch: +b.dataset.pitch });
+    else if(at('#k-accent')) K.set({ accent: !K.s.accent });
+    else if(at('#k-calm')) K.set({ calm: !K.s.calm });
+    else if(at('#k-read') || at('#tk-sound')) K.set({ readAloud: !K.s.readAloud });
+  });
+  el('k-lang').onchange = e => K.set({ lang: e.target.value });
+
+  /* ---------- Voice: the browser's own (speechSynthesis) ---------- */
+  function hush(){ try{ speechSynthesis.cancel(); }catch(_){} }
+  function say(text, done){ // done runs once, also if the browser has no voices
+    let over = false; const end = () => { if(!over){ over = true; done(); } };
+    try{ hush(); const u = new SpeechSynthesisUtterance(text); u.lang = K.s.lang; u.rate = K.s.speed; u.pitch = K.s.pitch; u.onend = u.onerror = end; speechSynthesis.speak(u); }catch(_){ end(); }
+    setTimeout(end, Math.min(20000, 4000 + text.split(' ').length * 500));
+  }
+  let playing = 0;
+  el('k-play').onclick = () => {
+    const stop = () => { playing = 0; el('k-play').innerHTML = ico('play') + 'Play sample'; el('k-hear').textContent = 'Play a sample to hear your settings.'; K.mode(el('k-voice-orb'), 'idle'); };
+    if(playing){ hush(); stop(); return; }
+    const run = playing = Date.now(); el('k-play').innerHTML = ico('stop') + 'Stop'; el('k-hear').textContent = 'K is speaking…'; K.mode(el('k-voice-orb'), 'speaking');
+    say('Hi, I’m K. This is how I sound at the speed and pitch you picked.', () => { if(playing === run) stop(); });
+  };
+
+  /* ---------- Talk to K ----------
+     Real in the app (microphone). Here K "hears" one of the suggestions. */
+  const talk = el('dlg-talk'), tk = { mode: 'idle', you: '', k: '', act: '', said: [], run: 0, n: 0 };
+  const TK_STATUS = { idle: 'Tap the orb to talk', listening: 'Listening… tap to stop', thinking: 'Thinking…', speaking: 'K is speaking · tap to stop' };
+  const TK_ASK = ["What's on today?", 'What do I still need to do?', 'Summarise the weekly sync', 'Join the 16:00 Q1 planning'];
+  el('tk-ask').innerHTML = TK_ASK.map(a => `<button type="button" class="chip fchip" data-tk-ask>${a}</button>`).join('');
+  function tkRender(){
+    const busy = tk.mode !== 'idle'; K.mode(el('tk-orb'), tk.mode);
+    el('tk-orb-btn').setAttribute('aria-label', busy ? 'Stop' : 'Talk to K'); el('tk-status').textContent = TK_STATUS[tk.mode];
+    el('tk-you').hidden = !(tk.you || tk.mode === 'listening'); el('tk-you').innerHTML = `<b>You · </b>${esc(tk.you || '…')}`;
+    el('tk-k').textContent = tk.mode === 'speaking' || !busy ? tk.k : '';
+    el('tk-act').hidden = busy || !tk.act; el('tk-act').innerHTML = ico('check') + esc(tk.act);
+    el('tk-ask').hidden = busy; el('tk-mic').innerHTML = ico(busy ? 'stop' : 'mic'); el('tk-mic').setAttribute('aria-label', busy ? 'Stop' : 'Talk to K');
+    if(!busy && tk.k) el('tk-live').textContent = 'K: ' + tk.k; else el('tk-live').textContent = TK_STATUS[tk.mode];
+  }
+  const tkMode = (m, p) => { Object.assign(tk, p, { mode: m, run: tk.run + 1 }); tkRender(); return tk.run; };
+  function tkListen(){
+    hush(); const run = tkMode('listening', { you: '', k: '', act: '' }), words = TK_ASK[tk.n++ % 4].split(' '); let i = 0;
+    const iv = setInterval(() => { if(run !== tk.run) return clearInterval(iv); if(i < words.length){ tk.you = words.slice(0, ++i).join(' '); tkRender(); } else { clearInterval(iv); tkThink(tk.you); } }, 320);
+  }
+  function tkThink(q){
+    hush(); const run = tkMode('thinking', { you: q.trim(), k: '', act: '' });
+    setTimeout(() => { if(run === tk.run) tkSpeak(); }, 900);
+  }
+  function tkSpeak(){
+    const [text, act] = answerTo(tk.you), words = text.match(/\S+\s*/g), run = tkMode('speaking', {}); tk.said.push([tk.you, text, act]);
+    let i = 0, spoken = !K.s.readAloud, shown = false; tk.words = words; tk.pending = act || '';
+    const done = () => { if(run === tk.run && spoken && shown) tkMode('idle', { k: text, act: tk.pending }); };
+    if(K.s.readAloud) say(text, () => { spoken = true; done(); });
+    const iv = setInterval(() => { if(run !== tk.run) return clearInterval(iv); tk.k = words.slice(0, ++i).join('').trim(); tkRender(); if(i >= words.length){ clearInterval(iv); setTimeout(() => { shown = true; done(); }, 450); } }, 240);
+  }
+  function tkTap(){
+    if(tk.mode === 'idle') return tkListen();
+    if(tk.mode === 'listening' && tk.you) return tkThink(tk.you); // sends what K heard so far
+    hush(); tkMode('idle', tk.mode === 'speaking' ? { k: tk.k ? tk.k + ' …' : '', act: tk.pending } : { k: '' });
+  }
+  el('tk-orb-btn').onclick = el('tk-mic').onclick = tkTap;
+  el('tk-ask').onclick = e => { const b = e.target.closest('[data-tk-ask]'); if(b) tkThink(b.textContent); };
+  el('tk-form').onsubmit = e => { e.preventDefault(); const i = el('tk-in'); if(i.value.trim()){ tkThink(i.value); i.value = ''; } };
+  document.querySelector('[data-open="dlg-talk"]').addEventListener('click', () => tkMode('idle', { you: '', k: '', act: '', said: [] }));
+  talk.addEventListener('close', () => { // what was said joins the chat
+    hush(); tk.run++; if(!tk.said.length) return;
+    document.getElementById('suggest')?.remove();
+    tk.said.forEach(([q, a, act]) => { add(esc(q), 'msg-me'); add(`${KAVA}<div class="bubble">${esc(a)}</div>`, 'msg-k'); if(act) add(ico('check') + esc(act), 'msg-act'); });
+    K.paint(log); tk.said = [];
+  });
+  checkUnlocks(true); kRender(); kPreviewRender(); tkRender();
+
+  const tourColours = document.getElementById('tour-colours');
   /* ---------- TOUR ----------
      Add a stop: title, text, spot (selectors; the first visible one counts),
      page behind it, side: true if the spot is in the sidebar (phones open the
@@ -2074,11 +3005,11 @@ dialog::backdrop{background:var(--scrim)}
   const TOUR = [
     { t: 'Hi Mara, I’m K', p: 'I join your meetings, take notes and remind you of your action items. Shall I show you around? It takes about a minute.' },
     { t: 'Your day', p: 'Your meetings for today and tomorrow are here. Press Send K on one and I’ll join it, take notes and write the recap.', spot: ['#chat-panel', '#chat [data-panel-toggle]', '.mobile-top [data-panel-toggle]'] },
-    { t: 'Ask me about your meetings', p: 'For example “What do I still need to do?”.', spot: ['#composer'] },
+    { t: 'Ask me about your meetings', p: 'For example “What do I still need to do?”. If you’d rather talk, press the sound wave next to Send.', spot: ['#composer'] },
     { t: 'Capture a meeting right now', p: 'For a meeting that isn’t in your calendar. This button is on every screen.', spot: ['.side-capture'], side: true },
-    { t: 'Find every recap', p: 'Summary, decisions, action items and transcript, about 5 minutes after the meeting ends.', spot: ['[data-nav="meetings"]'], page: 'meetings', side: true },
+    { t: 'Find every meeting', p: 'Read along while I’m in a meeting. Afterwards you’ll find the summary, decisions, action items and transcript here.', spot: ['[data-nav="meetings"]'], page: 'meetings', side: true },
     { t: 'Teach me your acronyms', p: 'Add the terms your company uses, so I get them right in every transcript.', spot: ['[data-nav="dictionary"]'], page: 'dictionary', side: true },
-    { t: 'Make me yours', p: 'Pick a colour and see what changes. Your recap settings are here too.', spot: ['[data-nav="customization"]'], page: 'customization', side: true, colours: true },
+    { t: 'Make me yours', p: 'Pick a colour and see what changes. My look, my voice and your recap settings are here too.', spot: ['[data-nav="customization"]'], page: 'customization', side: true, colours: true },
     { t: 'Everything else', p: 'Search, transcript status, settings and help. You can take this tour again from Help.', spot: ['.profile-btn'], side: true },
     { t: 'You’re all set', p: 'Ask me something, or send me to your next meeting.' },
   ];

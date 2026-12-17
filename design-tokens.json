@@ -50,7 +50,7 @@
       "primary": {
         "light": "#171717",
         "dark": "#E4E4E7",
-        "usage": "Primary button, checked, switch on, active tab, selected chip, K avatar, progress, charts, unread dot"
+        "usage": "Primary button, checked, switch on, active tab, selected chip, progress, charts, unread dot"
       },
       "onPrimary": {
         "light": "#FFFFFF",

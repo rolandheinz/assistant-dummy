@@ -1,6 +1,6 @@
 # Screen and interaction spec
 
-Screens in the order users meet them. Each section lists purpose, layout, states and behaviour. The screenshots are in `reference/screenshots/` (taken from the Flutter app). The live version is `reference/digital-assistant-clickdummy.html`, where each screen has its own URL hash (for example `#meetings`). K's orb and Talk to K are not in the click dummy; their HTML reference is `reference/k-orb-prototype.html`.
+Screens in the order users meet them. Each section lists purpose, layout, states and behaviour. The screenshots are in `reference/screenshots/` (taken from the Flutter app). The live version is `reference/digital-assistant-clickdummy.html`, where each screen has its own URL hash (for example `#meetings`). It includes K's orb (the same 15 looks, drawn by the prototype's code), Your K and Talk to K; only listening is simulated there. `reference/digital-assistant-components.html` shows every component with its states. `reference/k-orb-prototype.html` is the original orb and voice prototype.
 
 ---
 
@@ -76,7 +76,7 @@ K introduces itself and points at the real app; nothing is a mock-up. The page i
 | 1 Your day | calendar panel (tablet and phone: the calendar button) | Chat |
 | 2 Ask me about your meetings | composer | Chat |
 | 3 Capture a meeting right now | Capture meeting | Chat |
-| 4 Find every recap | Meetings | Meetings |
+| 4 Find every meeting | Meetings | Meetings |
 | 5 Teach me your acronyms | Dictionary | Dictionary |
 | 6 Make me yours, with K's colour swatches | Your K | Your K |
 | 7 Everything else | profile button | Chat |
@@ -100,7 +100,7 @@ K introduces itself and points at the real app; nothing is a mock-up. The page i
 
 **Calendar panel**
 - Large clock (HH:MM, updates live) and the full date at the top.
-- If a capture is running: a **Now · Recording** tile with **Stop capturing**.
+- If a capture is running: a **Now · Recording** tile (`27c-live-calendar.png`) with the last words said and **Stop capturing**. Tapping it opens the live transcript. After stopping, the same tile shows Processing, a progress bar and the current step; when the recap is ready, the meeting moves into Today.
 - **Today:**
   - All meetings in time order.
   - A **now line** sits between the last started meeting and the next one.
@@ -119,7 +119,8 @@ K introduces itself and points at the real app; nothing is a mock-up. The page i
   - Empty link: "Paste the meeting link to continue." Not a link: "This doesn't look like a link. Check it and try again."
   - Google Meet with another host: "Google Meet links start with meet.google.com."
   - Secret without password: "Enter the meeting password."
-- **On start:** the dialog closes, the app goes to Chat (from any screen), a toast says "K is joining the meeting", and the Now tile appears in the calendar with the title.
+- **On start:** the dialog closes, the **live transcript** opens on Meetings (from any screen, see 3.1), a toast says "K is joining the meeting", and the Now tile appears in the calendar.
+- **One meeting at a time:** while K is in a meeting, Capture meeting shows the toast "K is still in “Client call”. Stop that capture first." with **Open**, instead of the dialog.
 - **Opened from:** the sidebar only (every screen), so there is exactly one Capture meeting button on any screen.
 - In-person recording and uploading a recording were removed in 2.2.
 
@@ -141,7 +142,7 @@ Full-screen voice conversation. Opened from Chat (the composer's Talk to K butto
 - Screen readers hear each state and then K's whole answer, not word by word.
 
 ## 3. Meetings · `#meetings` · `07-meetings.png`, `08-meetings-failed.png`
-**Header:** "Meetings", "Recaps and transcripts of your past meetings". Action: Past meetings (tablet only). Capture meeting is in the sidebar, not repeated here.
+**Header:** "Meetings", "Live transcripts, recaps and past meetings". Action: Past meetings (tablet only). Capture meeting is in the sidebar, not repeated here.
 - **Ask K** (primary button with chat icon, floating in the **bottom-right corner** of the meeting details; 24 px from the edges, 16 px on phones): opens a **small chat window** above it, about this meeting only. You stay on Meetings. Shown only for meetings with a transcript (Transcribed); processing, failed and not-recorded meetings have nothing to ask about yet.
   - Window: 380 × 520 px max (phones: full width minus 16 px margins), radius 16, float shadow, opens with a short fade + scale from the corner. Header: K avatar, "Ask K", "About Weekly sync · Today, 09:30–10:15", × ("Close chat").
   - K's greeting: "Ask me anything about Weekly sync. I answer only from its recap and transcript."
@@ -167,11 +168,39 @@ Full-screen voice conversation. Opened from Chat (the composer's Talk to K butto
 | Status | Main area |
 |---|---|
 | Transcribed | Title + status, type and quality chips, date/time/place/people, participants, tags, "…" menu (Copy recap link · Export transcript · Delete recording). Tabs: **Summary** (text, numbered decisions, open questions), **Quality**, **Action items** (checkbox rows; checking one shows a toast), **Transcript** (search plus timestamp · speaker · text) |
-| Processing | Progress bar with time left, and a notice "You'll get a message when the recap is ready" |
+| Recording | **Live transcript**, see 3.1 |
+| Processing | Progress of the recap, see 3.1 |
 | Failed | Error notice with the reason, and **Upload a recording** + "What can I do?" (opens Help) |
 | Not recorded | Empty state: "K wasn't in this meeting" |
 
 **Delete recording** always opens a confirm dialog that says what's lost and that it can't be undone. Action items stay.
+
+## 3.1 Live meeting · `27-live-transcript.png`, `27b-preparing-recap.png`, `27d-live-phone.png`
+A captured meeting on the Meetings page, from the first word to the recap. In the list it's on top, under **Now**.
+
+**While K is in the meeting (Recording)**
+- Title, Recording chip, type badge; "Today, 14:02 · 03:15 · Video call · 4 people" (start, running time). **Stop capturing** is the primary button: top right, full width on phones.
+- **Live transcript:** time, speaker and text. The words appear while they're being said, and that row is highlighted. Below the list: K's orb (listening) with "Priya Nair is speaking" or "K is listening". Before the first word: "What people say appears here."
+- The list **follows** the conversation. Scrolling up pauses that and shows **Jump to latest**; that button, or scrolling back down, follows again.
+- Participants and tags come after the transcript. No Ask K yet.
+- You can leave the page: the capture goes on, and the Now tile in the calendar leads back.
+- Screen readers hear each finished line, not every word.
+
+**After Stop capturing (Processing)**
+- Nothing more is written down. A sentence cut off by stopping ends with "…".
+- Toast "Stopped. K is preparing the recap" with **Resume**, which continues the same transcript (for a tap by mistake).
+- "K is preparing the meeting information" with K's orb (thinking), percent, a **progress bar** and four steps: Finishing the transcript · Writing the summary · Finding decisions and action items · Checking the meeting quality.
+- Notice: "You can leave this page. You'll get a message when the recap is ready, usually within 5 minutes after the meeting ends."
+- "Transcript so far" stays readable.
+
+**When it's ready (Transcribed)**
+- On the page, the recap replaces the progress. Anywhere else: toast "The recap of “Client call” is ready" with **Open recap**.
+- Summary, decisions, open questions and action items hold only what was said until stopping. Stopped too early for a summary: the recap says so and there is no quality rating.
+- Signing out ends a running capture.
+
+**Prototype:** a sample conversation with four speakers (about a minute and a half) and 12 seconds of preparing. K doesn't join a real meeting or use the microphone here.
+
+Flutter: `LiveMeeting` (`lib/data/live_meeting.dart`), `DaLiveTranscript`, `DaPreparing` (`lib/widgets/da_live_meeting.dart`), `DaLiveCaptureTile`.
 
 ## 3a. Search meetings · `#search` (profile menu) · `18-search.png`
 **Header:** "Search meetings", "Find past meetings by what was said, who was there, tags, type, status and quality". Advanced search over past meetings.
@@ -262,6 +291,7 @@ Acronyms used to be a tab here; since 2.3 they have their own page, the Dictiona
 - **Counts:** Transcribed ("Transcript and recap ready") · Processing ("Recap in about 5 minutes") · Failed ("Can be tried again") · Not recorded ("K wasn't in the meeting").
 - **List** in one card, grouped by day (newest first). Row: time range, title, status chip, a line underneath, and the next step:
   - Transcribed: "Video call · 5 people", **Open recap** (opens the meeting on Meetings).
+  - Recording: "K is in this meeting now.", **Read along** (opens the live transcript).
   - Processing: "K is writing the transcript and recap. Ready in about 5 minutes."
   - Failed: the reason in red, **Try again** → the row becomes Processing, toast "K is trying “Hiring sync” again. The recap follows in about 5 minutes."
   - Not recorded: "K wasn't in this meeting."
@@ -284,7 +314,7 @@ Acronyms used to be a tab here; since 2.3 they have their own page, the Dictiona
 | Status | Chip | Meaning |
 |---|---|---|
 | K joins | accent fill | K is scheduled to join |
-| Recording | outline + pulsing red dot | K is in the meeting now |
+| Recording | outline + pulsing red dot | K is in the meeting now; open it to read along |
 | Processing | sunken fill + clock icon | Ended; transcript and recap in progress |
 | Transcribed | muted outline + check | Recap ready |
 | Failed | red outline + alert icon | Something went wrong; open it to see why |

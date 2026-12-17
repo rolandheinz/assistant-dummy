@@ -74,14 +74,16 @@ class DaDialog extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// Opens the capture dialog and, if the user starts capturing, starts the
-/// live capture and goes to Chat, where the Now tile shows in the calendar.
-/// Used by the sidebar, Chat and Meetings.
+/// live capture and opens its live transcript on Meetings. K can only be in one
+/// meeting at a time: while it is in one, this says so. Used by the sidebar.
 Future<void> captureMeeting(BuildContext context) async {
   final app = AppStateScope.of(context);
+  if (app.liveCapture case final live?) {
+    return showDaToast(context, 'K is still in “${live.title}”. Stop that capture first.', actionLabel: 'Open', onAction: () => app.openMeeting(live.id));
+  }
   final s = await showCaptureDialog(context);
   if (s == null || !context.mounted) return;
-  app.startCapture(s);
-  app.goTo(Destination.chat);
+  app.openMeeting(app.startCapture(s).id);
   showDaToast(context, 'K is joining the meeting');
 }
 
@@ -281,7 +283,7 @@ class _HelpDialogState extends State<_HelpDialog> {
     final steps = [
       ('Send K or capture a meeting.', 'K joins the video call as a participant called "K (notetaker)". In-person meetings are recorded on your device.'),
       ('K announces the recording.', 'A short notice appears in the meeting chat so everyone knows.'),
-      ('K transcribes as people speak.', "Each line gets the speaker's name and a timestamp. Your company vocabulary helps with acronyms."),
+      ('K transcribes as people speak.', "Open the meeting to read along live. Each line gets the speaker's name and a timestamp, and your company vocabulary helps with acronyms."),
       ('The recap arrives about 5 minutes later.', 'Summary, decisions and action items, sent to everyone who attended.'),
       ('K follows up on action items', "the day before and on the due date, until they're done."),
     ];
@@ -299,7 +301,7 @@ class _HelpDialogState extends State<_HelpDialog> {
         ])),
       ('Status', Column(children: [
           _legend(const DaMeetingStatusChip(MeetingStatus.kJoins), 'K is scheduled to join this meeting.'),
-          _legend(const DaMeetingStatusChip(MeetingStatus.recording), 'K is in the meeting now and recording.'),
+          _legend(const DaMeetingStatusChip(MeetingStatus.recording), 'K is in the meeting now. Open it to read along live.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.processing), 'The meeting has ended. K is writing the transcript and recap.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.transcribed), 'The transcript and recap are ready.'),
           _legend(const DaMeetingStatusChip(MeetingStatus.failed), 'Something went wrong, e.g. an expired link. Open the meeting to see why and what to do.'),
@@ -310,7 +312,7 @@ class _HelpDialogState extends State<_HelpDialog> {
               'In the sidebar, on every screen. Start recording a meeting now: Google Meet, any other video meeting, or one with a password.'),
           _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, child: const Text('Send K')), 'K joins this meeting from your calendar when it starts.'),
           _legend(FButton(variant: .outline, mainAxisSize: .min, onPress: () {}, prefix: const Icon(FLucideIcons.square), child: const Text('Stop capturing')),
-              'K leaves the meeting and starts writing the recap.'),
+              'K leaves the meeting and prepares the recap. A progress bar shows how far it is. Stopped by mistake? Press Resume.'),
           _legend(const FCheckbox(value: true), 'Mark one of your action items as done. K stops reminding you.'),
           _legend(const Icon(FLucideIcons.panelLeft), 'Collapse or expand the sidebar.'),
           _legend(const Icon(FLucideIcons.ellipsis), 'More actions, e.g. copy the recap link, export the transcript, delete a recording.'),

@@ -9,25 +9,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/acronym.dart';
+import 'data/live_meeting.dart';
 import 'data/sample_data.dart';
 import 'orb/orb_challenges.dart';
 import 'orb/orb_style.dart';
 import 'voice/k_voice.dart';
 
+export 'data/live_meeting.dart' show CaptureSession, LiveMeeting, LivePhase;
 export 'data/sample_data.dart' show CaptureType;
 
 enum Destination { chat, meetings, search, dictionary, customization, insights, settings, transcripts, users }
-
-class CaptureSession {
-  CaptureSession(this.title, this.type, {required this.link, this.password});
-  final String title;
-  final CaptureType type;
-  final String link;
-
-  /// Only for [CaptureType.secret].
-  final String? password;
-}
-
 
 class AppState extends ChangeNotifier {
   AppState(this._prefs)
@@ -158,7 +149,7 @@ class AppState extends ChangeNotifier {
   /// Every tag in use, for suggestions. Sorted, case-insensitive unique.
   List<String> get allTags {
     final seen = <String, String>{};
-    for (final m in [...pastMeetings, ...upcomingMeetings]) {
+    for (final m in [...meetings, ...upcomingMeetings]) {
       for (final t in tagsFor(m)) {
         seen.putIfAbsent(t.toLowerCase(), () => t);
       }
@@ -280,7 +271,7 @@ class AppState extends ChangeNotifier {
   // Orbs to unlock (see orb/orb_challenges.dart). Once unlocked, always unlocked.
   final Set<OrbLook> _unlocked;
   bool isUnlocked(OrbLook l) => OrbChallenge.forLook(l) == null || _unlocked.contains(l);
-  int progressOf(OrbChallenge c) => c.progress(meetings: pastMeetings, acronyms: _acronyms);
+  int progressOf(OrbChallenge c) => c.progress(meetings: meetings, acronyms: _acronyms);
 
   OrbChallenge? _newUnlock;
 
@@ -313,7 +304,7 @@ class AppState extends ChangeNotifier {
 
   /// The meeting the Meetings page shows. Set by search results (and by
   /// selecting a meeting on Meetings, so it's still selected when you return).
-  /// Setting it doesn't rebuild: Meetings tracks its own selection.
+  /// Setting it doesn't rebuild; [openMeeting] does.
   String? meetingId;
 
   /// Opens a meeting's details on the Meetings page.
@@ -335,6 +326,7 @@ class AppState extends ChangeNotifier {
   void signOut() {
     _signedIn = false;
     _tourStep = null;
+    _dropCaptures();
     notifyListeners();
   }
 
@@ -364,17 +356,75 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Live capture shown at the top of the calendar panel
-  CaptureSession? _live;
-  CaptureSession? get liveCapture => _live;
-  void startCapture(CaptureSession s) {
-    _live = s;
-    notifyListeners();
+  // Meetings captured since signing in, newest first: live, being prepared or
+  // done. Kept in memory only. TODO(backend): store them with the meetings.
+  final List<LiveMeeting> _captures = [];
+  List<LiveMeeting> get captures => List.unmodifiable(_captures);
+
+  /// Every meeting for the Meetings page, status and search, newest first.
+  List<Meeting> get meetings => [for (final c in _captures) c.meeting, ...pastMeetings];
+
+  /// The capture behind a meeting, if it was captured in this session.
+  LiveMeeting? captureOf(String meetingId) {
+    for (final c in _captures) {
+      if (c.id == meetingId) return c;
+    }
+    return null;
   }
 
-  void stopCapture() {
-    _live = null;
+  /// The meeting K is in right now. K can only be in one at a time.
+  LiveMeeting? get liveCapture {
+    for (final c in _captures) {
+      if (c.phase == LivePhase.live) return c;
+    }
+    return null;
+  }
+
+  LiveMeeting startCapture(CaptureSession s) {
+    liveCapture?.stop();
+    late final LiveMeeting capture;
+    capture = LiveMeeting(s, onPhase: () {
+      if (capture.phase == LivePhase.ready) {
+        _newRecap = capture;
+        _checkUnlocks();
+      }
+      notifyListeners();
+    });
+    _captures.insert(0, capture);
     notifyListeners();
+    return capture;
+  }
+
+  void stopCapture() => liveCapture?.stop();
+
+  /// Takes back a stop while the recap isn't finished, unless K is already in
+  /// another meeting.
+  void resumeCapture(LiveMeeting c) {
+    if (liveCapture == null && _captures.contains(c)) c.resume();
+  }
+
+  LiveMeeting? _newRecap;
+
+  /// The captured meeting whose recap just got ready, once; the shell shows a
+  /// toast for it.
+  LiveMeeting? takeNewRecap() {
+    final c = _newRecap;
+    _newRecap = null;
+    return c;
+  }
+
+  void _dropCaptures() {
+    for (final c in _captures) {
+      c.dispose();
+    }
+    _captures.clear();
+    _newRecap = null;
+  }
+
+  @override
+  void dispose() {
+    _dropCaptures();
+    super.dispose();
   }
 }
 

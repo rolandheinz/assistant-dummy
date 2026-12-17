@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/live_meeting.dart';
 import '../data/sample_data.dart';
 import '../theme/da_tokens.dart';
 import 'da_components.dart';
@@ -164,31 +165,84 @@ class DaMeetingTile extends StatelessWidget {
   }
 }
 
-/// "Now · Recording" tile at the top of the calendar while a capture runs.
+/// The captured meeting at the top of the calendar. While K is in it: what is
+/// being said and Stop capturing; after that, the progress of the recap. Tap it
+/// to open the meeting.  (HTML: .ev.live)
 class DaLiveCaptureTile extends StatelessWidget {
-  const DaLiveCaptureTile({super.key, required this.title, required this.onStop});
-  final String title;
+  const DaLiveCaptureTile({super.key, required this.meeting, required this.onOpen, required this.onStop});
+  final LiveMeeting meeting;
+  final VoidCallback onOpen;
   final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: DaSpace.s2, vertical: 10),
-      decoration: BoxDecoration(color: c.bgSunken, borderRadius: DaRadius.mdAll),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 48, child: Text('Now', style: DaType.bodyStrong.copyWith(fontSize: 14, color: c.textPrimary))),
-        const SizedBox(width: DaSpace.s3),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: DaType.bodyStrong.copyWith(color: c.textPrimary)),
-            const SizedBox(height: 4),
-            const DaMeetingStatusChip(MeetingStatus.recording),
-            const SizedBox(height: DaSpace.s2),
-            FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onStop, prefix: const Icon(FLucideIcons.square), child: const Text('Stop capturing')),
-          ]),
-        ),
-      ]),
+    final caption = DaType.caption.copyWith(color: c.textMuted);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DaSpace.s2),
+      child: ListenableBuilder(
+        listenable: meeting,
+        builder: (context, _) {
+          final live = meeting.phase == LivePhase.live;
+          final line = meeting.lines.lastOrNull;
+          // The time column's width, so the text lines up with the list below.
+          const indent = 48 + DaSpace.s3;
+          return Container(
+            decoration: BoxDecoration(color: c.bgSunken, borderRadius: DaRadius.mdAll),
+            padding: const EdgeInsets.symmetric(horizontal: DaSpace.s2, vertical: 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              FTappable(
+                semanticsLabel: live ? 'Open the live transcript of ${meeting.title}' : 'Open ${meeting.title}, K is preparing the recap',
+                excludeSemantics: true,
+                onPress: onOpen,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 48, child: Text(live ? 'Now' : hhmm(meeting.startedAt), style: DaType.bodyStrong.copyWith(fontSize: 14, color: c.textPrimary))),
+                  const SizedBox(width: DaSpace.s3),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(meeting.title, style: DaType.bodyStrong.copyWith(color: c.textPrimary)),
+                      const SizedBox(height: 4),
+                      DaMeetingStatusChip(live ? MeetingStatus.recording : MeetingStatus.processing),
+                      const SizedBox(height: DaSpace.s2),
+                      if (live)
+                        // Always two lines high, so the list below doesn't jump.
+                        SizedBox(
+                          height: 2 * caption.fontSize! * caption.height! + 2,
+                          child: Text(line == null ? 'K is listening' : '${line.speaker.split(' ').first}: ${_tail(line.text)}', maxLines: 2, overflow: TextOverflow.ellipsis, style: caption),
+                        )
+                      else ...[
+                        DaProgress(meeting.progress, semanticLabel: 'Preparing the recap'),
+                        const SizedBox(height: 6),
+                        Text(meeting.step.label, style: caption),
+                      ],
+                    ]),
+                  ),
+                  const SizedBox(width: DaSpace.s1),
+                  Icon(FLucideIcons.chevronRight, size: 18, color: c.textMuted),
+                ]),
+              ),
+              if (live) ...[
+                const SizedBox(height: DaSpace.s2),
+                Padding(
+                  padding: const EdgeInsets.only(left: indent),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onStop, prefix: const Icon(FLucideIcons.square), child: const Text('Stop capturing')),
+                  ),
+                ),
+              ],
+            ]),
+          );
+        },
+      ),
     );
+  }
+
+  /// The last words, so the newest are always visible.
+  static String _tail(String text) {
+    const keep = 46;
+    if (text.length <= keep) return text;
+    final cut = text.indexOf(' ', text.length - keep);
+    return '…${text.substring(cut < 0 ? text.length - keep : cut + 1)}';
   }
 }

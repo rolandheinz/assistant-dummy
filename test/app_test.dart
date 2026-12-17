@@ -413,8 +413,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
       expect(state.liveCapture?.title, 'Client call');
-      expect(state.destination, Destination.chat);
+      expect(state.destination, Destination.meetings);
       expect(find.text('K is joining the meeting'), findsOneWidget);
+      expect(find.text('LIVE TRANSCRIPT'), findsOneWidget);
+      state.signOut(); // ends the capture and its timers
+      await tester.pumpAndSettle();
     });
   }
 

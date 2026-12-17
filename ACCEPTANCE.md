@@ -29,7 +29,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 ## Shell
 - [ ] Clicking the "Digital Assistant" wordmark (sidebar, phone top bar, drawer) goes to Chat.
 - [ ] The sidebar collapses to 72 px with tooltips, and the state survives a reload.
-- [ ] **Capture meeting** is in the sidebar on every screen (icon + tooltip when collapsed, also in the phone drawer); starting a capture from any screen goes to Chat and shows the Now tile. No screen shows a second Capture meeting button.
+- [ ] **Capture meeting** is in the sidebar on every screen (icon + tooltip when collapsed, also in the phone drawer); starting a capture from any screen opens its live transcript on Meetings. No screen shows a second Capture meeting button.
 - [ ] The profile menu contains, in groups: Search meetings, Transcript status | Settings, User management | Golden meeting rules, Help, Legal | Appearance (Light / Dark only) | Sign out.
 - [ ] The sidebar shows Chat, Meetings, Dictionary, Data Insights, Your K (no Search).
 - [ ] Appearance defaults to **Dark** (whatever the OS setting); Settings and the profile menu offer only Light and Dark; the choice survives a reload.
@@ -53,7 +53,7 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Every action K takes shows an action line.
 - [ ] The header orb shows Thinking while K answers, then Speaking briefly, then Idle.
 - [ ] The composer's **Talk to K** button (next to Send) opens Talk to K. It is the only Talk to K button in the app (no second one in the Chat header or in Your K).
-- [ ] Capture meeting: Google Meet, General and Secret each show the right fields; missing title, link or (Secret) password show their errors; a Google Meet type rejects other links; starting shows the Now · Recording tile with Stop capturing.
+- [ ] Capture meeting: Google Meet, General and Secret each show the right fields; missing title, link or (Secret) password show their errors; a Google Meet type rejects other links; starting opens the live transcript, and the calendar shows the Now · Recording tile with Stop capturing.
 
 ## Talk to K
 - [ ] Tapping the orb listens (status "Listening… tap to stop") and shows the words live; when you stop talking, K thinks and answers word by word, out loud if Read aloud is on.
@@ -77,6 +77,16 @@ A screen is done when every box is ticked, in **light and dark**, at **1440, 102
 - [ ] Selecting an item marks it and shows the matching recap state (Transcribed / Processing / Failed / Not recorded).
 - [ ] Action items: checking one shows a toast, the row is struck through, and the chip changes to Done.
 - [ ] Delete recording asks for confirmation first.
+
+## Live meeting
+- [ ] The live transcript shows time, speaker and text while people speak; the row being said is highlighted and the running time counts.
+- [ ] The list follows the conversation; scrolling up stops that and shows Jump to latest, which follows again.
+- [ ] Leaving the page doesn't stop the capture; the Now tile shows the last words and opens the transcript.
+- [ ] While K is in a meeting, Capture meeting says so and offers Open.
+- [ ] Stop capturing (on Meetings or in the calendar) stops the transcript at once and shows the progress bar with percent and the four steps; Resume continues the same transcript.
+- [ ] When it's done, the recap replaces the progress bar; on any other page a toast offers Open recap. The recap holds only what was said.
+- [ ] The captured meeting is in the past-meetings list, Today, Transcript status and (once stopped) Search.
+- [ ] Everything fits at 390 px, and reduce motion is respected.
 
 ## Search
 - [ ] **Search meetings** opens from the profile menu (also in the phone drawer's profile menu).

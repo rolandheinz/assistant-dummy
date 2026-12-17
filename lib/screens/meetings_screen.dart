@@ -12,6 +12,7 @@ import '../theme/da_tokens.dart';
 import '../widgets/da_calendar.dart';
 import '../widgets/da_components.dart';
 import '../widgets/da_dialogs.dart';
+import '../widgets/da_live_meeting.dart';
 import '../widgets/da_meeting_chat.dart';
 import '../widgets/da_shell.dart';
 
@@ -22,30 +23,25 @@ class MeetingsScreen extends StatefulWidget {
 }
 
 class _MeetingsScreenState extends State<MeetingsScreen> {
-  late String _selectedId = _initialId();
   bool _onlyIssues = false;
 
-  /// The meeting opened from Search (or selected last time), else the newest.
-  String _initialId() {
-    final id = context.getInheritedWidgetOfExactType<AppStateScope>()?.notifier?.meetingId;
-    return pastMeetings.any((m) => m.id == id) ? id! : pastMeetings.first.id;
-  }
-
-  Meeting get _selected => pastMeetings.firstWhere((m) => m.id == _selectedId, orElse: () => pastMeetings.first);
-
   void _select(Meeting m) {
-    setState(() => _selectedId = m.id);
-    AppStateScope.of(context).meetingId = m.id;
+    setState(() => AppStateScope.of(context).meetingId = m.id);
     // Close the end drawer if the panel isn't docked.
     if (!DaShell.panelDocked(context)) Navigator.of(context).maybePop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final app = AppStateScope.of(context);
+    final meetings = app.meetings;
+    // The meeting opened last (here, from Search or by capturing), else the newest.
+    final m = meetings.firstWhere((m) => m.id == app.meetingId, orElse: () => meetings.first);
     return DaShell(
       panelLabel: 'Past meetings',
       panel: _PastMeetingsPanel(
-        selectedId: _selectedId,
+        meetings: meetings,
+        selectedId: m.id,
         onlyIssues: _onlyIssues,
         onFilter: (v) => setState(() => _onlyIssues = v),
         onSelect: _select,
@@ -53,13 +49,12 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       body: Builder(
         // Builder: the panel button looks up the DaShell above this context.
         builder: (context) {
-          final m = _selected;
           final canAsk = m.status == MeetingStatus.transcribed;
           return Stack(children: [
             DaPage(children: [
               DaPageHeader(
                 title: 'Meetings',
-                caption: 'Recaps and transcripts of your past meetings',
+                caption: 'Live transcripts, recaps and past meetings',
                 actions: [?DaShell.panelButton(context)],
               ),
               const SizedBox(height: DaSpace.s6),
@@ -78,8 +73,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
 }
 
 class _PastMeetingsPanel extends StatelessWidget {
-  const _PastMeetingsPanel({required this.selectedId, required this.onlyIssues, required this.onFilter, required this.onSelect});
+  const _PastMeetingsPanel({required this.meetings, required this.selectedId, required this.onlyIssues, required this.onFilter, required this.onSelect});
 
+  final List<Meeting> meetings;
   final String selectedId;
   final bool onlyIssues;
   final ValueChanged<bool> onFilter;
@@ -89,12 +85,13 @@ class _PastMeetingsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = pastMeetings.where((m) => !onlyIssues || _isIssue(m)).toList();
+    final list = meetings.where((m) => !onlyIssues || _isIssue(m)).toList();
     final children = <Widget>[];
     String? day;
     for (final m in list) {
-      if (m.dayLabel != day) {
-        day = m.dayLabel;
+      final label = m.status == MeetingStatus.recording ? 'Now' : m.dayLabel;
+      if (label != day) {
+        day = label;
         children.add(DaDayLabel(day));
       }
       children.add(DaMeetingTile(meeting: m, showWhere: false, selected: m.id == selectedId, onTap: () => onSelect(m)));
@@ -144,10 +141,16 @@ class _Recap extends StatelessWidget {
         ]),
       ],
     );
-    // Date line, then participants and tags: shown for every status.
+    // Date line, then participants and tags: shown for every status. Live and
+    // being prepared: the transcript or progress comes first, so `when` goes last.
+    final live = m.status == MeetingStatus.recording;
+    final capture = AppStateScope.of(context).captureOf(m.id);
+    final underway = live || m.status == MeetingStatus.processing;
+    Widget date(String time) => Text('${m.dayLabel}, $time · ${m.where}${m.people > 0 ? ' · ${m.people} people' : ''}',
+        style: DaType.caption.copyWith(color: c.textMuted, fontFeatures: const [FontFeature.tabularFigures()]));
+    final span = date('${hhmm(m.start)}–${hhmm(m.end)}');
     final when = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${m.dayLabel}, ${hhmm(m.start)}–${hhmm(m.end)} · ${m.where}${m.people > 0 ? ' · ${m.people} people' : ''}',
-          style: DaType.caption.copyWith(color: c.textMuted)),
+      if (!underway) span,
       const SizedBox(height: DaSpace.s4),
       _Participants(meeting: m),
       const SizedBox(height: DaSpace.s4),
@@ -157,16 +160,32 @@ class _Recap extends StatelessWidget {
     return DaCard(
       child: switch (m.status) {
         MeetingStatus.transcribed => _Transcribed(meeting: m, header: header, when: when),
-        MeetingStatus.processing => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            header, const SizedBox(height: 4), when, const SizedBox(height: DaSpace.s4),
-            Row(children: [
-              Expanded(child: Text('Writing the transcript and summary', style: DaType.caption.copyWith(color: c.textMuted))),
-              Text('About 3 min left', style: DaType.caption.copyWith(color: c.textMuted)),
-            ]),
-            const SizedBox(height: 6),
-            const DaProgress(0.65, semanticLabel: 'Processing, 65 percent'),
+        MeetingStatus.recording when capture != null => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _LiveHeader(
+              header: header,
+              date: ListenableBuilder(listenable: capture, builder: (context, _) => date('${hhmm(m.start)} · ${LiveMeeting.clock(capture.elapsed)}')),
+              onStop: () => stopCapturing(context, capture),
+            ),
             const SizedBox(height: DaSpace.s4),
-            const DaNotice(title: "You'll get a message when the recap is ready", body: 'Usually within 5 minutes after the meeting ends.'),
+            const DaLabel('Live transcript'),
+            const SizedBox(height: DaSpace.s2),
+            DaLiveTranscript(key: ValueKey(m.id), meeting: capture),
+            when,
+          ]),
+        MeetingStatus.processing => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            header, const SizedBox(height: 4), span, const SizedBox(height: DaSpace.s5),
+            // The sample meeting stands still at 65%. TODO(backend)
+            if (capture == null) const DaPreparing(0.65) else ListenableBuilder(listenable: capture, builder: (context, _) => DaPreparing(capture.progress)),
+            const SizedBox(height: DaSpace.s4),
+            const DaNotice(title: "You can leave this page", body: 'You’ll get a message when the recap is ready, usually within 5 minutes after the meeting ends.'),
+            // What was said is already there, so it stays readable meanwhile.
+            if (m.transcript.isNotEmpty) ...[
+              const SizedBox(height: DaSpace.s5),
+              const DaLabel('Transcript so far'),
+              const SizedBox(height: DaSpace.s1),
+              for (final (i, l) in m.transcript.indexed) DaTranscriptLine(l, first: i == 0),
+            ],
+            when,
           ]),
         MeetingStatus.failed => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             header, const SizedBox(height: 4), when, const SizedBox(height: DaSpace.s4),
@@ -186,6 +205,23 @@ class _Recap extends StatelessWidget {
   }
 }
 
+/// Title and date with Stop capturing next to them; below them on phones.
+class _LiveHeader extends StatelessWidget {
+  const _LiveHeader({required this.header, required this.date, required this.onStop});
+  final Widget header;
+  final Widget date;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [header, const SizedBox(height: 4), date]);
+    final compact = DaLayout.isCompact(context);
+    final stop = FButton(mainAxisSize: compact ? .max : .min, onPress: onStop, prefix: const Icon(FLucideIcons.square), child: const Text('Stop capturing'));
+    if (compact) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [text, const SizedBox(height: DaSpace.s3), stop]);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: text), const SizedBox(width: DaSpace.s4), stop]);
+  }
+}
+
 class _Transcribed extends StatefulWidget {
   const _Transcribed({required this.meeting, required this.header, required this.when});
   final Meeting meeting;
@@ -201,7 +237,7 @@ class _TranscribedState extends State<_Transcribed> {
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     final m = widget.meeting;
-    final items = actionItems;
+    final items = m.actions;
     Widget body(int tab) => switch (tab) {
       0 => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (m.summary != null) Text(m.summary!, style: DaType.body.copyWith(color: c.textPrimary)),
@@ -230,7 +266,7 @@ class _TranscribedState extends State<_Transcribed> {
             for (final q in m.openQuestions) Text(q, style: DaType.caption.copyWith(color: c.textMuted)),
           ],
         ]),
-      1 => Column(children: [
+      1 => items.isEmpty ? Text('No action items came up in this meeting.', style: DaType.body.copyWith(color: c.textMuted)) : Column(children: [
           for (var i = 0; i < items.length; i++)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -267,20 +303,7 @@ class _TranscribedState extends State<_Transcribed> {
         ]),
       3 => _Quality(meeting: m),
       _ => Column(children: [
-          for (var i = 0; i < m.transcript.length; i++)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: c.borderSubtle))),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 56, child: Text(m.transcript[i].time, style: DaType.caption.copyWith(fontSize: 14, color: c.textMuted, fontFeatures: const [FontFeature.tabularFigures()]))),
-                Expanded(
-                  child: Text.rich(TextSpan(style: DaType.caption.copyWith(fontSize: 14, height: 20 / 14, color: c.textPrimary), children: [
-                    TextSpan(text: '${m.transcript[i].speaker}  ', style: const TextStyle(fontWeight: FontWeight.w600)),
-                    TextSpan(text: m.transcript[i].text),
-                  ])),
-                ),
-              ]),
-            ),
+          for (final (i, l) in m.transcript.indexed) DaTranscriptLine(l, first: i == 0),
         ]),
     };
 

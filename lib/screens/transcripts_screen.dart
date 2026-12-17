@@ -36,7 +36,8 @@ class _TranscriptsScreenState extends State<TranscriptsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
-    final all = pastMeetings;
+    final app = AppStateScope.of(context);
+    final all = app.meetings;
     final shown = _needsAttention ? all.where(_isIssue).toList() : all;
     int count(MeetingStatus s) => all.where((m) => _statusOf(m) == s).length;
 
@@ -114,12 +115,14 @@ class _Row extends StatelessWidget {
     final m = meeting;
     final detail = switch (status) {
       MeetingStatus.processing => 'K is writing the transcript and recap. Ready in about 5 minutes.',
+      MeetingStatus.recording => 'K is in this meeting now.',
       MeetingStatus.failed => m.failReason ?? 'Something went wrong.',
       MeetingStatus.notRecorded => 'K wasn’t in this meeting.',
       _ => '${m.where} · ${m.people} people',
     };
     final Widget? action = switch (status) {
       MeetingStatus.transcribed => FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: () => app.openMeeting(m.id), child: const Text('Open recap')),
+      MeetingStatus.recording => FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: () => app.openMeeting(m.id), child: const Text('Read along')),
       MeetingStatus.failed => FButton(variant: .outline, size: .sm, mainAxisSize: .min, onPress: onRetry, prefix: const Icon(FLucideIcons.refreshCw), child: const Text('Try again')),
       _ => null,
     };
@@ -136,7 +139,7 @@ class _Row extends StatelessWidget {
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
       child: LayoutBuilder(
         builder: (context, box) {
-          final time = SizedBox(width: 120, child: Text('${_hm(m.start)}–${_hm(m.end)}', maxLines: 1, softWrap: false, style: DaType.body.copyWith(color: c.textMuted, fontFeatures: const [FontFeature.tabularFigures()])));
+          final time = SizedBox(width: 120, child: Text('${_hm(m.start)}–${status == MeetingStatus.recording ? 'now' : _hm(m.end)}', maxLines: 1, softWrap: false, style: DaType.body.copyWith(color: c.textMuted, fontFeatures: const [FontFeature.tabularFigures()])));
           if (box.maxWidth < 520) {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               time,

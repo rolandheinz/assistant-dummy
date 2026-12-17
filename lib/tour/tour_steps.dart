@@ -33,7 +33,7 @@ const tourSteps = [
   TourStep('Your day', 'Your meetings for today and tomorrow are here. Press Send K on one and I’ll join it, take notes and write the recap.', spot: TourSpot.calendar),
   TourStep('Ask me about your meetings', 'For example “What do I still need to do?”. If you’d rather talk, press the sound wave next to Send.', spot: TourSpot.composer),
   TourStep('Capture a meeting right now', 'For a meeting that isn’t in your calendar. This button is on every screen.', spot: TourSpot.capture, inSidebar: true),
-  TourStep('Find every recap', 'Summary, decisions, action items and transcript, about 5 minutes after the meeting ends.', spot: TourSpot.meetings, destination: Destination.meetings, inSidebar: true),
+  TourStep('Find every meeting', 'Read along while I’m in a meeting. Afterwards you’ll find the summary, decisions, action items and transcript here.', spot: TourSpot.meetings, destination: Destination.meetings, inSidebar: true),
   TourStep('Teach me your acronyms', 'Add the terms your company uses, so I get them right in every transcript.', spot: TourSpot.dictionary, destination: Destination.dictionary, inSidebar: true),
   TourStep('Make me yours', 'Pick a colour and see what changes. My look, my voice and your recap settings are here too.', spot: TourSpot.yourK, destination: Destination.customization, inSidebar: true, pickColour: true),
   TourStep('Everything else', 'Search, transcript status, settings and help. You can take this tour again from Help.', spot: TourSpot.profile, inSidebar: true),

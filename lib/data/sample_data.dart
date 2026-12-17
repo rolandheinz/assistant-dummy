@@ -81,6 +81,7 @@ class Meeting {
     this.decisions = const [],
     this.openQuestions = const [],
     this.transcript = const [],
+    this._actions,
     this.failReason,
   });
 
@@ -104,6 +105,10 @@ class Meeting {
   final List<String> openQuestions;
   final List<TranscriptLine> transcript;
   final String? failReason;
+  final List<ActionItem>? _actions;
+
+  /// Who does what next. The sample meetings share one list ([actionItems]).
+  List<ActionItem> get actions => _actions ?? actionItems;
 
   int get people => attendees.length;
   bool get secret => type == CaptureType.secret;
@@ -152,6 +157,42 @@ class ActionItem {
   final String label;
   final bool dueToday;
 }
+
+/// One thing someone says in [sampleConversation], and what K takes from it.
+typedef SampleLine = ({String speaker, String text, String? note, String? decision, String? question, (String, String, String)? action});
+
+SampleLine _say(String speaker, String text, {String? note, String? decision, String? question, (String, String, String)? action}) =>
+    (speaker: speaker, text: text, note: note, decision: decision, question: question, action: action);
+
+/// What people say in a captured meeting (prototype, see live_meeting.dart).
+final sampleConversation = <SampleLine>[
+  _say('Mara Köhler', 'Thanks for joining. K is taking notes today, so let’s get going. First topic: the onboarding test.'),
+  _say('Priya Nair', 'We ran it with eight new users. Six of them finished the setup in under five minutes.',
+      note: 'Six of eight test users finished the new onboarding in under five minutes.'),
+  _say('Priya Nair', 'The other two got stuck at the calendar step. They didn’t know why we ask for access.',
+      note: 'The other two got stuck at the calendar step, because it doesn’t say why access is needed.'),
+  _say('Jonas Weber', 'That’s a copy problem. One sentence above the button should fix it.'),
+  _say('Mara Köhler', 'Let’s do that. Jonas, can you have the new text ready by Thursday?',
+      action: ('Write the new text for the calendar step', 'JW', 'Thursday')),
+  _say('Jonas Weber', 'Thursday works. I’ll send it to Priya first.'),
+  _say('Tom Berger', 'On the technical side, signing in is about twice as fast since last week’s release.',
+      note: 'Signing in is about twice as fast since last week’s release.'),
+  _say('Mara Köhler', 'Good. Then we switch it on for all new users on Monday. Is everyone okay with that?',
+      decision: 'The new onboarding goes live for all new users on Monday.'),
+  _say('Tom Berger', 'Yes. I’d keep the old version for two weeks, in case we need to go back.',
+      decision: 'The old version stays available for two weeks.'),
+  _say('Priya Nair', 'Who tells the support team? They’ll get the first questions.'),
+  _say('Mara Köhler', 'I’ll write to them tomorrow morning.',
+      action: ('Tell the support team about the new onboarding', 'MK', 'Tomorrow')),
+  _say('Jonas Weber', 'One open point: do we translate it into German now, or after the launch?',
+      question: 'Is the onboarding translated into German before or after the launch?'),
+  _say('Mara Köhler', 'Let’s look at the first numbers, then decide.'),
+  _say('Priya Nair', 'I can share those on Wednesday.', action: ('Share the first onboarding numbers', 'PN', 'Wednesday')),
+  _say('Mara Köhler', 'Perfect, that’s everything from my side. Thank you all.'),
+];
+
+/// Who is in that meeting.
+const sampleCallAttendees = [_mara, _tom, _priya, _jonas];
 
 DateTime _t(int dayOffset, int h, int m) {
   final now = DateTime.now();

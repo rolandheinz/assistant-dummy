@@ -11,6 +11,7 @@ import '../theme/da_tokens.dart';
 import '../widgets/da_calendar.dart';
 import '../widgets/da_chat.dart';
 import '../widgets/da_components.dart';
+import '../widgets/da_live_meeting.dart';
 import '../widgets/da_shell.dart';
 
 class ChatScreen extends StatelessWidget {
@@ -116,10 +117,14 @@ class CalendarPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppStateScope.of(context);
     final now = DateTime.now();
-    final today = upcomingMeetings.where((m) => m.dayLabel == 'Today').toList();
+    // Captured meetings: on top while live or being prepared, then in the list.
+    final open = app.captures.where((m) => m.phase != LivePhase.ready);
+    final today = [
+      ...upcomingMeetings.where((m) => m.dayLabel == 'Today'),
+      for (final m in app.captures) if (m.phase == LivePhase.ready) m.meeting,
+    ]..sort((a, b) => a.start.compareTo(b.start));
     final tomorrow = upcomingMeetings.where((m) => m.dayLabel == 'Tomorrow').toList();
     final nowIndex = today.indexWhere((m) => m.start.isAfter(now));
-    final live = app.liveCapture;
 
     void sendK(Meeting m) => showDaToast(context, 'K will join ${m.title}'); // TODO(backend)
 
@@ -127,21 +132,14 @@ class CalendarPanel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(DaSpace.s6, 28, DaSpace.s6, DaSpace.s6),
       children: [
         const DaClockHeader(),
-        if (live != null)
-          DaLiveCaptureTile(
-            title: live.title,
-            onStop: () {
-              app.stopCapture();
-              showDaToast(context, 'Stopped. The recap will be ready in about 5 minutes');
-            },
-          ),
+        for (final m in open) DaLiveCaptureTile(key: ValueKey(m.id), meeting: m, onOpen: () => app.openMeeting(m.id), onStop: () => stopCapturing(context, m)),
         const DaDayLabel('Today'),
         for (var i = 0; i < today.length; i++) ...[
           if (i == nowIndex) DaNowLine(time: now),
           DaMeetingTile(
             meeting: today[i],
             past: !today[i].end.isAfter(now),
-            onTap: today[i].end.isAfter(now) ? null : () => app.goTo(Destination.meetings),
+            onTap: today[i].end.isAfter(now) ? null : () => app.openMeeting(today[i].id),
             onSendK: () => sendK(today[i]),
           ),
         ],

@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/meeting_search.dart';
-import '../data/sample_data.dart';
 import '../theme/da_tokens.dart';
 import '../widgets/da_calendar.dart';
 import '../widgets/da_components.dart';
@@ -85,7 +84,7 @@ class _MeetingSearchState extends State<MeetingSearch> {
   Widget build(BuildContext context) {
     final c = DaColors.of(context);
     final app = AppStateScope.of(context);
-    final meetings = pastMeetings;
+    final meetings = app.meetings.where((m) => m.status != MeetingStatus.recording).toList(); // past ones only
     final people = {for (final m in meetings) for (final a in m.attendees) a.name}.toList()..sort();
     final tags = app.allTags;
     final hits = searchMeetings(meetings, _q, tagsFor: app.tagsFor);

@@ -99,6 +99,15 @@ class _DaShellState extends State<DaShell> {
     final c = DaColors.of(context);
     final app = AppStateScope.of(context);
 
+    // The recap of a captured meeting is ready. Not if the user is looking at
+    // it: there the recap replaces the progress bar.
+    if (app.takeNewRecap() case final m?) {
+      if (app.destination != Destination.meetings || app.meetingId != m.id) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) showDaToast(context, 'The recap of “${m.title}” is ready', actionLabel: 'Open recap', onAction: () => app.openMeeting(m.id));
+        });
+      }
+    } else
     // A challenge was just completed (e.g. the 5th acronym): celebrate it
     // after this frame. takeNewUnlock() hands it out only once.
     if (app.takeNewUnlock() case final ch?) {

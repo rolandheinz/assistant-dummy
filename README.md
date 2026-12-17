@@ -65,7 +65,8 @@ design-tokens.json      tokens, tool-neutral
 pubspec.yaml            Flutter version, dependencies, fonts
 assets/fonts/           Inter (OFL), bundled
 web/, macos/            platform folders
-test/                   tests (flutter test): app_test.dart (screens), orb_test.dart (orb, unlocks, Your K, Talk to K), tour_test.dart (tour);
+test/                   tests (flutter test): app_test.dart (screens), orb_test.dart (orb, unlocks, Your K, Talk to K), tour_test.dart (tour),
+                        live_meeting_test.dart (live transcript, stop, progress, recap);
                         flutter_test_config.dart loads Inter, stills the orbs and swaps in fake_voice.dart
 lib/
   main.dart             app, theme mode, simple navigation
@@ -81,6 +82,7 @@ lib/
                         progress, toast, icon button, "…" menu, segmented control (thin wrappers around Forui)
     da_shell.dart       app shell: collapsible sidebar, profile menu, appearance picker, phone drawer, right panel
     da_calendar.dart    clock header, day label, meeting tile, now line, live capture tile
+    da_live_meeting.dart live transcript, "preparing the meeting information" progress, transcript line, stopCapturing
     da_chat.dart        K / user messages, typing, action line, composer, suggestion chip, DaConversation (thread used by Chat and Ask K)
     da_meeting_chat.dart Ask K: floating button + small chat window about one meeting, meetingReply
     da_dialogs.dart     capture meeting, golden rules, help, confirm destructive
@@ -114,10 +116,10 @@ lib/
     meeting_search.dart    searchMeetings: text + filters over meetings (pure Dart; replace with a server search)
     acronym.dart           acronym model + cluster key
 reference/
-  digital-assistant-clickdummy.html
-  digital-assistant-components.html
+  digital-assistant-clickdummy.html    the whole app as one HTML file: every screen, K's orb, Your K, Talk to K (listening simulated), tour
+  digital-assistant-components.html    every component with its states, K's 15 looks, accent preview per colour pair
   k-orb-prototype.html   the orb and voice prototype (all 21 orb designs; 14 are in the app, plus Mochi from its presets)
-  screenshots/           32 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
+  screenshots/           36 PNGs of the Flutter app (00/00b: HTML component sheet): every screen, dialogs, dark mode, tablet, phone
 ```
 
 ## 3. Setup notes (Flutter)
@@ -154,14 +156,15 @@ reference/
 | `.chip` (+ tones) | `DaChip(tone: …)` |
 | Meeting status chips | `DaMeetingStatusChip(MeetingStatus.x)` |
 | `.initials`, `.initials.k` | `DaInitials`, `DaKAvatar` (K's orb: still, or `live` with a `mode`) |
-| K's orb (prototype `.orb`) | `KOrb(look:, palette:, mode:, energy:, calm:, size:, fps:, animate:)` |
-| Talk tab (prototype) | `showKTalk(context, reply: …, suggestions: …)` → `KTalkView` + `KTalkController` |
+| K's orb (`.k-ava`, `.k-box` with `data-k`; prototype `.orb`) | `KOrb(look:, palette:, mode:, energy:, calm:, size:, fps:, animate:)` |
+| Talk to K (`dialog.talk`; prototype: Talk tab) | `showKTalk(context, reply: …, suggestions: …)` → `KTalkView` + `KTalkController` |
 | `.card`, `.head` | `DaCard`, `DaPageHeader` |
 | `.notice`, `.empty`, `.progress` | `DaNotice`, `DaEmptyState`, `DaProgress` |
 | `.msg-k`, `.msg-me`, `.msg-act`, `.composer` | `DaKMessage`, `DaUserMessage`, `DaActionLine`, `DaComposer` |
+| `.live-box`, `.prep`, `.line`, `.ev.live` | `DaLiveTranscript`, `DaPreparing`, `DaTranscriptLine`, `DaLiveCaptureTile` |
 | `.clock`, `.day`, `.ev`, `.now` | `DaClockHeader`, `DaDayLabel`, `DaMeetingTile`, `DaNowLine` |
 | Sidebar, profile menu | `DaShell` (private `_Sidebar`, `_ProfileMenu`), `AppearancePicker` |
-| Dialogs | `showDaDialog` + `DaDialog` (`FDialog`), `captureMeeting` (dialog + start + go to Chat; used by the sidebar), `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `showLegalDialog`, `confirmDestructive` |
+| Dialogs | `showDaDialog` + `DaDialog` (`FDialog`), `captureMeeting` (dialog + start + open the live transcript; used by the sidebar), `showCaptureDialog`, `showGoldenRulesDialog`, `showHelpDialog`, `showLegalDialog`, `confirmDestructive` |
 | Tour (`.tour`, `TOUR` in the script) | `TourHost` + `tourSteps`. New stop: add a `TourSpot`, wrap the widget in `TourTarget`, add a `TourStep` |
 | Toast | `showDaToast` (`showFToast`, optional Undo) |
 | Page frame, headings | `DaPage` (scrolling, centred, responsive padding), `DaHeading` (title + caption), `DaShell.panelButton`, `DaLayout.isCompact` |
@@ -172,7 +175,7 @@ Every gap is marked `TODO` in the code.
 
 - **Chat API.** `kChatReply` (chat_screen.dart) returns canned answers; Talk to K uses the same function. The **Ask K** window on Meetings (`MeetingAskK` in `da_meeting_chat.dart`) uses `meetingReply`, built from the recap and transcript; the real API needs a meeting-scoped mode that answers only from that meeting. Keep the action line for every action K performs.
 - **Tour.** "Seen" is saved on the device (`da.tourSeen`); store it per user, so it doesn't start again on another device. K greets the sample user by name.
-- **Capture.** The dialog returns a `CaptureSession` (Google Meet, General or Secret meeting, with title, link and, for Secret, a password). Still needed: actually joining and recording, and stopping a recording.
+- **Capture and live transcript.** The dialog returns a `CaptureSession` (Google Meet, General or Secret meeting, with title, link and, for Secret, a password). `LiveMeeting` (`lib/data/live_meeting.dart`) then plays a **sample conversation** and fakes the progress. Still needed: a bot that joins and records, streaming speech recognition with speaker names that calls `LiveMeeting.hear(speaker, text, done:)`, real progress into `LiveMeeting.prepared(0…1)`, and stop / resume on the server. Then delete the timers in `LiveMeeting`. Captured meetings are kept in memory only.
 - **Calendar and meetings data.** `sample_data.dart` holds sample data. Past meetings need paging ("Show older meetings"). Attendees and meeting type come from the calendar; the quality facts (`MeetingFacts`: agenda, late start, overrun, speakers, action item owners) from the calendar plus transcript analysis.
 - **Search.** `searchMeetings` runs on the device over the sample meetings. A real backend needs a search API with the same inputs (`MeetingQuery`), ideally full-text over transcripts, and paging.
 - **Meeting tags.** Stored on the device only (`AppState.tagsFor`). Needs an API, and probably tag filters on Meetings.

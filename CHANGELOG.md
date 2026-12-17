@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.5 · 17 Dec 2026: Read along live, and see the recap being prepared
+- **Live transcript:** capturing a meeting opens it on Meetings, where you read what people say while they say it, with speaker and time. The list follows the conversation; scroll up to pause, **Jump to latest** to follow again.
+- **Stop capturing** next to the title (and, as before, in the calendar). The toast offers **Resume**, for a tap by mistake.
+- **Progress bar** after stopping: "K is preparing the meeting information", percent and four steps. What was said so far stays readable. Then the recap appears, or a toast with **Open recap** if you're elsewhere.
+- **The recap is built from what was said** until you stopped: summary, decisions, open questions, action items, quality. The meeting also shows up in Today, the past-meetings list, Transcript status and Search.
+- **Calendar tile:** shows the last words said and opens the transcript; after stopping it shows the progress.
+- **Changed:** starting a capture opens the live transcript instead of Chat. K is in one meeting at a time: Capture meeting says so and offers Open. The 1:1 with Jonas (Processing) shows the same progress view. A past meeting in Today opens that meeting, not the last one viewed. Help and the tour mention reading along.
+- Prototype: a sample conversation, no real meeting or microphone.
+- Code: `lib/data/live_meeting.dart`, `lib/widgets/da_live_meeting.dart`, `AppState.captures / meetings / liveCapture / startCapture / stopCapture / resumeCapture`, `Meeting.actions`.
+- Click dummy and component sheet (new section "Live meeting") updated; tests in `test/live_meeting_test.dart`; screenshots `27`, `27b`, `27c`, `27d` new, `00`, `00b`, `06`, `07`, `08`, `13`, `20` retaken.
+
+## 3.4.1 · 16 Dec 2026: HTML references match the app again
+No change to the app.
+- **Click dummy:** K is its **real orb** everywhere (sign-in, chat header with states, messages, Ask K, tour), drawn by the prototype's own code instead of a CSS approximation or a "K" circle. New: **Your K → Appearance** (preview, 15 looks, colours, motion, K's colour in the app, reduce motion, orbs to unlock) and **Voice**, and **Talk to K** from the composer. Listening is simulated; K's answers are really read aloud. Unlocking works (5 own acronyms → Gyro). Choices are remembered.
+- **Component sheet:** same CSS, icons and orb code as the click dummy. New: K's orb (states, looks, colours, tiles, unlocks, sizes), Talk to K, tour, meeting types, tag and person, transcript status row, user row. Corrected: sidebar, profile menu, chat header, capture dialog, Appearance (Light / Dark, dark by default). The accent preview offers K's six colour pairs and Neutral.
+- Screenshots `00` and `00b` (component sheet) retaken.
+
 ## 3.4 · 16 Dec 2026: K shows new users around
 - **Tour** after the first sign-in: K says hello, points at seven places in the real app (calendar, composer, Capture meeting, Meetings, Dictionary, Your K, profile menu) and finishes on Chat. Next / Back / Skip tour, with progress. It starts by itself once; **Help → Take the tour** starts it again.
 - **Pick K's colour during the tour:** the "Make me yours" stop has the colour swatches in the card. The orb and the app's accent change immediately.
